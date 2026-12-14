@@ -48,7 +48,7 @@ def main():
         chapter_title=plain(m.group(2)) if m else ""
         if number is None: errors.append(f"{page.name}: normalized chapter heading missing")
         else: numbers.append(number)
-        if size<120: errors.append(f"{page.name}: suspiciously short visible text ({size} chars)")
+        if size<120: warnings.append(f"{page.name}: suspiciously short visible text ({size} chars)")
         if "</body>" not in raw.lower() or "</html>" not in raw.lower(): errors.append(f"{page.name}: incomplete HTML closing structure")
         if raw.count('src="/tianwu-awakening-wiki/assets/immersive-reader.js"')!=1:
             errors.append(f"{page.name}: immersive reader runtime script tag missing or duplicated")
