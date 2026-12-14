@@ -50,6 +50,9 @@ jobs:
           cp site/index.html _site/novels/tianwu/index.html
           cp site/portal.html _site/index.html
           cp site/novels.json _site/novels.json
+          cp site/reader.webmanifest _site/reader.webmanifest
+          cp site/reader-sw.js _site/reader-sw.js
+          cp site/reader-icon.svg _site/assets/reader-icon.svg
           cp site/fonts.json _site/fonts.json
           cp site/neu-modules.json _site/novels/tianwu/data/neu-modules.json
           if [ -d novels ]; then
@@ -113,6 +116,7 @@ jobs:
               assert marker in runtime, "Immersive reader runtime missing marker: "+marker
           PY
           node --check _site/assets/immersive-reader.js
+          node --check _site/reader-sw.js
           test -f _site/novels/tianwu/data/chapter-manifest.json
           test -f _site/index.html
           test -f _site/novels/tianwu/index.html
@@ -140,6 +144,19 @@ jobs:
           print("Font files: both self-hosted and non-empty")
           PY
           echo "Total website files: $(find _site -type f | wc -l)"
+
+      - name: Install Chromium for real interaction tests
+        run: |
+          npm install --no-save playwright@1.51.0
+          npx playwright install --with-deps chromium
+
+      - name: Run mobile and desktop browser interaction tests
+        run: |
+          python3 -m http.server 8765 --directory _site >/tmp/nxb-http.log 2>&1 &
+          echo $! >/tmp/nxb-http.pid
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/novels/tianwu/chapters/1.html >/dev/null && break || sleep 1; done
+          node site/reader-e2e.cjs
+          kill "$(cat /tmp/nxb-http.pid)" || true
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -179,4 +196,7 @@ jobs:
           python3 -c 'import json; d=json.load(open("/tmp/neu-modules.json")); assert len(d["modules"])==120 and len(d["engines"])==20'
           curl --retry 5 --retry-delay 3 -fsSI "$BASE/assets/fonts/Bakudai-Regular.woff2" >/dev/null
           curl --retry 5 --retry-delay 3 -fsSI "$BASE/assets/fonts/ChenYuluoyan-Thin-Monospaced.ttf" >/dev/null
-          echo "Live website smoke test passed: portal, novel, chapter 1, immersive reader runtime, NEU registry, both fonts."
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/reader.webmanifest" | grep -q "standalone"
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/reader-sw.js" | grep -q "NXB Reader offline support"
+          curl --retry 5 --retry-delay 3 -fsSI "$BASE/assets/reader-icon.svg" >/dev/null
+          echo "Live website smoke test passed: portal, novel, chapter 1, reader runtime, PWA manifest/service worker/icon, NEU registry, fonts."
