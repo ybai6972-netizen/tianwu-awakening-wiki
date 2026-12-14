@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "site.zip"
+      - "site/**"
       - "天物覺醒百科_GitHubPages_v2.zip"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -46,8 +47,18 @@ jobs:
             cp -a /tmp/tianwu/. _site/
           fi
           test -f _site/index.html || { echo "index.html was not found in the uploaded archive."; exit 1; }
+
+      - name: Overlay maintained NEU wiki interface
+        run: |
+          if [ -d site ]; then
+            cp -a site/. _site/
+          fi
+          test -f _site/index.html
           echo "Website files: $(find _site -type f | wc -l)"
           echo "Chapter pages: $(find _site/chapters -maxdepth 1 -type f -name '*.html' 2>/dev/null | wc -l)"
+          test -f _site/data/entities.json
+          test -f _site/data/chapter-index.json
+          test -f _site/data/chapters.json
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
