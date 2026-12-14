@@ -1,0 +1,21 @@
+[
+  {
+    "id": "system",
+    "label": "系統預設字體",
+    "family": "serif"
+  },
+  {
+    "id": "bakudai",
+    "label": "莫大毛筆字體",
+    "family": "NXB-Bakudai,serif",
+    "file": "assets/fonts/Bakudai-Regular.woff2",
+    "format": "woff2"
+  },
+  {
+    "id": "chenyu",
+    "label": "辰宇落雁體（等寬）",
+    "family": "NXB-ChenYu,serif",
+    "file": "assets/fonts/ChenYuluoyan-Thin-Monospaced.ttf",
+    "format": "truetype"
+  }
+]
