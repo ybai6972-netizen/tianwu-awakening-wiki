@@ -149,7 +149,7 @@ jobs:
       - name: Install Chromium for real interaction tests
         run: |
           npm install --no-save playwright@1.51.0
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
 
       - name: Run mobile and desktop browser interaction tests
         run: |
