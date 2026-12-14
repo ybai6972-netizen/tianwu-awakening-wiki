@@ -75,7 +75,15 @@ jobs:
 
       - name: Enhance chapter pages and reading tools
         run: |
-          python3 site/enhance_site.py _site
+          python3 site/enhance_site.py _site tianwu
+          for NOVEL_DIR in _site/novels/*; do
+            [ -d "$NOVEL_DIR" ] || continue
+            ID="$(basename "$NOVEL_DIR")"
+            [ "$ID" = "tianwu" ] && continue
+            if [ -f "$NOVEL_DIR/index.html" ]; then
+              python3 site/enhance_site.py _site "$ID"
+            fi
+          done
           test -f _site/novels/tianwu/data/chapter-manifest.json
           test -f _site/index.html
           test -f _site/novels/tianwu/index.html
