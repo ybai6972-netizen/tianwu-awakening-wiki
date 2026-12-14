@@ -53,8 +53,7 @@ def inject_once(doc, marker, content, before):
 
 COMMON_CSS = r"""
 <style id="nxb-global-style">
-@font-face{font-family:NXB-Bakudai;src:url('/tianwu-awakening-wiki/assets/fonts/Bakudai-Regular.woff2') format('woff2');font-display:swap}
-@font-face{font-family:NXB-ChenYu;src:url('/tianwu-awakening-wiki/assets/fonts/ChenYuluoyan-Thin-Monospaced.ttf') format('truetype');font-display:swap}
+/* NXB_FONT_FACES */
 :root{--nxb-paper:#f4eee1;--nxb-ink:#30251d;--nxb-line:#d9cbb5;--nxb-red:#9d382e;--nxb-gold:#ad8951;--nxb-font:serif;--nxb-size:18px;--nxb-leading:1.95}
 body{background-color:var(--nxb-paper);color:var(--nxb-ink)}
 .nxb-globalbar{position:relative;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px max(16px,calc((100% - 1180px)/2));background:#2e261f;color:#f8f0df;font:14px/1.4 system-ui,sans-serif}
@@ -73,6 +72,22 @@ body{background-color:var(--nxb-paper);color:var(--nxb-ink)}
 @media(max-width:640px){.nxb-globalbar{padding:9px 12px}.nxb-brand{font-size:18px}.nxb-globalbar .nxb-home-label{display:none}.nxb-chapter-heading{margin:18px 12px 12px;padding:15px 8px}.nxb-chapter-nav{margin:20px 12px;padding:14px 4px}.nxb-toc-button{right:14px;bottom:16px;width:50px;height:50px}.nxb-toc-panel{right:12px;bottom:76px}}
 </style>
 """
+FONT_CONFIG = json.loads((ROOT/"fonts.json").read_text(encoding="utf-8")) if (ROOT/"fonts.json").exists() else [
+    {"id":"system","label":"系統預設字體","family":"serif"}
+]
+FONT_MAP = {f["id"]: f["family"] for f in FONT_CONFIG}
+FONT_OPTIONS = "".join(
+    f'<option value="{html.escape(f["id"], quote=True)}">{html.escape(f["label"])}</option>'
+    for f in FONT_CONFIG
+)
+FONT_FACES = "".join(
+    f"@font-face{{font-family:{f['family'].split(',')[0]};src:url('/tianwu-awakening-wiki/{f['file']}') format('{f.get('format','woff2')}');font-display:swap}}"
+    for f in FONT_CONFIG if f.get("file")
+)
+COMMON_CSS = COMMON_CSS.replace("/* NXB_FONT_FACES */", FONT_FACES)
+COMMON_SCRIPT = COMMON_SCRIPT.replace("__NXB_FONT_MAP__", json.dumps(FONT_MAP, ensure_ascii=False))
+COMMON_SCRIPT = COMMON_SCRIPT.replace("__NXB_FONT_OPTIONS__", FONT_OPTIONS)
+
 COMMON_SCRIPT = r"""
 <script id="nxb-global-script">
 (function(){
@@ -80,13 +95,13 @@ const $=(s,r=document)=>r.querySelector(s);
 const safeGet=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
 const safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const root=document.documentElement;
-const fonts={system:'serif',bakudai:'NXB-Bakudai,serif',chenyu:'NXB-ChenYu,serif'};
+const fonts=__NXB_FONT_MAP__;
 function apply(){let f=safeGet('nxb-font','system'),size=safeGet('nxb-size','18'),line=safeGet('nxb-line','1.95');root.style.setProperty('--nxb-font',fonts[f]||fonts.system);root.style.setProperty('--nxb-size',size+'px');root.style.setProperty('--nxb-leading',line)}
 apply();
 const bar=document.createElement('div');bar.className='nxb-globalbar';bar.innerHTML='<a class="nxb-brand" href="/tianwu-awakening-wiki/">小說解析百科</a><div class="nxb-global-actions"><a class="nxb-home-label" href="/tianwu-awakening-wiki/">作品總覽</a><a id="nxb-resume" href="#" style="display:none;color:#f4dfb7">續讀</a><button type="button" id="nxb-bookmark-toggle">書籤</button><button type="button" id="nxb-setting-toggle">閱讀設定</button></div>';
 document.body.insertBefore(bar,document.body.firstChild);
 const progress=document.createElement('div');progress.className='nxb-progress';document.body.appendChild(progress);
-const settings=document.createElement('aside');settings.className='nxb-settings';settings.innerHTML='<h3>閱讀排版設定</h3><div class="nxb-setting"><label for="nxb-font">字體</label><select id="nxb-font"><option value="system">系統預設字體</option><option value="bakudai">莫大毛筆字體</option><option value="chenyu">辰宇落雁體（等寬）</option></select></div><div class="nxb-setting"><label for="nxb-size">正文字級 <output id="nxb-size-out"></output></label><input id="nxb-size" type="range" min="14" max="30" step="1"></div><div class="nxb-setting"><label for="nxb-line">行距 <output id="nxb-line-out"></output></label><input id="nxb-line" type="range" min="1.4" max="2.6" step=".05"></div><button type="button" id="nxb-reset">恢復預設</button><p style="font-size:12px;color:#786b5b;margin:10px 0 0">設定會保存在目前瀏覽器，下次閱讀仍會沿用。</p>';
+const settings=document.createElement('aside');settings.className='nxb-settings';settings.innerHTML='<h3>閱讀排版設定</h3><div class="nxb-setting"><label for="nxb-font">字體</label><select id="nxb-font">__NXB_FONT_OPTIONS__</select></div><div class="nxb-setting"><label for="nxb-size">正文字級 <output id="nxb-size-out"></output></label><input id="nxb-size" type="range" min="14" max="30" step="1"></div><div class="nxb-setting"><label for="nxb-line">行距 <output id="nxb-line-out"></output></label><input id="nxb-line" type="range" min="1.4" max="2.6" step=".05"></div><button type="button" id="nxb-reset">恢復預設</button><p style="font-size:12px;color:#786b5b;margin:10px 0 0">設定會保存在目前瀏覽器，下次閱讀仍會沿用。</p>';
 document.body.appendChild(settings);
 const shelf=document.createElement('aside');shelf.className='nxb-settings';shelf.style.top='58px';shelf.innerHTML='<h3>我的書籤與最近閱讀</h3><div id="nxb-shelf-items"></div>';document.body.appendChild(shelf);
 const parseList=(key)=>{try{return JSON.parse(safeGet(key,'[]'))||[]}catch(e){return []}};
