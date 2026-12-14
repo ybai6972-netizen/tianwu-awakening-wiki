@@ -125,12 +125,12 @@ for i,item in enumerate(items):
     num=item["n"] if item["n"]!=999999 else "?"
     title=html.escape(item["title"])
     heading=f'<header class="nxb-chapter-heading"><div class="kicker">天物覺醒：我能刻印一切 · 正文</div><h1>第{num}章：{title}</h1></header>'
-    doc=inject_once(doc,'class="nxb-chapter-heading"',heading,'<body')
-    # Insert after the opening body tag.
-    if 'class="nxb-chapter-heading"' in doc and heading in doc:
-        pass
-    # If the heading was appended by inject_once, it is placed immediately before <body>; relocate it inside body.
-    doc=doc.replace(heading+'<body', '<body'+heading, 1)
+    if 'class="nxb-chapter-heading"' not in doc:
+        body_match=re.search(r"<body[^>]*>",doc,re.I)
+        if body_match:
+            doc=doc[:body_match.end()]+heading+doc[body_match.end():]
+        else:
+            doc+=heading
     prev=items[i-1] if i>0 else None
     nxt=items[i+1] if i+1<len(items) else None
     nav='<nav class="nxb-chapter-nav">'
