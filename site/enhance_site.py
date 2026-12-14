@@ -134,8 +134,8 @@ for i,item in enumerate(items):
     prev=items[i-1] if i>0 else None
     nxt=items[i+1] if i+1<len(items) else None
     nav='<nav class="nxb-chapter-nav">'
-    nav+=f'<a href="{html.escape(prev["href"])}">← 上一章：第{prev["n"]}章</a>' if prev else '<span>已是第一個章節</span>'
-    nav+=f'<a href="{html.escape(nxt["href"])}">下一章：第{nxt["n"]}章 →</a>' if nxt else '<span>已是最後一個章節</span>'
+    nav+=f'<a href="{html.escape(prev["slug"]+".html")}">← 上一章：第{prev["n"]}章</a>' if prev else '<span>已是第一個章節</span>'
+    nav+=f'<a href="{html.escape(nxt["slug"]+".html")}">下一章：第{nxt["n"]}章 →</a>' if nxt else '<span>已是最後一個章節</span>'
     nav+='</nav>'
     doc=inject_once(doc,'class="nxb-chapter-nav"',nav,'</body>')
     doc=inject_once(doc,'id="nxb-global-style"',COMMON_CSS,'</head>')
