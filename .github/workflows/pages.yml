@@ -1,4 +1,4 @@
-name: Deploy Tianwu Awakening Wiki
+name: Deploy Novel Encyclopedia
 
 on:
   push:
@@ -68,7 +68,26 @@ jobs:
           test -f _site/novels/tianwu/data/chapter-manifest.json
           test -f _site/index.html
           test -f _site/novels/tianwu/index.html
-          echo "Enhanced chapter pages: $(find _site/novels/tianwu/chapters -maxdepth 1 -type f -name '*.html' | wc -l)"
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          root=Path("_site")
+          novel=root/"novels"/"tianwu"
+          chapters=list((novel/"chapters").glob("*.html"))
+          manifest=json.loads((novel/"data"/"chapter-manifest.json").read_text(encoding="utf-8"))
+          assert len(chapters)==len(manifest), "Chapter manifest count mismatch"
+          assert chapters, "No chapter pages found"
+          assert all('nxb-global-script' in p.read_text(encoding="utf-8",errors="replace") for p in chapters), "A chapter is missing reader controls"
+          sample=chapters[0].read_text(encoding="utf-8",errors="replace")
+          assert 'nxb-chapter-heading' in sample and 'nxb-chapter-nav' in sample, "Chapter heading/navigation missing"
+          assert (root/"assets"/"fonts"/"ChenYuluoyan-Thin-Monospaced.ttf").stat().st_size>1000000
+          assert (root/"assets"/"fonts"/"Bakudai-Regular.woff2").stat().st_size>1000000
+          assert (root/"novels.json").exists()
+          print("Validated chapter pages:",len(chapters))
+          print("Manifest entries:",len(manifest))
+          print("Sample chapter heading:",manifest[0]["n"],manifest[0]["title"])
+          print("Font files: both self-hosted and non-empty")
+          PY
           echo "Total website files: $(find _site -type f | wc -l)"
 
       - name: Configure Pages
