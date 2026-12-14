@@ -29,21 +29,21 @@ def extract_heading(doc):
     parser=TextExtractor()
     try: parser.feed(doc)
     except Exception: pass
-    text=re.sub(r"\\s+"," ", " ".join(parser.parts)).strip()
+    text=re.sub(r"\s+"," ", " ".join(parser.parts)).strip()
     if text: return text
     m=re.search(r"<title[^>]*>(.*?)</title>",doc,re.I|re.S)
     return re.sub(r"<[^>]+>","",m.group(1)).strip() if m else ""
 
 def chapter_info(path, doc):
     heading=extract_heading(doc)
-    m=re.search(r"第\\s*(\\d+)\\s*章\\s*[：:：、.．-]?\\s*(.*)", heading)
+    m=re.search(r"第\s*(\d+)\s*章\s*[：:：、.．-]?\s*(.*)", heading)
     num=int(m.group(1)) if m else None
     title=m.group(2).strip(" ：:、.．-") if m else heading
     if num is None:
-        fm=re.search(r"(?:chapter[-_ ]?)?(\\d+)", path.stem, re.I)
+        fm=re.search(r"(?:chapter[-_ ]?)?(\d+)", path.stem, re.I)
         if fm: num=int(fm.group(1))
     if not title or title==heading:
-        title=re.sub(r"^第\\s*\\d+\\s*章\\s*[：:：、.．-]?\\s*","",heading).strip()
+        title=re.sub(r"^第\s*\d+\s*章\s*[：:：、.．-]?\s*","",heading).strip()
     return num, title or path.stem
 
 def inject_once(doc, marker, content, before):
