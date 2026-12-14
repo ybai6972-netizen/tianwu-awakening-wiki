@@ -1,0 +1,59 @@
+name: Deploy Tianwu Awakening Wiki
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site.zip"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify and extract website archive
+        run: |
+          test -f site.zip || { echo "site.zip is missing. Upload the complete website archive to the repository root."; exit 1; }
+          mkdir -p _site /tmp/tianwu
+          unzip -q site.zip -d /tmp/tianwu
+          ROOT="$(find /tmp/tianwu -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          if [ -n "$ROOT" ]; then
+            cp -a "$ROOT"/. _site/
+          else
+            cp -a /tmp/tianwu/. _site/
+          fi
+          test -f _site/index.html || { echo "index.html was not found in the uploaded archive."; exit 1; }
+          echo "Website files: $(find _site -type f | wc -l)"
+          echo "Chapter pages: $(find _site/chapters -maxdepth 1 -type f -name '*.html' 2>/dev/null | wc -l)"
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
