@@ -144,6 +144,8 @@ jobs:
           print("Sample chapter heading:",manifest[0]["n"],manifest[0]["title"])
           print("Font files: both self-hosted and non-empty")
           PY
+          python3 site/audit_chapters.py _site tianwu
+          test -s _site/novels/tianwu/data/chapter-audit.json
           echo "Total website files: $(find _site -type f | wc -l)"
 
       - name: Install Chromium for real interaction tests
@@ -202,5 +204,12 @@ jobs:
           curl --retry 5 --retry-delay 3 -fsSI "$BASE/assets/fonts/ChenYuluoyan-Thin-Monospaced.ttf" >/dev/null
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/reader.webmanifest" | grep -q "standalone"
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/reader-sw.js" | grep -q "NXB Reader offline support"
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/data/chapter-audit.json" -o /tmp/chapter-audit.json
+          python3 - <<'PY'
+          import json
+          report=json.load(open("/tmp/chapter-audit.json",encoding="utf-8"))
+          assert report["structural_errors"] == []
+          assert report["chapter_pages"] == 1811
+          PY
           curl --retry 5 --retry-delay 3 -fsSI "$BASE/assets/reader-icon.svg" >/dev/null
           echo "Live website smoke test passed: portal, novel, chapter 1, reader runtime, PWA manifest/service worker/icon, NEU registry, fonts."
