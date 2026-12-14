@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "site.zip"
+      - "天物覺醒百科_GitHubPages_v2.zip"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -26,9 +27,18 @@ jobs:
 
       - name: Verify and extract website archive
         run: |
-          test -f site.zip || { echo "site.zip is missing. Upload the complete website archive to the repository root."; exit 1; }
+          ARCHIVE=""
+          if [ -f "site.zip" ]; then
+            ARCHIVE="site.zip"
+          elif [ -f "天物覺醒百科_GitHubPages_v2.zip" ]; then
+            ARCHIVE="天物覺醒百科_GitHubPages_v2.zip"
+          else
+            echo "Website archive is missing from the repository root."
+            exit 1
+          fi
+          echo "Using archive: $ARCHIVE"
           mkdir -p _site /tmp/tianwu
-          unzip -q site.zip -d /tmp/tianwu
+          unzip -q "$ARCHIVE" -d /tmp/tianwu
           ROOT="$(find /tmp/tianwu -mindepth 1 -maxdepth 1 -type d | head -n 1)"
           if [ -n "$ROOT" ]; then
             cp -a "$ROOT"/. _site/
