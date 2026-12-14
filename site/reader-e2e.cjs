@@ -96,7 +96,7 @@ const assert = require('node:assert/strict');
   assert.match(await page.locator('#ir-toast').innerText(),/瀏覽器選單|Safari 分享/,'install help gives platform instructions');
   const [bookDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#ir-download-book').click()]);
   assert.equal(bookDownload.suggestedFilename(),'天物覺醒_全文.txt','full-book export creates the expected TXT file');
-  await page.evaluate(()=>{window.__ttsCalls=[];window.SpeechSynthesisUtterance=function(text){this.text=text};window.speechSynthesis={speaking:false,paused:false,onvoiceschanged:null,getVoices:()=>[],speak(u){this.speaking=true;window.__ttsCalls.push(u.text);u.onstart?.();},pause(){this.paused=true;this.speaking=false},resume(){this.paused=false;this.speaking=true},cancel(){this.speaking=false;this.paused=false}}});
+  await page.evaluate(()=>{window.__ttsCalls=[];Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:function(text){this.text=text}});Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speaking:false,paused:false,onvoiceschanged:null,getVoices:()=>[],speak(u){this.speaking=true;window.__ttsCalls.push(u.text);u.onstart?.();},pause(){this.paused=true;this.speaking=false},resume(){this.paused=false;this.speaking=true},cancel(){this.speaking=false;this.paused=false}}})});
   await page.locator('#ir-close').click();
   await page.locator('#ir-tts').click();
   assert.equal(await page.locator('#ir-tts').innerText(),'暫停','TTS starts with pause control');
