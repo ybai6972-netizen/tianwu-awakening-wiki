@@ -104,6 +104,8 @@ jobs:
           assert (root/"assets"/"fonts"/"ChenYuluoyan-Thin-Monospaced.ttf").stat().st_size>1000000
           assert (root/"assets"/"fonts"/"Bakudai-Regular.woff2").stat().st_size>1000000
           assert (root/"novels.json").exists()
+          module_data=json.loads((novel/"data"/"neu-modules.json").read_text(encoding="utf-8"))
+          assert len(module_data["modules"])==120 and len(module_data["engines"])==20, "NEU registry count mismatch"
           print("Validated chapter pages:",len(chapters))
           print("Manifest entries:",len(manifest))
           print("Sample chapter heading:",manifest[0]["n"],manifest[0]["title"])
