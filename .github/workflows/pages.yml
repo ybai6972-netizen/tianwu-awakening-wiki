@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "novels/**"
       - "天物覺醒百科_GitHubPages_v2.zip"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -49,7 +50,17 @@ jobs:
           cp site/index.html _site/novels/tianwu/index.html
           cp site/portal.html _site/index.html
           cp site/novels.json _site/novels.json
+          if [ -d novels ]; then
+            for SOURCE in novels/*; do
+              [ -d "$SOURCE" ] || continue
+              ID="$(basename "$SOURCE")"
+              [ "$ID" = "tianwu" ] && continue
+              mkdir -p "_site/novels/$ID"
+              cp -a "$SOURCE"/. "_site/novels/$ID"/
+            done
+          fi
           echo "First novel files: $(find _site/novels/tianwu -type f | wc -l)"
+          echo "Additional novel packages: $(find _site/novels -mindepth 1 -maxdepth 1 -type d ! -name tianwu | wc -l)"
           echo "Chapter pages: $(find _site/novels/tianwu/chapters -maxdepth 1 -type f -name '*.html' | wc -l)"
 
       - name: Install self-hosted Chinese fonts
