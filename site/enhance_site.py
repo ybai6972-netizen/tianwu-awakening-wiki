@@ -160,6 +160,10 @@ for i,item in enumerate(items):
             doc=doc[:body_match.end()]+heading+doc[body_match.end():]
         else:
             doc+=heading
+    h1_matches=list(re.finditer(r"<h1\\b[^>]*>.*?</h1>",doc,re.I|re.S))
+    if len(h1_matches)>1:
+        duplicate=h1_matches[1]
+        doc=doc[:duplicate.start()]+doc[duplicate.end():]
     prev=items[i-1] if i>0 else None
     nxt=items[i+1] if i+1<len(items) else None
     nav='<nav class="nxb-chapter-nav">'
