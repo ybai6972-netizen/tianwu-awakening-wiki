@@ -146,7 +146,9 @@ jobs:
           PY
           python3 site/repair_chapter_entities.py _site tianwu
           python3 site/audit_chapters.py _site tianwu
+          python3 site/audit_site_links.py _site
           test -s _site/novels/tianwu/data/chapter-audit.json
+          test -s _site/link-audit.json
           echo "Total website files: $(find _site -type f | wc -l)"
 
       - name: Install Chromium for real interaction tests
