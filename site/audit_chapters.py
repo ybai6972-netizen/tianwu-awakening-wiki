@@ -87,6 +87,6 @@ def main():
       "structural_errors":errors,"warnings":warnings,"chapters":details
     }
     (data/"chapter-audit.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps({k:v for k,v in report.items() if k not in ("chapters","source_body_mismatches")},ensure_ascii=False,indent=2))
+    print(json.dumps({k:v for k,v in report.items() if k not in ("chapters",)},ensure_ascii=False,indent=2))
     if errors: raise SystemExit("Chapter audit failed: "+str(len(errors))+" structural errors")
 if __name__=="__main__": main()
