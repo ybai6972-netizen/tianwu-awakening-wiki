@@ -111,6 +111,8 @@ const assert = require('node:assert/strict');
   assert.equal(await page.locator('#ir-tts').innerText(),'朗讀','TTS stop returns to idle state');
   assert.equal(await page.locator('#ir-tts-stop').isVisible(),false,'explicit stop control hides after stopping');
   assert.equal(await page.locator('.ir-speaking').count(),0,'stopping TTS clears paragraph highlight');
+  await page.locator('#ir-more').click();
+  await page.waitForSelector('#ir-sheet.open');
   await page.locator('#ir-diagnostics').click();
   await page.waitForFunction(()=>document.querySelector('#ir-sheet-body')?.innerText.includes('本機設定儲存'));
   assert.match(await page.locator('#ir-sheet-body').innerText(),/本機設定儲存.*可用/s,'diagnostics visibly reports working local storage');
