@@ -4,7 +4,8 @@ from html.parser import HTMLParser
 import re, json, sys, html
 
 ROOT = Path(sys.argv[1]).resolve()
-NOVEL = ROOT / "novels" / "tianwu"
+NOVEL_ID = sys.argv[2] if len(sys.argv) > 2 else "tianwu"
+NOVEL = ROOT / "novels" / NOVEL_ID
 CHAPTERS = NOVEL / "chapters"
 DATA = NOVEL / "data"
 FONT_DIR = ROOT / "assets" / "fonts"
