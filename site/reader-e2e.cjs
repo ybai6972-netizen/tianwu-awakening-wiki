@@ -116,6 +116,18 @@ const assert = require('node:assert/strict');
   await page.locator('#ir-diagnostics').click();
   await page.waitForFunction(()=>document.querySelector('#ir-sheet-body')?.innerText.includes('本機設定儲存'));
   assert.match(await page.locator('#ir-sheet-body').innerText(),/本機設定儲存.*可用/s,'diagnostics visibly reports working local storage');
+  await page.locator('#ir-close').click();
+  await page.locator('[data-panel="more"]').click();
+  await page.waitForSelector('#ir-import');
+  assert.equal(await page.locator('#ir-import').count(),1,'reading settings import control exists');
+  const importData=await page.evaluate(()=>{const x=JSON.parse(localStorage.getItem('nxb-reader-v3:tianwu'));x.size=23;x.theme='white';return x});
+  const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.locator('#ir-import').click()]);
+  await chooser.setFiles({name:'reader-settings.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(importData))});
+  await page.waitForFunction(()=>document.querySelector('#ir-backdrop')&&JSON.parse(localStorage.getItem('nxb-reader-v3:tianwu')||'{}').size===23,{timeout:10000});
+  const imported=await page.evaluate(()=>JSON.parse(localStorage.getItem('nxb-reader-v3:tianwu')));
+  assert.equal(imported.theme,'white','imported theme is restored');
+  assert.ok(imported.bookmarks.length>0,'import preserves bookmarks');
+  assert.ok(Object.keys(imported.positions||{}).some(x=>x.includes('/chapters/1.html')),'import preserves per-chapter positions');
   await page.close();
  }
  await run({width:390,height:844},'mobile');
