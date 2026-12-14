@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
     paths:
-      - "site.zip"
       - "site/**"
       - "天物覺醒百科_GitHubPages_v2.zip"
       - ".github/workflows/pages.yml"
@@ -26,18 +25,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify and extract website archive
+      - name: Extract first novel source package
         run: |
-          ARCHIVE=""
-          if [ -f "site.zip" ]; then
-            ARCHIVE="site.zip"
-          elif [ -f "天物覺醒百科_GitHubPages_v2.zip" ]; then
-            ARCHIVE="天物覺醒百科_GitHubPages_v2.zip"
-          else
-            echo "Website archive is missing from the repository root."
-            exit 1
-          fi
-          echo "Using archive: $ARCHIVE"
+          ARCHIVE="天物覺醒百科_GitHubPages_v2.zip"
+          test -f "$ARCHIVE" || { echo "Novel source archive is missing."; exit 1; }
           mkdir -p _site /tmp/tianwu
           unzip -q "$ARCHIVE" -d /tmp/tianwu
           ROOT="$(find /tmp/tianwu -mindepth 1 -maxdepth 1 -type d | head -n 1)"
@@ -46,19 +37,39 @@ jobs:
           else
             cp -a /tmp/tianwu/. _site/
           fi
-          test -f _site/index.html || { echo "index.html was not found in the uploaded archive."; exit 1; }
-
-      - name: Overlay maintained NEU wiki interface
-        run: |
-          if [ -d site ]; then
-            cp -a site/. _site/
-          fi
-          test -f _site/index.html
-          echo "Website files: $(find _site -type f | wc -l)"
-          echo "Chapter pages: $(find _site/chapters -maxdepth 1 -type f -name '*.html' 2>/dev/null | wc -l)"
+          test -f _site/index.html || { echo "Novel index.html missing from archive."; exit 1; }
           test -f _site/data/entities.json
           test -f _site/data/chapter-index.json
           test -f _site/data/chapters.json
+
+      - name: Create multi-novel platform structure
+        run: |
+          mkdir -p _site/novels/tianwu
+          find _site -mindepth 1 -maxdepth 1 ! -name novels -exec mv {} _site/novels/tianwu/ \;
+          cp site/index.html _site/novels/tianwu/index.html
+          cp site/portal.html _site/index.html
+          cp site/novels.json _site/novels.json
+          echo "First novel files: $(find _site/novels/tianwu -type f | wc -l)"
+          echo "Chapter pages: $(find _site/novels/tianwu/chapters -maxdepth 1 -type f -name '*.html' | wc -l)"
+
+      - name: Install self-hosted Chinese fonts
+        run: |
+          mkdir -p _site/assets/fonts
+          curl --retry 3 --retry-delay 2 -fsSL "https://cdn.jsdelivr.net/gh/Chenyu-otf/chenyuluoyan_thin@main/ChenYuluoyan-Thin-Monospaced.ttf" -o _site/assets/fonts/ChenYuluoyan-Thin-Monospaced.ttf
+          curl --retry 3 --retry-delay 2 -fsSL "https://cdn.jsdelivr.net/gh/max32002/bakudaifont@1.48/webfont/Bakudai-Regular.woff2" -o _site/assets/fonts/Bakudai-Regular.woff2
+          curl --retry 3 --retry-delay 2 -fsSL "https://raw.githubusercontent.com/Chenyu-otf/chenyuluoyan_thin/main/license.txt" -o _site/assets/fonts/ChenYuluoyan-OFL.txt
+          curl --retry 3 --retry-delay 2 -fsSL "https://raw.githubusercontent.com/max32002/bakudaifont/master/SIL_Open_Font_License_1.1.txt" -o _site/assets/fonts/Bakudai-OFL.txt
+          test -s _site/assets/fonts/ChenYuluoyan-Thin-Monospaced.ttf
+          test -s _site/assets/fonts/Bakudai-Regular.woff2
+
+      - name: Enhance chapter pages and reading tools
+        run: |
+          python3 site/enhance_site.py _site
+          test -f _site/novels/tianwu/data/chapter-manifest.json
+          test -f _site/index.html
+          test -f _site/novels/tianwu/index.html
+          echo "Enhanced chapter pages: $(find _site/novels/tianwu/chapters -maxdepth 1 -type f -name '*.html' | wc -l)"
+          echo "Total website files: $(find _site -type f | wc -l)"
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
