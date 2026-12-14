@@ -144,7 +144,7 @@ const assert = require('node:assert/strict');
  await wiki.locator('.side a[href="#/modules"]').click();
  await wiki.waitForFunction(()=>document.querySelector('#neu-modules')?.textContent.includes('M120'));
  assert.equal(await wiki.locator('.neu-item').count(),140,'NEU registry lists 120 modules and 20 engines');
- assert.match(await wiki.locator('#neu-modules').innerText(),/正文解析待執行/,'NEU registry does not claim modules have executed');
+ assert.match(await wiki.locator('#neu-modules').evaluate(e=>e.textContent),/正文解析待執行/,'NEU registry does not claim modules have executed');
  await wiki.locator('#neu-filter').fill('M01');
  assert.ok(await wiki.locator('.neu-item:visible').count()>0,'NEU module filter returns matching entries');
  await wiki.locator('.side a[href="#/coverage"]').click();
