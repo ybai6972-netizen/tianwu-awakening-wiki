@@ -169,6 +169,7 @@ jobs:
           trap 'rm -rf _site/tianwu-awakening-wiki; kill "$(cat /tmp/nxb-http.pid)" 2>/dev/null || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/novels/tianwu/chapters/1.html >/dev/null && break || sleep 1; done
           node site/reader-e2e.cjs
+          python3 site/audit_feature_matrix.py _site
           kill "$(cat /tmp/nxb-http.pid)" || true
 
       - name: Configure Pages
@@ -221,4 +222,12 @@ jobs:
           assert report["chapter_pages"] == 1811
           PY
           curl --retry 5 --retry-delay 3 -fsSI "$BASE/assets/reader-icon.svg" >/dev/null
-          echo "Live website smoke test passed: portal, novel, chapter 1, reader runtime, PWA manifest/service worker/icon, NEU registry, fonts."
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/data/feature-audit.json" -o /tmp/feature-audit.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open("/tmp/feature-audit.json",encoding="utf-8"))
+          assert d["project_status"] == "in_progress"
+          assert any(x["id"]=="wiki-canon-pages" and x["status"]=="not_implemented" for x in d["features"])
+          assert any(x["id"]=="cross-device-sync" and x["status"]=="not_implemented" for x in d["features"])
+          PY
+          echo "Live website smoke test passed: portal, novel, chapter 1, reader runtime, PWA manifest/service worker/icon, NEU registry, fonts, link audit, feature acceptance matrix."
