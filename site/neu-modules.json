@@ -1,0 +1,1040 @@
+{
+  "version": "NEU v2.0",
+  "module_count": 120,
+  "engine_count": 20,
+  "domains": [
+    {
+      "id": "D01",
+      "name": "專案、來源與章節管理"
+    },
+    {
+      "id": "D02",
+      "name": "正文閱讀與內容解析"
+    },
+    {
+      "id": "D03",
+      "name": "人物與角色百科"
+    },
+    {
+      "id": "D04",
+      "name": "世界觀與宇宙百科"
+    },
+    {
+      "id": "D05",
+      "name": "力量體系與戰鬥百科"
+    },
+    {
+      "id": "D06",
+      "name": "物品、裝備與資源百科"
+    },
+    {
+      "id": "D07",
+      "name": "勢力、社會與政治百科"
+    },
+    {
+      "id": "D08",
+      "name": "劇情、事件與時間線系統"
+    },
+    {
+      "id": "D09",
+      "name": "伏筆、謎團與深層考據系統"
+    },
+    {
+      "id": "D10",
+      "name": "知識圖譜與交叉引用系統"
+    },
+    {
+      "id": "D11",
+      "name": "品質管理與資料驗證系統"
+    },
+    {
+      "id": "D12",
+      "name": "Wiki 建站與資料輸出系統"
+    }
+  ],
+  "modules": [
+    {
+      "id": "M01",
+      "name": "專案初始化",
+      "description": "建立作品專案、設定解析政策與輸出目標",
+      "domain_id": "D01",
+      "domain_name": "專案、來源與章節管理"
+    },
+    {
+      "id": "M02",
+      "name": "作品識別",
+      "description": "識別作品名稱、別名、作者、版本及作品系列",
+      "domain_id": "D01",
+      "domain_name": "專案、來源與章節管理"
+    },
+    {
+      "id": "M03",
+      "name": "來源盤點",
+      "description": "列舉上傳檔案、合法可讀頁面、官方補充來源",
+      "domain_id": "D01",
+      "domain_name": "專案、來源與章節管理"
+    },
+    {
+      "id": "M04",
+      "name": "來源可信度",
+      "description": "評估來源權威性、版本一致性與完整性",
+      "domain_id": "D01",
+      "domain_name": "專案、來源與章節管理"
+    },
+    {
+      "id": "M05",
+      "name": "版本管理",
+      "description": "區分修訂版、平台版、出版版及差異",
+      "domain_id": "D01",
+      "domain_name": "專案、來源與章節管理"
+    },
+    {
+      "id": "M06",
+      "name": "章節目錄",
+      "description": "建立章節序號、標題、卷別及排序",
+      "domain_id": "D01",
+      "domain_name": "專案、來源與章節管理"
+    },
+    {
+      "id": "M07",
+      "name": "章節完整度",
+      "description": "檢查缺章、重章、空章、截斷及順序錯誤",
+      "domain_id": "D01",
+      "domain_name": "專案、來源與章節管理"
+    },
+    {
+      "id": "M08",
+      "name": "正文擷取",
+      "description": "擷取可讀正文並保留章節邊界與原始順序",
+      "domain_id": "D01",
+      "domain_name": "專案、來源與章節管理"
+    },
+    {
+      "id": "M09",
+      "name": "正文品質檢查",
+      "description": "檢查亂碼、OCR 錯字、段落錯序、缺頁",
+      "domain_id": "D01",
+      "domain_name": "專案、來源與章節管理"
+    },
+    {
+      "id": "M10",
+      "name": "閱讀進度管理",
+      "description": "管理待讀、讀取中、已解析、待覆核等狀態",
+      "domain_id": "D01",
+      "domain_name": "專案、來源與章節管理"
+    },
+    {
+      "id": "M11",
+      "name": "逐章解析",
+      "description": "完整閱讀單章並產出標準章節解析",
+      "domain_id": "D02",
+      "domain_name": "正文閱讀與內容解析"
+    },
+    {
+      "id": "M12",
+      "name": "分段閱讀",
+      "description": "長章節切片、排序、去重並維持上下文",
+      "domain_id": "D02",
+      "domain_name": "正文閱讀與內容解析"
+    },
+    {
+      "id": "M13",
+      "name": "章節摘要",
+      "description": "概括事件主線與核心資訊",
+      "domain_id": "D02",
+      "domain_name": "正文閱讀與內容解析"
+    },
+    {
+      "id": "M14",
+      "name": "段落索引",
+      "description": "建立段落、場景及語義區塊定位",
+      "domain_id": "D02",
+      "domain_name": "正文閱讀與內容解析"
+    },
+    {
+      "id": "M15",
+      "name": "場景拆分",
+      "description": "辨識時間、地點、人物與場景轉換",
+      "domain_id": "D02",
+      "domain_name": "正文閱讀與內容解析"
+    },
+    {
+      "id": "M16",
+      "name": "對話解析",
+      "description": "抽取發言者、對象、語氣、主張及資訊",
+      "domain_id": "D02",
+      "domain_name": "正文閱讀與內容解析"
+    },
+    {
+      "id": "M17",
+      "name": "敘述視角",
+      "description": "識別第一/第三人稱、聚焦角色與視角轉換",
+      "domain_id": "D02",
+      "domain_name": "正文閱讀與內容解析"
+    },
+    {
+      "id": "M18",
+      "name": "情節動作抽取",
+      "description": "抽取人物行動、決策、反應與結果",
+      "domain_id": "D02",
+      "domain_name": "正文閱讀與內容解析"
+    },
+    {
+      "id": "M19",
+      "name": "資訊揭露管理",
+      "description": "記錄讀者何時知道某項資訊及資訊來源",
+      "domain_id": "D02",
+      "domain_name": "正文閱讀與內容解析"
+    },
+    {
+      "id": "M20",
+      "name": "章節驗收",
+      "description": "檢查本章人物、事件、設定、證據及漏項",
+      "domain_id": "D02",
+      "domain_name": "正文閱讀與內容解析"
+    },
+    {
+      "id": "M21",
+      "name": "人物總表",
+      "description": "建立全書人物主索引與分類",
+      "domain_id": "D03",
+      "domain_name": "人物與角色百科"
+    },
+    {
+      "id": "M22",
+      "name": "人物身份判定",
+      "description": "區分同名、別名、化名、分身、轉世及偽裝",
+      "domain_id": "D03",
+      "domain_name": "人物與角色百科"
+    },
+    {
+      "id": "M23",
+      "name": "人物外貌",
+      "description": "整理外貌、服飾、特徵及變化",
+      "domain_id": "D03",
+      "domain_name": "人物與角色百科"
+    },
+    {
+      "id": "M24",
+      "name": "人物性格",
+      "description": "整理性格特徵及情境變化",
+      "domain_id": "D03",
+      "domain_name": "人物與角色百科"
+    },
+    {
+      "id": "M25",
+      "name": "人物背景",
+      "description": "整理出身、家世、種族、經歷及秘密",
+      "domain_id": "D03",
+      "domain_name": "人物與角色百科"
+    },
+    {
+      "id": "M26",
+      "name": "人物能力",
+      "description": "整理天賦、技能、知識、特長與限制",
+      "domain_id": "D03",
+      "domain_name": "人物與角色百科"
+    },
+    {
+      "id": "M27",
+      "name": "人物關係",
+      "description": "整理親屬、師徒、伴侶、敵友及上下級",
+      "domain_id": "D03",
+      "domain_name": "人物與角色百科"
+    },
+    {
+      "id": "M28",
+      "name": "人物狀態",
+      "description": "追蹤存活、受傷、失蹤、封印、轉化等",
+      "domain_id": "D03",
+      "domain_name": "人物與角色百科"
+    },
+    {
+      "id": "M29",
+      "name": "人物成長",
+      "description": "追蹤心理、能力、立場、身份及目標變化",
+      "domain_id": "D03",
+      "domain_name": "人物與角色百科"
+    },
+    {
+      "id": "M30",
+      "name": "人物完整度",
+      "description": "檢查人物欄位、證據、關係與時間線",
+      "domain_id": "D03",
+      "domain_name": "人物與角色百科"
+    },
+    {
+      "id": "M31",
+      "name": "宇宙架構",
+      "description": "建模宇宙、多元宇宙、位面、維度與世界層級",
+      "domain_id": "D04",
+      "domain_name": "世界觀與宇宙百科"
+    },
+    {
+      "id": "M32",
+      "name": "世界架構",
+      "description": "建模世界、區域、秘境、領域及子世界",
+      "domain_id": "D04",
+      "domain_name": "世界觀與宇宙百科"
+    },
+    {
+      "id": "M33",
+      "name": "地理資料庫",
+      "description": "整理大陸、國家、城市、地形及座標關係",
+      "domain_id": "D04",
+      "domain_name": "世界觀與宇宙百科"
+    },
+    {
+      "id": "M34",
+      "name": "世界法則",
+      "description": "抽取物理、超凡、因果、時間、空間等規則",
+      "domain_id": "D04",
+      "domain_name": "世界觀與宇宙百科"
+    },
+    {
+      "id": "M35",
+      "name": "歷史資料庫",
+      "description": "整理紀元、歷史事件、人物及年代",
+      "domain_id": "D04",
+      "domain_name": "世界觀與宇宙百科"
+    },
+    {
+      "id": "M36",
+      "name": "文明資料庫",
+      "description": "整理科技、教育、制度、文化與生活方式",
+      "domain_id": "D04",
+      "domain_name": "世界觀與宇宙百科"
+    },
+    {
+      "id": "M37",
+      "name": "種族資料庫",
+      "description": "整理種族起源、生理、文化、能力及分支",
+      "domain_id": "D04",
+      "domain_name": "世界觀與宇宙百科"
+    },
+    {
+      "id": "M38",
+      "name": "生物資料庫",
+      "description": "整理怪物、靈獸、植物、異種及特徵",
+      "domain_id": "D04",
+      "domain_name": "世界觀與宇宙百科"
+    },
+    {
+      "id": "M39",
+      "name": "生態資料庫",
+      "description": "整理食物鏈、棲地、繁殖、資源及環境",
+      "domain_id": "D04",
+      "domain_name": "世界觀與宇宙百科"
+    },
+    {
+      "id": "M40",
+      "name": "世界運作規則",
+      "description": "整合法則、制度、資源循環及例外條件",
+      "domain_id": "D04",
+      "domain_name": "世界觀與宇宙百科"
+    },
+    {
+      "id": "M41",
+      "name": "修煉境界",
+      "description": "整理境界、階段、突破及瓶頸",
+      "domain_id": "D05",
+      "domain_name": "力量體系與戰鬥百科"
+    },
+    {
+      "id": "M42",
+      "name": "等級系統",
+      "description": "整理等級、經驗、階位、轉生及上限",
+      "domain_id": "D05",
+      "domain_name": "力量體系與戰鬥百科"
+    },
+    {
+      "id": "M43",
+      "name": "職業系統",
+      "description": "整理職業、分支、轉職、專精與限制",
+      "domain_id": "D05",
+      "domain_name": "力量體系與戰鬥百科"
+    },
+    {
+      "id": "M44",
+      "name": "天賦系統",
+      "description": "整理先天、後天、覺醒、唯一及可成長天賦",
+      "domain_id": "D05",
+      "domain_name": "力量體系與戰鬥百科"
+    },
+    {
+      "id": "M45",
+      "name": "血脈與體質",
+      "description": "整理血統、體質、種族特性、遺傳及覺醒",
+      "domain_id": "D05",
+      "domain_name": "力量體系與戰鬥百科"
+    },
+    {
+      "id": "M46",
+      "name": "功法系統",
+      "description": "整理功法層級、修煉方式、效果及副作用",
+      "domain_id": "D05",
+      "domain_name": "力量體系與戰鬥百科"
+    },
+    {
+      "id": "M47",
+      "name": "技能系統",
+      "description": "整理技能效果、條件、消耗、冷卻與進化",
+      "domain_id": "D05",
+      "domain_name": "力量體系與戰鬥百科"
+    },
+    {
+      "id": "M48",
+      "name": "戰鬥系統",
+      "description": "分析戰鬥流程、戰術、環境及勝負條件",
+      "domain_id": "D05",
+      "domain_name": "力量體系與戰鬥百科"
+    },
+    {
+      "id": "M49",
+      "name": "戰力分析",
+      "description": "建立有證據的相對戰力與條件式比較",
+      "domain_id": "D05",
+      "domain_name": "力量體系與戰鬥百科"
+    },
+    {
+      "id": "M50",
+      "name": "能力限制",
+      "description": "整理代價、反噬、相性、範圍、媒介與失效條件",
+      "domain_id": "D05",
+      "domain_name": "力量體系與戰鬥百科"
+    },
+    {
+      "id": "M51",
+      "name": "武器資料庫",
+      "description": "整理武器類型、來源、能力、持有人及變化",
+      "domain_id": "D06",
+      "domain_name": "物品、裝備與資源百科"
+    },
+    {
+      "id": "M52",
+      "name": "防具資料庫",
+      "description": "整理防具、護盾、防禦機制及弱點",
+      "domain_id": "D06",
+      "domain_name": "物品、裝備與資源百科"
+    },
+    {
+      "id": "M53",
+      "name": "法寶與神器",
+      "description": "整理靈性、位階、器靈、權能及認主規則",
+      "domain_id": "D06",
+      "domain_name": "物品、裝備與資源百科"
+    },
+    {
+      "id": "M54",
+      "name": "丹藥與藥劑",
+      "description": "整理配方、用途、劑量、限制及副作用",
+      "domain_id": "D06",
+      "domain_name": "物品、裝備與資源百科"
+    },
+    {
+      "id": "M55",
+      "name": "材料與資源",
+      "description": "整理礦物、靈材、能源、貨幣及稀缺性",
+      "domain_id": "D06",
+      "domain_name": "物品、裝備與資源百科"
+    },
+    {
+      "id": "M56",
+      "name": "消耗品",
+      "description": "整理符籙、卷軸、彈藥、食物及一次性道具",
+      "domain_id": "D06",
+      "domain_name": "物品、裝備與資源百科"
+    },
+    {
+      "id": "M57",
+      "name": "特殊物品",
+      "description": "整理鑰匙、信物、契約、傳承及任務道具",
+      "domain_id": "D06",
+      "domain_name": "物品、裝備與資源百科"
+    },
+    {
+      "id": "M58",
+      "name": "製造與鍛造",
+      "description": "整理製作流程、材料需求、工藝及品質",
+      "domain_id": "D06",
+      "domain_name": "物品、裝備與資源百科"
+    },
+    {
+      "id": "M59",
+      "name": "物品流向",
+      "description": "追蹤取得、轉交、交易、遺失、損毀及回收",
+      "domain_id": "D06",
+      "domain_name": "物品、裝備與資源百科"
+    },
+    {
+      "id": "M60",
+      "name": "物品價值",
+      "description": "整理稀有度、交換價值、功能價值及市場差異",
+      "domain_id": "D06",
+      "domain_name": "物品、裝備與資源百科"
+    },
+    {
+      "id": "M61",
+      "name": "家族資料庫",
+      "description": "整理家族血脈、族譜、繼承、領地與成員",
+      "domain_id": "D07",
+      "domain_name": "勢力、社會與政治百科"
+    },
+    {
+      "id": "M62",
+      "name": "宗門與組織",
+      "description": "整理宗門、學院、教會、公會及組織架構",
+      "domain_id": "D07",
+      "domain_name": "勢力、社會與政治百科"
+    },
+    {
+      "id": "M63",
+      "name": "國家政權",
+      "description": "整理國家、政體、疆域、君主及行政體系",
+      "domain_id": "D07",
+      "domain_name": "勢力、社會與政治百科"
+    },
+    {
+      "id": "M64",
+      "name": "軍事組織",
+      "description": "整理軍隊、編制、軍階、戰力及指揮鏈",
+      "domain_id": "D07",
+      "domain_name": "勢力、社會與政治百科"
+    },
+    {
+      "id": "M65",
+      "name": "商業組織",
+      "description": "整理商會、企業、行會、交易與資本",
+      "domain_id": "D07",
+      "domain_name": "勢力、社會與政治百科"
+    },
+    {
+      "id": "M66",
+      "name": "秘密組織",
+      "description": "整理暗部、情報網、地下勢力及隱藏目的",
+      "domain_id": "D07",
+      "domain_name": "勢力、社會與政治百科"
+    },
+    {
+      "id": "M67",
+      "name": "勢力關係",
+      "description": "整理盟友、敵對、附庸、競爭及利益關係",
+      "domain_id": "D07",
+      "domain_name": "勢力、社會與政治百科"
+    },
+    {
+      "id": "M68",
+      "name": "政治制度",
+      "description": "整理法律、權力分立、繼承、治理及外交",
+      "domain_id": "D07",
+      "domain_name": "勢力、社會與政治百科"
+    },
+    {
+      "id": "M69",
+      "name": "社會制度",
+      "description": "整理階級、婚姻、教育、宗教、職業及習俗",
+      "domain_id": "D07",
+      "domain_name": "勢力、社會與政治百科"
+    },
+    {
+      "id": "M70",
+      "name": "勢力變遷",
+      "description": "追蹤崛起、分裂、合併、覆滅及權力轉移",
+      "domain_id": "D07",
+      "domain_name": "勢力、社會與政治百科"
+    },
+    {
+      "id": "M71",
+      "name": "主線劇情",
+      "description": "整理主要衝突、目標、轉折及結局走向",
+      "domain_id": "D08",
+      "domain_name": "劇情、事件與時間線系統"
+    },
+    {
+      "id": "M72",
+      "name": "支線劇情",
+      "description": "整理支線任務、配角故事及其主線影響",
+      "domain_id": "D08",
+      "domain_name": "劇情、事件與時間線系統"
+    },
+    {
+      "id": "M73",
+      "name": "事件資料庫",
+      "description": "將重要事件建立獨立條目",
+      "domain_id": "D08",
+      "domain_name": "劇情、事件與時間線系統"
+    },
+    {
+      "id": "M74",
+      "name": "劇情因果",
+      "description": "追蹤事件前因、決策、結果與連鎖反應",
+      "domain_id": "D08",
+      "domain_name": "劇情、事件與時間線系統"
+    },
+    {
+      "id": "M75",
+      "name": "世界歷史時間線",
+      "description": "整理世界內歷史年代及事件",
+      "domain_id": "D08",
+      "domain_name": "劇情、事件與時間線系統"
+    },
+    {
+      "id": "M76",
+      "name": "主角時間線",
+      "description": "追蹤主角行動、位置、狀態與成長",
+      "domain_id": "D08",
+      "domain_name": "劇情、事件與時間線系統"
+    },
+    {
+      "id": "M77",
+      "name": "配角時間線",
+      "description": "追蹤重要配角的行動與狀態",
+      "domain_id": "D08",
+      "domain_name": "劇情、事件與時間線系統"
+    },
+    {
+      "id": "M78",
+      "name": "多線劇情",
+      "description": "管理平行視角、交錯章節及多線收束",
+      "domain_id": "D08",
+      "domain_name": "劇情、事件與時間線系統"
+    },
+    {
+      "id": "M79",
+      "name": "劇情階段",
+      "description": "劃分卷、篇、篇章、任務及階段性目標",
+      "domain_id": "D08",
+      "domain_name": "劇情、事件與時間線系統"
+    },
+    {
+      "id": "M80",
+      "name": "劇情完整性",
+      "description": "檢查事件因果、角色動機及劇情缺口",
+      "domain_id": "D08",
+      "domain_name": "劇情、事件與時間線系統"
+    },
+    {
+      "id": "M81",
+      "name": "伏筆識別",
+      "description": "辨識可能的預示、異常細節及重複意象",
+      "domain_id": "D09",
+      "domain_name": "伏筆、謎團與深層考據系統"
+    },
+    {
+      "id": "M82",
+      "name": "線索追蹤",
+      "description": "追蹤線索後續出現、變化及交叉印證",
+      "domain_id": "D09",
+      "domain_name": "伏筆、謎團與深層考據系統"
+    },
+    {
+      "id": "M83",
+      "name": "伏筆回收",
+      "description": "判定伏筆是否被解釋、回收或推翻",
+      "domain_id": "D09",
+      "domain_name": "伏筆、謎團與深層考據系統"
+    },
+    {
+      "id": "M84",
+      "name": "謎團資料庫",
+      "description": "整理未解問題、可能答案與證據",
+      "domain_id": "D09",
+      "domain_name": "伏筆、謎團與深層考據系統"
+    },
+    {
+      "id": "M85",
+      "name": "隱藏設定",
+      "description": "追蹤未直接說明但可由證據支持的設定",
+      "domain_id": "D09",
+      "domain_name": "伏筆、謎團與深層考據系統"
+    },
+    {
+      "id": "M86",
+      "name": "人物動機",
+      "description": "分析目標、利益、恐懼、信念及矛盾",
+      "domain_id": "D09",
+      "domain_name": "伏筆、謎團與深層考據系統"
+    },
+    {
+      "id": "M87",
+      "name": "事件真相",
+      "description": "對照多方說法、證據與可靠性推導真相",
+      "domain_id": "D09",
+      "domain_name": "伏筆、謎團與深層考據系統"
+    },
+    {
+      "id": "M88",
+      "name": "設定矛盾",
+      "description": "識別同一設定在不同章節的差異",
+      "domain_id": "D09",
+      "domain_name": "伏筆、謎團與深層考據系統"
+    },
+    {
+      "id": "M89",
+      "name": "劇情漏洞",
+      "description": "檢查因果、能力使用、知情範圍及行動合理性",
+      "domain_id": "D09",
+      "domain_name": "伏筆、謎團與深層考據系統"
+    },
+    {
+      "id": "M90",
+      "name": "原作考據",
+      "description": "比對原作內證據、官方補充及版本差異",
+      "domain_id": "D09",
+      "domain_name": "伏筆、謎團與深層考據系統"
+    },
+    {
+      "id": "M91",
+      "name": "全域知識圖譜",
+      "description": "統合人物、事件、地點、能力及物品關係",
+      "domain_id": "D10",
+      "domain_name": "知識圖譜與交叉引用系統"
+    },
+    {
+      "id": "M92",
+      "name": "人物關係圖",
+      "description": "建立人物間有方向、有時間的關係",
+      "domain_id": "D10",
+      "domain_name": "知識圖譜與交叉引用系統"
+    },
+    {
+      "id": "M93",
+      "name": "勢力關係圖",
+      "description": "建立組織間政治、軍事、經濟關係",
+      "domain_id": "D10",
+      "domain_name": "知識圖譜與交叉引用系統"
+    },
+    {
+      "id": "M94",
+      "name": "能力關聯圖",
+      "description": "建立能力前置、克制、融合、傳承關係",
+      "domain_id": "D10",
+      "domain_name": "知識圖譜與交叉引用系統"
+    },
+    {
+      "id": "M95",
+      "name": "物品流轉圖",
+      "description": "追蹤物品所有權、持有與轉移",
+      "domain_id": "D10",
+      "domain_name": "知識圖譜與交叉引用系統"
+    },
+    {
+      "id": "M96",
+      "name": "事件關聯圖",
+      "description": "連結事件的前因、後果、參與者與地點",
+      "domain_id": "D10",
+      "domain_name": "知識圖譜與交叉引用系統"
+    },
+    {
+      "id": "M97",
+      "name": "地理關聯圖",
+      "description": "建立地點包含、相鄰、通行與距離關係",
+      "domain_id": "D10",
+      "domain_name": "知識圖譜與交叉引用系統"
+    },
+    {
+      "id": "M98",
+      "name": "章節引用",
+      "description": "讓每個條目可反查首次及後續證據章節",
+      "domain_id": "D10",
+      "domain_name": "知識圖譜與交叉引用系統"
+    },
+    {
+      "id": "M99",
+      "name": "跨資料庫搜尋",
+      "description": "跨實體、全文、標籤、時間與關係查詢",
+      "domain_id": "D10",
+      "domain_name": "知識圖譜與交叉引用系統"
+    },
+    {
+      "id": "M100",
+      "name": "關係完整性",
+      "description": "檢查孤立節點、斷鏈、錯誤方向與循環",
+      "domain_id": "D10",
+      "domain_name": "知識圖譜與交叉引用系統"
+    },
+    {
+      "id": "M101",
+      "name": "來源驗證",
+      "description": "驗證引用來源存在且對應正確版本",
+      "domain_id": "D11",
+      "domain_name": "品質管理與資料驗證系統"
+    },
+    {
+      "id": "M102",
+      "name": "內容驗證",
+      "description": "檢查條目是否有證據、是否誤述或過度推論",
+      "domain_id": "D11",
+      "domain_name": "品質管理與資料驗證系統"
+    },
+    {
+      "id": "M103",
+      "name": "章節驗證",
+      "description": "檢查章節處理完整性與狀態一致",
+      "domain_id": "D11",
+      "domain_name": "品質管理與資料驗證系統"
+    },
+    {
+      "id": "M104",
+      "name": "人物驗證",
+      "description": "檢查身份合併、狀態、關係及時間線",
+      "domain_id": "D11",
+      "domain_name": "品質管理與資料驗證系統"
+    },
+    {
+      "id": "M105",
+      "name": "設定驗證",
+      "description": "檢查世界規則、力量與物品設定一致性",
+      "domain_id": "D11",
+      "domain_name": "品質管理與資料驗證系統"
+    },
+    {
+      "id": "M106",
+      "name": "數值驗證",
+      "description": "檢查數值單位、前後變化、範圍及計算",
+      "domain_id": "D11",
+      "domain_name": "品質管理與資料驗證系統"
+    },
+    {
+      "id": "M107",
+      "name": "關係驗證",
+      "description": "檢查關係方向、時間有效性與雙向一致",
+      "domain_id": "D11",
+      "domain_name": "品質管理與資料驗證系統"
+    },
+    {
+      "id": "M108",
+      "name": "時間驗證",
+      "description": "檢查時間排序、年齡、事件先後與時間悖論",
+      "domain_id": "D11",
+      "domain_name": "品質管理與資料驗證系統"
+    },
+    {
+      "id": "M109",
+      "name": "交叉審查",
+      "description": "用獨立檢查路徑覆核重要條目及結論",
+      "domain_id": "D11",
+      "domain_name": "品質管理與資料驗證系統"
+    },
+    {
+      "id": "M110",
+      "name": "最終驗收",
+      "description": "依完成定義核發專案驗收狀態",
+      "domain_id": "D11",
+      "domain_name": "品質管理與資料驗證系統"
+    },
+    {
+      "id": "M111",
+      "name": "百科首頁",
+      "description": "生成作品總覽、導覽、特色索引與最新更新",
+      "domain_id": "D12",
+      "domain_name": "Wiki 建站與資料輸出系統"
+    },
+    {
+      "id": "M112",
+      "name": "條目生成",
+      "description": "將結構化資料轉為可讀百科頁面",
+      "domain_id": "D12",
+      "domain_name": "Wiki 建站與資料輸出系統"
+    },
+    {
+      "id": "M113",
+      "name": "分類目錄",
+      "description": "建立分類樹、標籤頁及索引",
+      "domain_id": "D12",
+      "domain_name": "Wiki 建站與資料輸出系統"
+    },
+    {
+      "id": "M114",
+      "name": "搜尋系統",
+      "description": "設計標題、別名、全文及篩選搜尋",
+      "domain_id": "D12",
+      "domain_name": "Wiki 建站與資料輸出系統"
+    },
+    {
+      "id": "M115",
+      "name": "條目導覽",
+      "description": "生成上一頁、下一頁、相關條目及麵包屑",
+      "domain_id": "D12",
+      "domain_name": "Wiki 建站與資料輸出系統"
+    },
+    {
+      "id": "M116",
+      "name": "圖表生成",
+      "description": "生成時間線、關係圖、流程圖及統計圖",
+      "domain_id": "D12",
+      "domain_name": "Wiki 建站與資料輸出系統"
+    },
+    {
+      "id": "M117",
+      "name": "Markdown 輸出",
+      "description": "輸出標準 Markdown 及相對連結",
+      "domain_id": "D12",
+      "domain_name": "Wiki 建站與資料輸出系統"
+    },
+    {
+      "id": "M118",
+      "name": "結構化資料輸出",
+      "description": "輸出 JSON、CSV、YAML 等可機器讀取格式",
+      "domain_id": "D12",
+      "domain_name": "Wiki 建站與資料輸出系統"
+    },
+    {
+      "id": "M119",
+      "name": "網站資料輸出",
+      "description": "輸出靜態網站資料、頁面路由與資產清單",
+      "domain_id": "D12",
+      "domain_name": "Wiki 建站與資料輸出系統"
+    },
+    {
+      "id": "M120",
+      "name": "更新與維護",
+      "description": "處理新增章節、條目變更、索引重建與版本發布",
+      "domain_id": "D12",
+      "domain_name": "Wiki 建站與資料輸出系統"
+    }
+  ],
+  "engines": [
+    [
+      "X01",
+      "長篇記憶引擎",
+      "維護跨章、跨卷的穩定記憶。管理核心事實、人物狀態、設定版本、未解線索與 checkpoint。記憶必須可追溯，不把摘要當作原文。"
+    ],
+    [
+      "X02",
+      "上下文恢復引擎",
+      "從最近 checkpoint 恢復工作；比對最後已驗收章節、未完成批次與資料版本，避免重讀或漏讀。"
+    ],
+    [
+      "X03",
+      "跨卷理解引擎",
+      "跨卷追蹤人物、設定、事件及伏筆；識別前卷建立、後卷修訂或推翻的資訊。"
+    ],
+    [
+      "X04",
+      "長期設定追蹤引擎",
+      "為重要設定維護首次提出、擴充、例外、修正與最終狀態的生命週期。"
+    ],
+    [
+      "X05",
+      "角色遺忘防護引擎",
+      "建立角色索引、別名索引、最後出場、未完情節與關係狀態，降低長篇角色遺漏。"
+    ],
+    [
+      "X06",
+      "隱含資訊分析引擎",
+      "分析未明說的資訊；每項推論列出證據、替代解釋及信心，不得升格為明示事實。"
+    ],
+    [
+      "X07",
+      "敘事視角分析引擎",
+      "分析敘事者、聚焦角色、資訊限制、視角切換與不可靠敘述。"
+    ],
+    [
+      "X08",
+      "反向推理引擎",
+      "從後續結果反查前置條件、早期線索與因果鏈，並區分證實與事後猜測。"
+    ],
+    [
+      "X09",
+      "多重解釋管理引擎",
+      "同時保存多個合理假說，管理支持證據、反證、信心與待驗證項。"
+    ],
+    [
+      "X10",
+      "敘事可靠性分析引擎",
+      "評估角色說法、傳聞、史書、旁白與作者揭露的可靠程度及利益偏差。"
+    ],
+    [
+      "X11",
+      "知識衝突仲裁引擎",
+      "處理版本差異、敘述矛盾、角色誤解、翻譯差異與設定修訂，保留衝突歷史。"
+    ],
+    [
+      "X12",
+      "條目生命週期管理引擎",
+      "管理條目草稿、審查、正典、修訂、合併、拆分、封存及撤銷狀態。"
+    ],
+    [
+      "X13",
+      "影響範圍分析引擎",
+      "某項設定或事實改動時，找出受影響的人物、事件、時間線、圖譜與頁面。"
+    ],
+    [
+      "X14",
+      "資料依賴分析引擎",
+      "建立模組與條目依賴圖，決定更新順序及重算範圍。"
+    ],
+    [
+      "X15",
+      "自動修復建議引擎",
+      "提出缺欄補齊、錯鏈修正、重複合併等建議；未經核准不得執行破壞性修改。"
+    ],
+    [
+      "X16",
+      "文學結構分析引擎",
+      "分析主題、衝突、節奏、伏筆、視角、象徵、敘事弧線及結構轉折。"
+    ],
+    [
+      "X17",
+      "角色塑造分析引擎",
+      "分析人物目標、需求、缺陷、價值觀、弧線、關係張力與行為一致性。"
+    ],
+    [
+      "X18",
+      "世界觀深度分析引擎",
+      "分析世界規則、制度、資源、文明、地理、技術與超凡體系如何互相作用。"
+    ],
+    [
+      "X19",
+      "跨作品比較分析引擎",
+      "在使用者要求下比較作品；分開呈現各自正典，明示尺度、假設及不可比因素。"
+    ],
+    [
+      "X20",
+      "終局完整性分析引擎",
+      "檢查主線、角色命運、謎團、伏筆、世界規則與結局是否有未解或矛盾。"
+    ]
+  ],
+  "shared_contract": [
+    "目標",
+    "輸入",
+    "子流程",
+    "輸出",
+    "依賴",
+    "驗證",
+    "錯誤處理",
+    "完成條件"
+  ],
+  "evidence_levels": [
+    "EXPLICIT",
+    "STRONG_INFERENCE",
+    "WEAK_INFERENCE",
+    "HYPOTHESIS",
+    "UNKNOWN",
+    "CONTRADICTED"
+  ],
+  "chapter_completeness": [
+    "verified_complete",
+    "likely_complete",
+    "partial",
+    "truncated",
+    "missing",
+    "duplicate",
+    "inaccessible",
+    "uncertain"
+  ],
+  "project_states": [
+    "accepted",
+    "accepted_with_gaps",
+    "in_progress",
+    "blocked"
+  ],
+  "claim_states": [
+    "draft",
+    "review",
+    "canon",
+    "deprecated",
+    "archived"
+  ]
+}
