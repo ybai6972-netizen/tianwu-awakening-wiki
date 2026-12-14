@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
   const page=await browser.newPage({viewport});
   page.on('pageerror',e=>errors.push(name+': '+e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(name+': console '+m.text())});
-  await page.goto('http://127.0.0.1:8765/novels/tianwu/chapters/1.html',{waitUntil:'networkidle'});
+  await page.goto('http://127.0.0.1:8765/tianwu-awakening-wiki/novels/tianwu/chapters/1.html',{waitUntil:'networkidle'});
   await page.waitForSelector('#ir-backdrop');
   assert.equal(await page.locator('#ir-top').count(),1,'top bar exists');
   assert.equal(await page.locator('#ir-bottom').count(),1,'bottom bar exists');
