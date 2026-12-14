@@ -82,11 +82,25 @@ const root=document.documentElement;
 const fonts={system:'serif',bakudai:'NXB-Bakudai,serif',chenyu:'NXB-ChenYu,serif'};
 function apply(){let f=safeGet('nxb-font','system'),size=safeGet('nxb-size','18'),line=safeGet('nxb-line','1.95');root.style.setProperty('--nxb-font',fonts[f]||fonts.system);root.style.setProperty('--nxb-size',size+'px');root.style.setProperty('--nxb-leading',line)}
 apply();
-const bar=document.createElement('div');bar.className='nxb-globalbar';bar.innerHTML='<a class="nxb-brand" href="/">小說解析百科</a><div class="nxb-global-actions"><a class="nxb-home-label" href="/">作品總覽</a><button type="button" id="nxb-setting-toggle">閱讀設定</button></div>';
+const bar=document.createElement('div');bar.className='nxb-globalbar';bar.innerHTML='<a class="nxb-brand" href="/">小說解析百科</a><div class="nxb-global-actions"><a class="nxb-home-label" href="/">作品總覽</a><a id="nxb-resume" href="#" style="display:none;color:#f4dfb7">續讀</a><button type="button" id="nxb-bookmark-toggle">書籤</button><button type="button" id="nxb-setting-toggle">閱讀設定</button></div>';
 document.body.insertBefore(bar,document.body.firstChild);
 const progress=document.createElement('div');progress.className='nxb-progress';document.body.appendChild(progress);
 const settings=document.createElement('aside');settings.className='nxb-settings';settings.innerHTML='<h3>閱讀排版設定</h3><div class="nxb-setting"><label for="nxb-font">字體</label><select id="nxb-font"><option value="system">系統預設字體</option><option value="bakudai">莫大毛筆字體</option><option value="chenyu">辰宇落雁體（等寬）</option></select></div><div class="nxb-setting"><label for="nxb-size">正文字級 <output id="nxb-size-out"></output></label><input id="nxb-size" type="range" min="14" max="30" step="1"></div><div class="nxb-setting"><label for="nxb-line">行距 <output id="nxb-line-out"></output></label><input id="nxb-line" type="range" min="1.4" max="2.6" step=".05"></div><button type="button" id="nxb-reset">恢復預設</button><p style="font-size:12px;color:#786b5b;margin:10px 0 0">設定會保存在目前瀏覽器，下次閱讀仍會沿用。</p>';
 document.body.appendChild(settings);
+const shelf=document.createElement('aside');shelf.className='nxb-settings';shelf.style.top='58px';shelf.innerHTML='<h3>我的書籤與最近閱讀</h3><div id="nxb-shelf-items"></div>';document.body.appendChild(shelf);
+const parseList=(key)=>{try{return JSON.parse(safeGet(key,'[]'))||[]}catch(e){return []}};
+const chapterHeading=$('.nxb-chapter-heading h1');
+const currentPath=location.pathname+location.hash;
+const currentTitle=chapterHeading?chapterHeading.textContent.trim():document.title;
+let history=parseList('nxb-history'),bookmarks=parseList('nxb-bookmarks');
+if(location.pathname.includes('/chapters/')){history=history.filter(x=>x.url!==currentPath);history.unshift({url:currentPath,title:currentTitle});history=history.slice(0,12);safeSet('nxb-history',JSON.stringify(history));safeSet('nxb-last-read',JSON.stringify({url:currentPath,title:currentTitle}))}
+const resume=$('#nxb-resume');let last=null;try{last=JSON.parse(safeGet('nxb-last-read','null'))}catch(e){}if(last&&last.url){resume.href=last.url;resume.style.display='inline'}
+function refreshShelf(){bookmarks=parseList('nxb-bookmarks');history=parseList('nxb-history');let el=$('#nxb-shelf-items',shelf);el.innerHTML='<b>已收藏</b>'+ (bookmarks.length?bookmarks.map(x=>'<div style="padding:6px 0;border-bottom:1px dashed #e0d4c1"><a href="'+x.url+'">'+x.title+'</a> <button data-remove="'+encodeURIComponent(x.url)+'" style="float:right">移除</button></div>').join(''):'<p style="color:#776b5b">尚無收藏章節</p>')+'<b style="display:block;margin-top:14px">最近閱讀</b>'+(history.length?history.slice(0,8).map(x=>'<a style="display:block;padding:5px 0;border-bottom:1px dashed #e0d4c1" href="'+x.url+'">'+x.title+'</a>').join(''):'<p style="color:#776b5b">尚無閱讀紀錄</p>');el.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{let u=decodeURIComponent(b.dataset.remove);bookmarks=bookmarks.filter(x=>x.url!==u);safeSet('nxb-bookmarks',JSON.stringify(bookmarks));refreshShelf();updateBookmarkButton()}))}
+function updateBookmarkButton(){let b=$('#nxb-bookmark-current');if(b)b.textContent=bookmarks.some(x=>x.url===currentPath)?'★ 已收藏本章':'☆ 收藏本章'}
+function toggleCurrentBookmark(){bookmarks=parseList('nxb-bookmarks');if(bookmarks.some(x=>x.url===currentPath))bookmarks=bookmarks.filter(x=>x.url!==currentPath);else bookmarks.unshift({url:currentPath,title:currentTitle});safeSet('nxb-bookmarks',JSON.stringify(bookmarks));refreshShelf();updateBookmarkButton()}
+$('#nxb-bookmark-toggle').addEventListener('click',()=>{refreshShelf();shelf.classList.toggle('open')});
+if(chapterHeading){let b=document.createElement('button');b.id='nxb-bookmark-current';b.type='button';b.style.cssText='border:1px solid #b79a70;background:transparent;color:#765338;padding:6px 13px;border-radius:20px;font:13px system-ui;cursor:pointer';b.addEventListener('click',toggleCurrentBookmark);$('.nxb-chapter-heading').appendChild(b);updateBookmarkButton()}
+refreshShelf();
 $('#nxb-font',settings).value=safeGet('nxb-font','system');$('#nxb-size',settings).value=safeGet('nxb-size','18');$('#nxb-line',settings).value=safeGet('nxb-line','1.95');
 function outputs(){$('#nxb-size-out',settings).textContent=$('#nxb-size',settings).value+' px';$('#nxb-line-out',settings).textContent=$('#nxb-line',settings).value}
 outputs();
