@@ -158,6 +158,7 @@ jobs:
 
       - name: Run mobile and desktop browser interaction tests
         run: |
+          python3 site/audit_feature_matrix.py _site
           mkdir -p _site/tianwu-awakening-wiki
           ln -s ../assets _site/tianwu-awakening-wiki/assets
           ln -s ../novels _site/tianwu-awakening-wiki/novels
