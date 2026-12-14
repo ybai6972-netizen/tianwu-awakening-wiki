@@ -45,14 +45,14 @@ for order,item in enumerate(index,1):
 source_chapters=json.loads((data/"chapters.json").read_text(encoding="utf-8"))
 segment_rows=[]
 segment_meta={}
-scene_break_re=re.compile(r"^\\s*(?:[-—–＿_＊*…⋯·。]{3,}|(?:第.{1,12}[幕場節])|(?:場景轉換))\\s*$")
+scene_break_re=re.compile(r"^\s*(?:[-—–＿_＊*…⋯·。]{3,}|(?:第.{1,12}[幕場節])|(?:場景轉換))\s*$")
 for source_chapter in source_chapters:
     slug=str(source_chapter.get("slug",source_chapter.get("n","")))
     body=source_chapter.get("body","")
     offset=0
     line_count=dialogue_count=scene_count=0
     for line in body.splitlines(keepends=True):
-        visible=line.rstrip("\\r\\n")
+        visible=line.rstrip("\r\n")
         start=offset
         end=start+len(visible)
         offset+=len(line)
