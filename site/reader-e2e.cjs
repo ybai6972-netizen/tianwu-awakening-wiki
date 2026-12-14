@@ -64,7 +64,7 @@ const assert = require('node:assert/strict');
   await page.waitForTimeout(300);
   assert.ok(await page.locator('.ir-chapter').count()>0,'chapter catalog is populated');
   await page.locator('#ir-tab-bookmarks').click();
-  assert.match(await page.locator('#ir-sheet-body').innerText(),/沒有符合|沒有可顯示/,'bookmark tab handles empty state');
+  assert.match(await page.locator('#ir-sheet-body').innerText(),/目前沒有書籤/,'bookmark tab handles empty state');
   await page.locator('#ir-tab-history').click();
   assert.match(await page.locator('#ir-sheet-body').innerText(),/在下/,'recent-reading tab shows the chapter just read');
   await page.locator('#ir-close').click();
