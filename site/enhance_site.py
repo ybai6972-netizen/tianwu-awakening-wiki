@@ -52,8 +52,8 @@ def inject_once(doc, marker, content, before):
 
 COMMON_CSS = r"""
 <style id="nxb-global-style">
-@font-face{font-family:NXB-Bakudai;src:url('/assets/fonts/Bakudai-Regular.woff2') format('woff2');font-display:swap}
-@font-face{font-family:NXB-ChenYu;src:url('/assets/fonts/ChenYuluoyan-Thin-Monospaced.ttf') format('truetype');font-display:swap}
+@font-face{font-family:NXB-Bakudai;src:url('/tianwu-awakening-wiki/assets/fonts/Bakudai-Regular.woff2') format('woff2');font-display:swap}
+@font-face{font-family:NXB-ChenYu;src:url('/tianwu-awakening-wiki/assets/fonts/ChenYuluoyan-Thin-Monospaced.ttf') format('truetype');font-display:swap}
 :root{--nxb-paper:#f4eee1;--nxb-ink:#30251d;--nxb-line:#d9cbb5;--nxb-red:#9d382e;--nxb-gold:#ad8951;--nxb-font:serif;--nxb-size:18px;--nxb-leading:1.95}
 body{background-color:var(--nxb-paper);color:var(--nxb-ink)}
 .nxb-globalbar{position:relative;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px max(16px,calc((100% - 1180px)/2));background:#2e261f;color:#f8f0df;font:14px/1.4 system-ui,sans-serif}
@@ -82,7 +82,7 @@ const root=document.documentElement;
 const fonts={system:'serif',bakudai:'NXB-Bakudai,serif',chenyu:'NXB-ChenYu,serif'};
 function apply(){let f=safeGet('nxb-font','system'),size=safeGet('nxb-size','18'),line=safeGet('nxb-line','1.95');root.style.setProperty('--nxb-font',fonts[f]||fonts.system);root.style.setProperty('--nxb-size',size+'px');root.style.setProperty('--nxb-leading',line)}
 apply();
-const bar=document.createElement('div');bar.className='nxb-globalbar';bar.innerHTML='<a class="nxb-brand" href="/">小說解析百科</a><div class="nxb-global-actions"><a class="nxb-home-label" href="/">作品總覽</a><a id="nxb-resume" href="#" style="display:none;color:#f4dfb7">續讀</a><button type="button" id="nxb-bookmark-toggle">書籤</button><button type="button" id="nxb-setting-toggle">閱讀設定</button></div>';
+const bar=document.createElement('div');bar.className='nxb-globalbar';bar.innerHTML='<a class="nxb-brand" href="/tianwu-awakening-wiki/">小說解析百科</a><div class="nxb-global-actions"><a class="nxb-home-label" href="/tianwu-awakening-wiki/">作品總覽</a><a id="nxb-resume" href="#" style="display:none;color:#f4dfb7">續讀</a><button type="button" id="nxb-bookmark-toggle">書籤</button><button type="button" id="nxb-setting-toggle">閱讀設定</button></div>';
 document.body.insertBefore(bar,document.body.firstChild);
 const progress=document.createElement('div');progress.className='nxb-progress';document.body.appendChild(progress);
 const settings=document.createElement('aside');settings.className='nxb-settings';settings.innerHTML='<h3>閱讀排版設定</h3><div class="nxb-setting"><label for="nxb-font">字體</label><select id="nxb-font"><option value="system">系統預設字體</option><option value="bakudai">莫大毛筆字體</option><option value="chenyu">辰宇落雁體（等寬）</option></select></div><div class="nxb-setting"><label for="nxb-size">正文字級 <output id="nxb-size-out"></output></label><input id="nxb-size" type="range" min="14" max="30" step="1"></div><div class="nxb-setting"><label for="nxb-line">行距 <output id="nxb-line-out"></output></label><input id="nxb-line" type="range" min="1.4" max="2.6" step=".05"></div><button type="button" id="nxb-reset">恢復預設</button><p style="font-size:12px;color:#786b5b;margin:10px 0 0">設定會保存在目前瀏覽器，下次閱讀仍會沿用。</p>';
