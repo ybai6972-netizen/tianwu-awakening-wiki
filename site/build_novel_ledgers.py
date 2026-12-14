@@ -42,6 +42,44 @@ for order,item in enumerate(index,1):
       "last_verified_at":now if verified else None,
       "notes":["正文已與目前匯入來源紀錄比對。","逐章內容解析及百科抽取尚未執行。"] if verified else ["未能從自動稽核取得可靠正文校驗。"]
     })
+source_chapters=json.loads((data/"chapters.json").read_text(encoding="utf-8"))
+segment_rows=[]
+segment_meta={}
+scene_break_re=re.compile(r"^\\s*(?:[-—–＿_＊*…⋯·。]{3,}|(?:第.{1,12}[幕場節])|(?:場景轉換))\\s*$")
+for source_chapter in source_chapters:
+    slug=str(source_chapter.get("slug",source_chapter.get("n","")))
+    body=source_chapter.get("body","")
+    offset=0
+    line_count=dialogue_count=scene_count=0
+    for line in body.splitlines(keepends=True):
+        visible=line.rstrip("\\r\\n")
+        start=offset
+        end=start+len(visible)
+        offset+=len(line)
+        if not visible.strip():
+            continue
+        line_count+=1
+        is_scene=bool(scene_break_re.match(visible))
+        has_dialogue=("「" in visible or "」" in visible or "『" in visible or "』" in visible)
+        kind="scene_break_candidate" if is_scene else ("dialogue_candidate" if has_dialogue else "narration_candidate")
+        if is_scene: scene_count+=1
+        if has_dialogue: dialogue_count+=1
+        segment_rows.append({
+          "segment_id":f"{project_id}:chapter:{slug}:line:{line_count}",
+          "chapter_id":f"{project_id}:chapter:{slug}",
+          "chapter_number":source_chapter.get("n"),
+          "line_index":line_count,
+          "start_char":start,
+          "end_char":end,
+          "char_count":len(visible),
+          "segment_type":kind,
+          "text_sha256":hashlib.sha256(visible.encode("utf-8")).hexdigest()
+        })
+    segment_meta[slug]={"line_count":line_count,"segment_count":line_count,"dialogue_candidate_lines":dialogue_count,"scene_break_candidates":scene_count,"body_characters":len(body),"body_sha256":hashlib.sha256(body.encode("utf-8")).hexdigest(),"segmentation_status":"segmented"}
+for chapter in chapter_rows:
+    slug=Path(chapter["source_locator"]).stem
+    chapter.update(segment_meta.get(slug,{"line_count":0,"segment_count":0,"dialogue_candidate_lines":0,"scene_break_candidates":0,"body_characters":0,"body_sha256":None,"segmentation_status":"uncertain"}))
+analysis_queue=[{"chapter_id":c["chapter_id"],"chapter_number":c["chapter_number"],"title":c["raw_title"],"body_status":c["body_status"],"segmentation_status":c["segmentation_status"],"parse_status":"pending","evidence_extraction_status":"pending","acceptance_status":"pending","next_action":"逐章閱讀全文，抽取場景、人物、設定、事件、能力、物品、勢力、因果及伏筆。"} for c in chapter_rows]
 registry=[]
 for category,rows in entities.items():
     if not isinstance(rows,list): continue
@@ -87,7 +125,7 @@ project={
  "acceptance_note":"只有逐章解析、證據覆核、條目與關係檢查及全站驗收通過後才可標記 accepted。"
 }
 sources={"project_id":project_id,"sources":[{"source_id":source_id,"project_id":project_id,"source_type":"user_supplied_text_archive","title":meta.get("title"),"locator":meta.get("source_file"),"provider":"user-provided","version_label":meta.get("source_status"),"access_status":"captured_and_imported","trust_level":"primary_source_pending_external_version_comparison","captured_at":now,"notes":["本次僅以已匯入來源包作為正文比對基準。","使用者指定的第1811至1824章未出現在目前來源包。"]}]}
-checkpoint={"project_id":project_id,"checkpoint_id":f"{project_id}-checkpoint-001","updated_at":now,"stage":"source_verification_complete_chapter_analysis_pending","source_verified_chapters":audit.get("source_body_comparisons",0),"parsed_chapters":0,"accepted_chapters":0,"next_action":"逐章解析第1章，完成章節摘要、場景、人物、設定、事件、力量、物品、勢力、伏筆、證據與QA。","next_chapter_id":chapter_rows[0]["chapter_id"] if chapter_rows else None,"blocked_issues":[x["issue_id"] for x in issues if x["priority"]=="P1"]}
+checkpoint={"project_id":project_id,"checkpoint_id":f"{project_id}-checkpoint-001","updated_at":now,"stage":"source_verification_complete_chapter_analysis_pending","source_verified_chapters":audit.get("source_body_comparisons",0),"segmented_chapters":sum(1 for c in chapter_rows if c.get("segmentation_status")=="segmented"),"segmented_text_lines":len(segment_rows),"parsed_chapters":0,"accepted_chapters":0,"next_action":"逐章解析第1章，完成章節摘要、場景、人物、設定、事件、力量、物品、勢力、伏筆、證據與QA。","next_chapter_id":chapter_rows[0]["chapter_id"] if chapter_rows else None,"blocked_issues":[x["issue_id"] for x in issues if x["priority"]=="P1"]}
 change_log={"project_id":project_id,"entries":[{"change_id":f"{project_id}-change-001","changed_at":now,"change_type":"initial_source_ledger_generation","summary":"由目前匯入的來源索引、正文比對及候選詞資料建立專案、來源、章節、實體候選、未解問題與checkpoint ledger。","evidence":["chapter-audit.json","meta.json","chapter-index.json","entities.json"],"status":"generated"}]}
 # Co-occurrence is a factual index of shared chapter appearances, not a claim that two entities have a personal or causal relationship.
 node_rows=[]
@@ -106,6 +144,8 @@ outputs={
  "project-manifest.json":project,
  "source-inventory.json":sources,
  "chapter-ledger.json":{"project_id":project_id,"chapter_count":len(chapter_rows),"missing_chapter_numbers":sorted(gaps),"duplicate_chapter_numbers":sorted(duplicates),"chapters":chapter_rows},
+ "chapter-analysis-queue.json":{"project_id":project_id,"chapter_count":len(analysis_queue),"completed":0,"pending":len(analysis_queue),"queue":analysis_queue},
+ "chapter-segment-index.json":{"project_id":project_id,"chapter_count":len(chapter_rows),"segment_count":len(segment_rows),"locator_unit":"Unicode code-point offsets within the imported chapter body; line segments are structural locators, not semantic paragraph analysis.","chapters":segment_meta,"segments":segment_rows},
  "entity-registry.json":{"project_id":project_id,"candidate_count":len(registry),"canon_count":0,"entities":registry},
  "entity-cooccurrence.json":cooccurrence,
  "unresolved-issues.json":{"project_id":project_id,"issue_count":len(issues),"issues":issues},
