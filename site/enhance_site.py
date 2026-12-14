@@ -85,9 +85,6 @@ FONT_FACES = "".join(
     for f in FONT_CONFIG if f.get("file")
 )
 COMMON_CSS = COMMON_CSS.replace("/* NXB_FONT_FACES */", FONT_FACES)
-COMMON_SCRIPT = COMMON_SCRIPT.replace("__NXB_FONT_MAP__", json.dumps(FONT_MAP, ensure_ascii=False))
-COMMON_SCRIPT = COMMON_SCRIPT.replace("__NXB_FONT_OPTIONS__", FONT_OPTIONS)
-
 COMMON_SCRIPT = r"""
 <script id="nxb-global-script">
 (function(){
@@ -137,6 +134,8 @@ function update(){let max=document.documentElement.scrollHeight-innerHeight;prog
 })();
 </script>
 """
+COMMON_SCRIPT = COMMON_SCRIPT.replace("__NXB_FONT_MAP__", json.dumps(FONT_MAP, ensure_ascii=False))
+COMMON_SCRIPT = COMMON_SCRIPT.replace("__NXB_FONT_OPTIONS__", FONT_OPTIONS)
 
 # Build a chapter manifest before modifying pages.
 items=[]
