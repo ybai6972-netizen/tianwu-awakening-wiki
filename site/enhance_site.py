@@ -12,23 +12,26 @@ FONT_DIR.mkdir(parents=True, exist_ok=True)
 
 class TextExtractor(HTMLParser):
     def __init__(self):
-        super().__init__(); self.capture=[]; self.parts=[]
+        super().__init__(); self.depth=0; self.parts=[]; self.done=False
     def handle_starttag(self, tag, attrs):
-        if tag in ("h1","title") and not self.capture: self.capture=[tag]
-        elif self.capture: self.capture.append(None)
+        if self.done: return
+        if tag=="h1" and self.depth==0: self.depth=1
+        elif self.depth: self.depth+=1
     def handle_endtag(self, tag):
-        if self.capture and tag == self.capture[0]:
-            self.capture=[]
-        elif self.capture and len(self.capture)>1:
-            self.capture.pop()
+        if not self.depth: return
+        self.depth-=1
+        if self.depth==0: self.done=True
     def handle_data(self, data):
-        if self.capture: self.parts.append(data)
+        if self.depth: self.parts.append(data)
 
 def extract_heading(doc):
     parser=TextExtractor()
     try: parser.feed(doc)
     except Exception: pass
-    return re.sub(r"\\s+"," ", " ".join(parser.parts)).strip()
+    text=re.sub(r"\\s+"," ", " ".join(parser.parts)).strip()
+    if text: return text
+    m=re.search(r"<title[^>]*>(.*?)</title>",doc,re.I|re.S)
+    return re.sub(r"<[^>]+>","",m.group(1)).strip() if m else ""
 
 def chapter_info(path, doc):
     heading=extract_heading(doc)
