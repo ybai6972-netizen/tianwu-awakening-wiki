@@ -151,6 +151,8 @@ const assert = require('node:assert/strict');
  await wiki.locator('#list .entity-card').first().click();
  await wiki.waitForSelector('#hits');
  await wiki.waitForFunction(()=>document.querySelector('#hits')?.innerText.includes('第1章'));
+ await wiki.waitForFunction(()=>document.querySelector('#entity-ledger')?.innerText.includes('穩定候選 ID'));
+ assert.match(await wiki.locator('#entity-ledger').innerText(),/keyword_occurrence_only/,'entity page is connected to the stable candidate registry');
  assert.match(await wiki.locator('#app').innerText(),/候選索引|正典待覆核/,'entity page visibly distinguishes unverified candidates from canon');
  assert.match(await wiki.locator('#app').innerText(),/待逐章解析|待身份判定/,'entity page does not pretend its biography is complete');
  await wiki.locator('.side a[href="#/graph"]').click();
