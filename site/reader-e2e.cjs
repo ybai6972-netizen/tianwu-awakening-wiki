@@ -142,7 +142,7 @@ const assert = require('node:assert/strict');
  await wiki.waitForFunction(()=>document.querySelector('#app')?.innerText.includes('劇情敘事順序'));
  assert.match(await wiki.locator('#app').innerText(),/依章節敘事順序定位/,'timeline page identifies chapter order as a placeholder rather than a canonical chronology');
  await wiki.locator('.side a[href="#/modules"]').click();
- await wiki.waitForFunction(()=>document.querySelector('#neu-modules')?.innerText.includes('M120'));
+ await wiki.waitForFunction(()=>document.querySelector('#neu-modules')?.textContent.includes('M120'));
  assert.equal(await wiki.locator('.neu-item').count(),140,'NEU registry lists 120 modules and 20 engines');
  assert.match(await wiki.locator('#neu-modules').innerText(),/正文解析待執行/,'NEU registry does not claim modules have executed');
  await wiki.locator('#neu-filter').fill('M01');
