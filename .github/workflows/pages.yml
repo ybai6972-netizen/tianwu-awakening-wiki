@@ -45,8 +45,9 @@ jobs:
 
       - name: Create multi-novel platform structure
         run: |
-          mkdir -p _site/novels/tianwu _site/assets
+          mkdir -p _site/novels/tianwu
           find _site -mindepth 1 -maxdepth 1 ! -name novels -exec mv {} _site/novels/tianwu/ \;
+          mkdir -p _site/assets
           cp site/index.html _site/novels/tianwu/index.html
           cp site/portal.html _site/index.html
           cp site/novels.json _site/novels.json
