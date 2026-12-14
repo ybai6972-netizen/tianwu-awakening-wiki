@@ -26,6 +26,8 @@ checkpoint_path=data/"processing-checkpoint.json"
 ledger=json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.exists() else {}
 registry=json.loads(registry_path.read_text(encoding="utf-8")) if registry_path.exists() else {}
 checkpoint=json.loads(checkpoint_path.read_text(encoding="utf-8")) if checkpoint_path.exists() else {}
+cooccur_path=data/"entity-cooccurrence.json"
+cooccur=json.loads(cooccur_path.read_text(encoding="utf-8")) if cooccur_path.exists() else {}
 source_max=meta.get("max_chapter",0)
 expected_end=1824
 missing=list(chapters.get("chapter_number_gaps",[]))
@@ -46,7 +48,8 @@ features=[
  {"id":"entity-index","name":"人物／組織／地點／力量候選索引","status":"partial","evidence":{"candidate_total":entity_total,"by_category":{k:len(v) for k,v in entities.items() if isinstance(v,list)}},"detail":"目前是原文命中候選詞，不等於完整百科條目；人物身份、關係及設定仍待逐章考據。"},
  {"id":"neu-ledgers","name":"NEU 專案／來源／章節／實體／問題／checkpoint 資料帳本","status":"partial" if ledger_path.exists() and registry_path.exists() and checkpoint_path.exists() else "not_implemented","evidence":{"chapter_ledger_entries":ledger.get("chapter_count",0),"entity_registry_candidates":registry.get("candidate_count",0),"canon_entities":registry.get("canon_count",0),"parsed_chapters":checkpoint.get("parsed_chapters",0),"accepted_chapters":checkpoint.get("accepted_chapters",0),"unresolved_issues":len(json.loads((data/"unresolved-issues.json").read_text(encoding="utf-8")).get("issues",[])) if (data/"unresolved-issues.json").exists() else 0},"detail":"已建立可追溯的來源、章節、候選實體、未解問題及checkpoint JSON帳本；這是資料管理底座，不代表逐章內容解析已完成。"},
  {"id":"wiki-canon-pages","name":"有證據的完整百科正文與關聯條目","status":"not_implemented","evidence":{"candidate_entities":entity_total},"detail":"目前條目頁主要是候選索引與待考據模板，尚未完成逐章抽取、正典正文、唯一ID及證據關聯。"},
- {"id":"timeline-events-foreshadowing-graph","name":"事件因果／三重時間線／伏筆／謎團／知識圖譜","status":"not_implemented","evidence":{},"detail":"目前多數頁面只有欄位規格及待處理說明；尚無經證據覆核的全書事件與關係資料。"},
+ {"id":"timeline-events-foreshadowing","name":"事件因果／三重時間線／伏筆／謎團","status":"not_implemented","evidence":{},"detail":"目前多數頁面只有欄位規格及待處理說明；尚無經證據覆核的全書事件、世界時間與敘事時間、伏筆回收及謎團資料。"},
+ {"id":"entity-cooccurrence","name":"候選實體同章共現索引","status":"partial" if cooccur_path.exists() else "not_implemented","evidence":{"nodes":cooccur.get("node_count",0),"cooccurrence_edges":cooccur.get("edge_count",0)},"detail":"只記錄候選詞在同一章共同出現的客觀事實；不將共現誤判為人物關係、隸屬或因果。這不是完整語義知識圖譜。"},
  {"id":"neu-registry","name":"NEU 120主模組與20引擎註冊表","status":"partial","evidence":{"modules":len(modules.get("modules",[])),"engines":len(engine_rows),"modules_with_full_contract":module_contracts,"required_contract_fields":sorted(module_required)},"detail":"模組及引擎名稱可檢索；目前每個模組資料未包含完整八項執行契約，註冊表不代表已實際執行。"},
  {"id":"multi-novel","name":"多小說資料隔離與擴充","status":"partial","evidence":{"registered_novels":len(json.loads((root/"novels.json").read_text(encoding="utf-8"))),"additional_novel_packages_supported":True},"detail":"部署流程支援增加作品資料夾，但目前只登錄第一部作品，尚未用第二部作品做端到端驗收。"},
  {"id":"cross-device-sync","name":"跨裝置雲端同步","status":"not_implemented","evidence":{"storage":"localStorage"},"detail":"目前閱讀設定、書籤與進度存在本機瀏覽器；沒有帳號、後端資料庫或跨裝置同步服務。"},
