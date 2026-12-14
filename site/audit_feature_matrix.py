@@ -20,6 +20,12 @@ entity_total=sum(len(v) for v in entities.values() if isinstance(v,list))
 module_required={"goal","inputs","subprocess","outputs","dependencies","validation","error_handling","completion_criteria"}
 module_contracts=sum(1 for m in modules.get("modules",[]) if module_required.issubset(set(m)))
 engine_rows=modules.get("engines",[])
+ledger_path=data/"chapter-ledger.json"
+registry_path=data/"entity-registry.json"
+checkpoint_path=data/"processing-checkpoint.json"
+ledger=json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.exists() else {}
+registry=json.loads(registry_path.read_text(encoding="utf-8")) if registry_path.exists() else {}
+checkpoint=json.loads(checkpoint_path.read_text(encoding="utf-8")) if checkpoint_path.exists() else {}
 source_max=meta.get("max_chapter",0)
 expected_end=1824
 missing=list(chapters.get("chapter_number_gaps",[]))
@@ -38,6 +44,7 @@ features=[
  {"id":"pwa-offline","name":"PWA 安裝資訊與已讀章節離線快取","status":"partial" if sw and browser_ok else "fail","evidence":{"manifest":(root/"reader.webmanifest").exists(),"service_worker":(root/"reader-sw.js").exists(),"offline_e2e":browser_ok,"chapter_cache_limit":80},"detail":"已測試已讀章節離線重載；最多保留80個章節快取。安裝提示與系統狀態列行為仍依平台支援。"},
  {"id":"fonts","name":"自架中文字體","status":"pass" if font_ok else "fail","evidence":{"bakudai":(fonts/"Bakudai-Regular.woff2").exists(),"chenyuluoyan":(fonts/"ChenYuluoyan-Thin-Monospaced.ttf").exists()},"detail":"建置時檢查兩個字體檔存在，並由頁面自架載入。"},
  {"id":"entity-index","name":"人物／組織／地點／力量候選索引","status":"partial","evidence":{"candidate_total":entity_total,"by_category":{k:len(v) for k,v in entities.items() if isinstance(v,list)}},"detail":"目前是原文命中候選詞，不等於完整百科條目；人物身份、關係及設定仍待逐章考據。"},
+ {"id":"neu-ledgers","name":"NEU 專案／來源／章節／實體／問題／checkpoint 資料帳本","status":"partial" if ledger_path.exists() and registry_path.exists() and checkpoint_path.exists() else "not_implemented","evidence":{"chapter_ledger_entries":ledger.get("chapter_count",0),"entity_registry_candidates":registry.get("candidate_count",0),"canon_entities":registry.get("canon_count",0),"parsed_chapters":checkpoint.get("parsed_chapters",0),"accepted_chapters":checkpoint.get("accepted_chapters",0),"unresolved_issues":len(json.loads((data/"unresolved-issues.json").read_text(encoding="utf-8")).get("issues",[])) if (data/"unresolved-issues.json").exists() else 0},"detail":"已建立可追溯的來源、章節、候選實體、未解問題及checkpoint JSON帳本；這是資料管理底座，不代表逐章內容解析已完成。"},
  {"id":"wiki-canon-pages","name":"有證據的完整百科正文與關聯條目","status":"not_implemented","evidence":{"candidate_entities":entity_total},"detail":"目前條目頁主要是候選索引與待考據模板，尚未完成逐章抽取、正典正文、唯一ID及證據關聯。"},
  {"id":"timeline-events-foreshadowing-graph","name":"事件因果／三重時間線／伏筆／謎團／知識圖譜","status":"not_implemented","evidence":{},"detail":"目前多數頁面只有欄位規格及待處理說明；尚無經證據覆核的全書事件與關係資料。"},
  {"id":"neu-registry","name":"NEU 120主模組與20引擎註冊表","status":"partial","evidence":{"modules":len(modules.get("modules",[])),"engines":len(engine_rows),"modules_with_full_contract":module_contracts,"required_contract_fields":sorted(module_required)},"detail":"模組及引擎名稱可檢索；目前每個模組資料未包含完整八項執行契約，註冊表不代表已實際執行。"},
