@@ -183,6 +183,10 @@ for i,item in enumerate(items):
 # Add the common controls to every HTML page, including auxiliary wiki pages.
 for p in NOVEL.rglob("*.html"):
     doc=p.read_text(encoding="utf-8",errors="replace")
+    if p.parent != CHAPTERS:
+        doc=doc.replace('href="index.html#chapters"', 'href="../index.html#/chapters"')
+        doc=doc.replace('href="../index.html#chapters"', 'href="../index.html#/chapters"')
+        doc=doc.replace("href='index.html#chapters'", "href='../index.html#/chapters'")
     doc=inject_once(doc,'id="nxb-global-style"',COMMON_CSS,'</head>')
     doc=inject_once(doc,'id="nxb-global-script"',COMMON_SCRIPT,'</body>')
     p.write_text(doc,encoding="utf-8")
