@@ -6,7 +6,7 @@ navigation targets, duplicate/missing chapter numbers, text lengths, and (when t
 source JSON shape permits) whether the source body text is present in the HTML page.
 """
 from __future__ import annotations
-import hashlib, html, json, re, sys
+import difflib, hashlib, html, json, re, sys
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -72,8 +72,17 @@ def main():
         if not slug or body is None or slug not in slugs: continue
         source_checks+=1
         source_text=plain(body); page_text=plain(slugs[slug].read_text(encoding="utf-8",errors="replace"))
-        if source_text and compact(source_text) not in compact(page_text):
-            source_mismatches.append({"slug":slug,"source_characters":len(source_text),"page_characters":len(page_text)})
+        source_compact=compact(source_text); page_compact=compact(page_text)
+        if source_text and source_compact not in page_compact:
+            matcher=difflib.SequenceMatcher(None,source_compact,page_compact,autojunk=False)
+            first=next((op for op in matcher.get_opcodes() if op[0]!="equal"),None)
+            if first:
+                _,i1,i2,j1,j2=first
+                source_fragment=source_compact[max(0,i1-50):min(len(source_compact),i2+80)]
+                page_fragment=page_compact[max(0,j1-50):min(len(page_compact),j2+80)]
+            else:
+                source_fragment=source_compact[:160]; page_fragment=page_compact[:160]
+            source_mismatches.append({"slug":slug,"source_characters":len(source_text),"page_characters":len(page_text),"similarity":round(matcher.ratio(),4),"source_difference":source_fragment,"page_difference":page_fragment})
     if duplicates: warnings.append("duplicate chapter numbers: "+", ".join(map(str,duplicates)))
     if missing: warnings.append("missing chapter numbers: "+", ".join(map(str,missing)))
     if duplicate_texts: warnings.append(f"duplicate visible chapter text hashes: {duplicate_texts}")
