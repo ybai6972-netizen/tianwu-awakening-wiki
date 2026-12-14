@@ -51,6 +51,7 @@ jobs:
           cp site/portal.html _site/index.html
           cp site/novels.json _site/novels.json
           cp site/fonts.json _site/fonts.json
+          cp site/neu-modules.json _site/novels/tianwu/data/neu-modules.json
           if [ -d novels ]; then
             for SOURCE in novels/*; do
               [ -d "$SOURCE" ] || continue
