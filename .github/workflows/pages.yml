@@ -158,6 +158,10 @@ jobs:
         run: |
           mkdir -p _site/tianwu-awakening-wiki
           ln -s ../assets _site/tianwu-awakening-wiki/assets
+          ln -s ../novels _site/tianwu-awakening-wiki/novels
+          ln -s ../reader.webmanifest _site/tianwu-awakening-wiki/reader.webmanifest
+          ln -s ../reader-sw.js _site/tianwu-awakening-wiki/reader-sw.js
+          ln -s ../index.html _site/tianwu-awakening-wiki/index.html
           python3 -m http.server 8765 --directory _site >/tmp/nxb-http.log 2>&1 &
           echo $! >/tmp/nxb-http.pid
           trap 'rm -rf _site/tianwu-awakening-wiki; kill "$(cat /tmp/nxb-http.pid)" 2>/dev/null || true' EXIT
