@@ -99,8 +99,9 @@ jobs:
           assert len(chapters)==len(manifest), "Chapter manifest count mismatch"
           assert chapters, "No chapter pages found"
           assert all('nxb-global-script' in p.read_text(encoding="utf-8",errors="replace") for p in chapters), "A chapter is missing reader controls"
-          sample=chapters[0].read_text(encoding="utf-8",errors="replace")
+          sample=(novel/"chapters"/"1.html").read_text(encoding="utf-8",errors="replace")
           assert 'nxb-chapter-heading' in sample and 'nxb-chapter-nav' in sample, "Chapter heading/navigation missing"
+          assert '第1章：在下 盡飛塵' in sample, "Chapter 1 heading is not normalized correctly"
           assert (root/"assets"/"fonts"/"ChenYuluoyan-Thin-Monospaced.ttf").stat().st_size>1000000
           assert (root/"assets"/"fonts"/"Bakudai-Regular.woff2").stat().st_size>1000000
           assert (root/"novels.json").exists()
