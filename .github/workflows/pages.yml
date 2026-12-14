@@ -75,6 +75,11 @@ jobs:
           test -s _site/assets/fonts/ChenYuluoyan-Thin-Monospaced.ttf
           test -s _site/assets/fonts/Bakudai-Regular.woff2
 
+      - name: Install immersive reader runtime
+        run: |
+          mkdir -p _site/assets
+          cp site/immersive-reader.js _site/assets/immersive-reader.js
+
       - name: Enhance chapter pages and reading tools
         run: |
           python3 site/enhance_site.py _site tianwu
@@ -86,6 +91,25 @@ jobs:
               python3 site/enhance_site.py _site "$ID"
             fi
           done
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path("_site")
+          tag='<script defer src="/tianwu-awakening-wiki/assets/immersive-reader.js"></script>'
+          count=0
+          for page in root.rglob("*.html"):
+              text=page.read_text(encoding="utf-8",errors="replace")
+              if "immersive-reader.js" not in text:
+                  pos=text.lower().rfind("</body>")
+                  text=text[:pos]+tag+text[pos:] if pos>=0 else text+tag
+                  page.write_text(text,encoding="utf-8")
+                  count+=1
+          assert count>0, "No HTML pages received the immersive reader runtime"
+          print("Injected immersive reader into",count,"HTML pages")
+          assert (root/"assets"/"immersive-reader.js").stat().st_size>10000
+          sample=(root/"novels"/"tianwu"/"chapters"/"1.html").read_text(encoding="utf-8")
+          for marker in ["immersive-reader.js","ir-backdrop","ir-range"]:
+              assert marker in sample, "Immersive reader missing marker: "+marker
+          PY
           test -f _site/novels/tianwu/data/chapter-manifest.json
           test -f _site/index.html
           test -f _site/novels/tianwu/index.html
@@ -145,6 +169,9 @@ jobs:
           grep -q "天物覺醒：我能刻印一切" /tmp/novel.html
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/chapters/1.html" -o /tmp/chapter-1.html
           grep -q "第1章：在下 盡飛塵" /tmp/chapter-1.html
+          grep -q "immersive-reader.js" /tmp/chapter-1.html
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/assets/immersive-reader.js" -o /tmp/immersive-reader.js
+          grep -q "Tap-to-Toggle" /tmp/immersive-reader.js
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/data/neu-modules.json" -o /tmp/neu-modules.json
           python3 -c 'import json; d=json.load(open("/tmp/neu-modules.json")); assert len(d["modules"])==120 and len(d["engines"])==20'
           curl --retry 5 --retry-delay 3 -fsSI "$BASE/assets/fonts/Bakudai-Regular.woff2" >/dev/null
