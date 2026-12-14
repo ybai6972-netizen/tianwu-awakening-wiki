@@ -132,3 +132,21 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Smoke test published website
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -e
+          BASE="${SITE_URL%/}"
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/" -o /tmp/portal.html
+          grep -q "小說解析百科" /tmp/portal.html
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/" -o /tmp/novel.html
+          grep -q "天物覺醒：我能刻印一切" /tmp/novel.html
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/chapters/1.html" -o /tmp/chapter-1.html
+          grep -q "第1章：在下 盡飛塵" /tmp/chapter-1.html
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/data/neu-modules.json" -o /tmp/neu-modules.json
+          python3 -c 'import json; d=json.load(open("/tmp/neu-modules.json")); assert len(d["modules"])==120 and len(d["engines"])==20'
+          curl --retry 5 --retry-delay 3 -fsSI "$BASE/assets/fonts/Bakudai-Regular.woff2" >/dev/null
+          curl --retry 5 --retry-delay 3 -fsSI "$BASE/assets/fonts/ChenYuluoyan-Thin-Monospaced.ttf" >/dev/null
+          echo "Live website smoke test passed: portal, novel, chapter 1, NEU registry, both fonts."
