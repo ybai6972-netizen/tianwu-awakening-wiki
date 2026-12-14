@@ -76,7 +76,7 @@ const assert = require('node:assert/strict');
   assert.equal(await page.locator('#ir-report').count(),1,'report issue control exists');
   assert.equal(await page.locator('#ir-diagnostics').count(),1,'visible diagnostics control exists');
   const [bookDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#ir-download-book').click()]);
-  assert.match(bookDownload.suggestedFilename(),/全文\\.txt$/,'full-book export creates a TXT file');
+  assert.equal(bookDownload.suggestedFilename(),'天物覺醒_全文.txt','full-book export creates the expected TXT file');
   await page.locator('#ir-diagnostics').click();
   await page.waitForFunction(()=>document.querySelector('#ir-sheet-body')?.innerText.includes('本機設定儲存'));
   assert.match(await page.locator('#ir-sheet-body').innerText(),/本機設定儲存.*可用/s,'diagnostics visibly reports working local storage');
