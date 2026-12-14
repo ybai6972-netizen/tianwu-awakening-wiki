@@ -144,6 +144,7 @@ jobs:
           print("Sample chapter heading:",manifest[0]["n"],manifest[0]["title"])
           print("Font files: both self-hosted and non-empty")
           PY
+          python3 site/repair_chapter_entities.py _site tianwu
           python3 site/audit_chapters.py _site tianwu
           test -s _site/novels/tianwu/data/chapter-audit.json
           echo "Total website files: $(find _site -type f | wc -l)"
@@ -209,6 +210,8 @@ jobs:
           import json
           report=json.load(open("/tmp/chapter-audit.json",encoding="utf-8"))
           assert report["structural_errors"] == []
+          assert report["source_body_mismatches"] == [], report["source_body_mismatches"]
+          assert report["source_body_comparisons"] == 1811
           assert report["chapter_pages"] == 1811
           PY
           curl --retry 5 --retry-delay 3 -fsSI "$BASE/assets/reader-icon.svg" >/dev/null
