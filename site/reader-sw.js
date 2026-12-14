@@ -12,7 +12,15 @@ self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||url.origin!==self.location.origin)return;
  if(req.mode==='navigate'){
-  event.respondWith(fetch(req).then(res=>{if(res.ok){const copy=res.clone();caches.open(CACHE).then(async cache=>{await cache.put(req,copy);await trimChapterCache(cache)})}return res}).catch(()=>caches.match(req).then(hit=>hit||caches.match('/tianwu-awakening-wiki/')));
+  event.respondWith(
+   fetch(req).then(res=>{
+    if(res.ok){
+     const copy=res.clone();
+     caches.open(CACHE).then(async cache=>{await cache.put(req,copy);await trimChapterCache(cache)});
+    }
+    return res;
+   }).catch(()=>caches.match(req).then(hit=>hit||caches.match('/tianwu-awakening-wiki/')))
+  );
   return;
  }
  const staticResource=['style','script','font','image'].includes(req.destination)||url.pathname.endsWith('.css')||url.pathname.endsWith('.webmanifest')||(/\.json$/.test(url.pathname)&&!url.pathname.endsWith('/chapters.json'));
