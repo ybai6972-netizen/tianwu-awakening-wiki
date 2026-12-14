@@ -147,7 +147,11 @@ jobs:
           python3 site/repair_chapter_entities.py _site tianwu
           python3 site/audit_chapters.py _site tianwu
           python3 site/audit_site_links.py _site
+          python3 site/build_novel_ledgers.py _site tianwu
           test -s _site/novels/tianwu/data/chapter-audit.json
+          test -s _site/novels/tianwu/data/chapter-ledger.json
+          test -s _site/novels/tianwu/data/entity-registry.json
+          test -s _site/novels/tianwu/data/processing-checkpoint.json
           test -s _site/link-audit.json
           echo "Total website files: $(find _site -type f | wc -l)"
 
