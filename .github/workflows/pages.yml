@@ -151,6 +151,7 @@ jobs:
           test -s _site/novels/tianwu/data/chapter-audit.json
           test -s _site/novels/tianwu/data/chapter-ledger.json
           test -s _site/novels/tianwu/data/entity-registry.json
+          test -s _site/novels/tianwu/data/entity-cooccurrence.json
           test -s _site/novels/tianwu/data/processing-checkpoint.json
           test -s _site/link-audit.json
           echo "Total website files: $(find _site -type f | wc -l)"
