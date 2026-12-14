@@ -183,6 +183,7 @@ const assert = require('node:assert/strict');
  await wiki.waitForFunction(()=>document.querySelector('#queue-ledger-summary')?.innerText.includes('來源正文比對通過'));
  assert.match(await wiki.locator('#queue-ledger-summary').innerText(),/1811/,'chapter queue loads the verified 1811-entry source ledger');
  assert.match(await wiki.locator('#queue-ledger-summary').innerText(),/仍待解析/,'chapter queue distinguishes source verification from analysis completion');
+ assert.match(await wiki.locator('#queue-ledger-summary').innerText(),/逐章文字切分 1811 章/,'chapter queue reports completed line-level segmentation separately from semantic analysis');
  await wiki.locator('.side a[href="#/worlds"]').click();
  await wiki.waitForFunction(()=>document.querySelector('#app')?.innerText.includes('目前狀態：資料模型與頁面入口已建立'));
  assert.match(await wiki.locator('#app').innerText(),/全書逐章抽取、證據覆核及正典條目仍待執行/,'research sections explicitly show pending implementation status');
