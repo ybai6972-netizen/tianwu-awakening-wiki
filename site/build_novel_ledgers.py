@@ -89,11 +89,25 @@ project={
 sources={"project_id":project_id,"sources":[{"source_id":source_id,"project_id":project_id,"source_type":"user_supplied_text_archive","title":meta.get("title"),"locator":meta.get("source_file"),"provider":"user-provided","version_label":meta.get("source_status"),"access_status":"captured_and_imported","trust_level":"primary_source_pending_external_version_comparison","captured_at":now,"notes":["本次僅以已匯入來源包作為正文比對基準。","使用者指定的第1811至1824章未出現在目前來源包。"]}]}
 checkpoint={"project_id":project_id,"checkpoint_id":f"{project_id}-checkpoint-001","updated_at":now,"stage":"source_verification_complete_chapter_analysis_pending","source_verified_chapters":audit.get("source_body_comparisons",0),"parsed_chapters":0,"accepted_chapters":0,"next_action":"逐章解析第1章，完成章節摘要、場景、人物、設定、事件、力量、物品、勢力、伏筆、證據與QA。","next_chapter_id":chapter_rows[0]["chapter_id"] if chapter_rows else None,"blocked_issues":[x["issue_id"] for x in issues if x["priority"]=="P1"]}
 change_log={"project_id":project_id,"entries":[{"change_id":f"{project_id}-change-001","changed_at":now,"change_type":"initial_source_ledger_generation","summary":"由目前匯入的來源索引、正文比對及候選詞資料建立專案、來源、章節、實體候選、未解問題與checkpoint ledger。","evidence":["chapter-audit.json","meta.json","chapter-index.json","entities.json"],"status":"generated"}]}
+# Co-occurrence is a factual index of shared chapter appearances, not a claim that two entities have a personal or causal relationship.
+node_rows=[]
+for entity in registry:
+    chapters_seen=sorted({str(x.get("chapter_id","")).rsplit(":",1)[-1] for x in entity.get("chapter_refs",[]) if x.get("chapter_id")})
+    node_rows.append({"entity_id":entity["entity_id"],"record_type":entity["record_type"],"canonical_name":entity["canonical_name"],"chapter_slugs":chapters_seen})
+edges=[]
+for i,a in enumerate(node_rows):
+    aset=set(a["chapter_slugs"])
+    for b in node_rows[i+1:]:
+        shared=sorted(aset.intersection(b["chapter_slugs"]))
+        if shared:
+            edges.append({"edge_id":f"cooccur-{a['entity_id']}-{b['entity_id']}","source_entity_id":a["entity_id"],"target_entity_id":b["entity_id"],"relation_type":"CO_OCCURS_IN_CHAPTER","shared_chapter_count":len(shared),"evidence_chapter_slugs":shared[:100],"status":"candidate_only","epistemic_status":"EXPLICIT_OCCURRENCE_ONLY","warning":"共同出現在同一章不代表人物關係、組織隸屬、因果或其他語義關係。"})
+cooccurrence={"project_id":project_id,"node_count":len(node_rows),"edge_count":len(edges),"nodes":node_rows,"edges":edges,"interpretation_policy":"Edges mean only that two indexed terms occur in at least one shared chapter. They are not canon relationship claims."}
 outputs={
  "project-manifest.json":project,
  "source-inventory.json":sources,
  "chapter-ledger.json":{"project_id":project_id,"chapter_count":len(chapter_rows),"missing_chapter_numbers":sorted(gaps),"duplicate_chapter_numbers":sorted(duplicates),"chapters":chapter_rows},
  "entity-registry.json":{"project_id":project_id,"candidate_count":len(registry),"canon_count":0,"entities":registry},
+ "entity-cooccurrence.json":cooccurrence,
  "unresolved-issues.json":{"project_id":project_id,"issue_count":len(issues),"issues":issues},
  "processing-checkpoint.json":checkpoint,
  "change-log.json":change_log
