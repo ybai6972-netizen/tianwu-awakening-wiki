@@ -107,9 +107,16 @@ jobs:
           print("Injected immersive reader into",count,"HTML pages")
           assert (root/"assets"/"immersive-reader.js").stat().st_size>10000
           sample=(root/"novels"/"tianwu"/"chapters"/"1.html").read_text(encoding="utf-8")
-          for marker in ["immersive-reader.js","ir-backdrop","ir-range"]:
-              assert marker in sample, "Immersive reader missing marker: "+marker
+          assert "immersive-reader.js" in sample, "Immersive reader script tag missing from chapter page"
+          runtime=(root/"assets"/"immersive-reader.js").read_text(encoding="utf-8")
+          for marker in ["ir-backdrop","ir-range","MENU_MAIN","MENU_SUB","pointerup"]:
+              assert marker in runtime, "Immersive reader runtime missing marker: "+marker
           PY
+          node --check _site/assets/immersive-reader.js
+          python3 - <<\x27PY\x27
+          from pathlib import Path
+          sample=Path("_site/novels/tianwu/chapters/1.html").read_text(encoding="utf-8")
+          assert sample.count("immersive-reader.js")==1, "Reader runtime should be injected exactly once"
           test -f _site/novels/tianwu/data/chapter-manifest.json
           test -f _site/index.html
           test -f _site/novels/tianwu/index.html
