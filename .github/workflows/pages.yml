@@ -153,6 +153,7 @@ jobs:
 
       - name: Run mobile and desktop browser interaction tests
         run: |
+          ln -s . _site/tianwu-awakening-wiki
           python3 -m http.server 8765 --directory _site >/tmp/nxb-http.log 2>&1 &
           echo $! >/tmp/nxb-http.pid
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/novels/tianwu/chapters/1.html >/dev/null && break || sleep 1; done
