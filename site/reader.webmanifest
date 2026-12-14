@@ -1,0 +1,25 @@
+{
+  "id": "/tianwu-awakening-wiki/",
+  "name": "小說解析百科｜沉浸式閱讀器",
+  "short_name": "小說百科",
+  "description": "小說解析百科沉浸式閱讀器，可安裝並支援已讀章節離線快取。",
+  "lang": "zh-Hant",
+  "start_url": "/tianwu-awakening-wiki/",
+  "scope": "/tianwu-awakening-wiki/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "fullscreen"
+  ],
+  "orientation": "any",
+  "background_color": "#f6f1e7",
+  "theme_color": "#30251d",
+  "icons": [
+    {
+      "src": "/tianwu-awakening-wiki/assets/reader-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
