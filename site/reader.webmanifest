@@ -8,8 +8,8 @@
   "scope": "/tianwu-awakening-wiki/",
   "display": "standalone",
   "display_override": [
-    "standalone",
-    "fullscreen"
+    "fullscreen",
+    "standalone"
   ],
   "orientation": "any",
   "background_color": "#f6f1e7",
@@ -17,7 +17,7 @@
   "icons": [
     {
       "src": "/tianwu-awakening-wiki/assets/reader-icon.svg",
-      "sizes": "any",
+      "sizes": "192x192 512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
