@@ -7,7 +7,7 @@ left untouched so novel text cannot accidentally become markup.
 from pathlib import Path
 import re, sys
 root=Path(sys.argv[1])/"novels"/sys.argv[2]/"chapters"
-pattern=re.compile(r"&amp;(#(?:\d+|[xX][0-9a-fA-F]+)|quot|apos);")
+pattern=re.compile(r"&amp;(#(?:\d+|[xX][0-9a-fA-F]+)|amp|quot|apos);")
 changed_files=0
 repaired_entities=0
 for page in root.glob("*.html"):
