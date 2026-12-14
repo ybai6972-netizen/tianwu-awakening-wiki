@@ -152,8 +152,8 @@ for i,item in enumerate(items):
     p=CHAPTERS/(item["slug"]+".html")
     doc=p.read_text(encoding="utf-8",errors="replace")
     # Chapter source pages link to the novel index; from /chapters/ this path must go up one directory.
-    doc=doc.replace('href="index.html#chapters"', 'href="../index.html#chapters"')
-    doc=doc.replace("href='index.html#chapters'", "href='../index.html#chapters'")
+    doc=doc.replace('href="index.html#chapters"', 'href="../index.html#/chapters"')
+    doc=doc.replace("href='index.html#chapters'", "href='../index.html#/chapters'")
     num=item["n"] if item["n"]!=999999 else "?"
     title=html.escape(item["title"])
     heading=f'<header class="nxb-chapter-heading"><div class="kicker">天物覺醒：我能刻印一切 · 正文</div><h1>第{num}章：{title}</h1></header>'
