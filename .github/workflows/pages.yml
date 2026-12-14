@@ -150,6 +150,8 @@ jobs:
           python3 site/build_novel_ledgers.py _site tianwu
           test -s _site/novels/tianwu/data/chapter-audit.json
           test -s _site/novels/tianwu/data/chapter-ledger.json
+          test -s _site/novels/tianwu/data/chapter-analysis-queue.json
+          test -s _site/novels/tianwu/data/chapter-segment-index.json
           test -s _site/novels/tianwu/data/entity-registry.json
           test -s _site/novels/tianwu/data/entity-cooccurrence.json
           test -s _site/novels/tianwu/data/processing-checkpoint.json
