@@ -6,7 +6,7 @@ navigation targets, duplicate/missing chapter numbers, text lengths, and (when t
 source JSON shape permits) whether the source body text is present in the HTML page.
 """
 from __future__ import annotations
-import difflib, hashlib, html, json, re, sys
+import difflib, hashlib, html, json, re, sys, unicodedata
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
