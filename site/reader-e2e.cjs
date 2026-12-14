@@ -62,7 +62,7 @@ const assert = require('node:assert/strict');
   assert.equal(prefs.size,19,'font preference survives reload');
   assert.equal(prefs.theme,'night','theme survives reload');
   assert.ok(prefs.bookmarks.length>0,'bookmark survives reload');
-  assert.equal(await page.locator('#ir-bookmark').innerText(),'★','bookmark state is reflected in visible control');
+  assert.equal(await page.locator('#ir-bookmark').evaluate(e=>e.textContent),'★','bookmark state is reflected in visible control');
   await page.mouse.click(viewport.width/2,viewport.height/2);
   await page.waitForTimeout(250);
   await page.locator('[data-panel="more"]').click();
