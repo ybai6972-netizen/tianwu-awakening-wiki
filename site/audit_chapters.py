@@ -73,16 +73,19 @@ def main():
         source_checks+=1
         source_text=plain(body); page_text=plain(slugs[slug].read_text(encoding="utf-8",errors="replace"))
         source_compact=compact(source_text); page_compact=compact(page_text)
-        if source_text and source_compact not in page_compact:
-            matcher=difflib.SequenceMatcher(None,source_compact,page_compact,autojunk=False)
+        prefix=source_compact[:min(80,len(source_compact))]
+        body_start=page_compact.find(prefix) if prefix else -1
+        aligned_page=page_compact[body_start:body_start+len(source_compact)] if body_start>=0 else page_compact
+        if source_text and aligned_page!=source_compact:
+            matcher=difflib.SequenceMatcher(None,source_compact,aligned_page,autojunk=False)
             first=next((op for op in matcher.get_opcodes() if op[0]!="equal"),None)
             if first:
                 _,i1,i2,j1,j2=first
                 source_fragment=source_compact[max(0,i1-50):min(len(source_compact),i2+80)]
-                page_fragment=page_compact[max(0,j1-50):min(len(page_compact),j2+80)]
+                page_fragment=aligned_page[max(0,j1-50):min(len(aligned_page),j2+80)]
             else:
-                source_fragment=source_compact[:160]; page_fragment=page_compact[:160]
-            source_mismatches.append({"slug":slug,"source_characters":len(source_text),"page_characters":len(page_text),"similarity":round(matcher.ratio(),4),"source_difference":source_fragment,"page_difference":page_fragment})
+                source_fragment=source_compact[:160]; page_fragment=aligned_page[:160]
+            source_mismatches.append({"slug":slug,"source_characters":len(source_text),"page_characters":len(page_text),"aligned_page_characters":len(aligned_page),"body_start_offset":body_start,"similarity":round(matcher.ratio(),4),"source_difference":source_fragment,"page_difference":page_fragment})
     if duplicates: warnings.append("duplicate chapter numbers: "+", ".join(map(str,duplicates)))
     if missing: warnings.append("missing chapter numbers: "+", ".join(map(str,missing)))
     if duplicate_texts: warnings.append(f"duplicate visible chapter text hashes: {duplicate_texts}")
