@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const fs = require('node:fs');
 const assert = require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({headless:true});
@@ -198,6 +199,7 @@ const assert = require('node:assert/strict');
  await offline.close();
  await browser.close();
  if(errors.length)throw new Error(errors.join('\n'));
+ fs.writeFileSync('_site/reader-e2e-report.json',JSON.stringify({status:'passed',tested_at:new Date().toISOString(),viewports:[{name:'mobile',width:390,height:844},{name:'desktop',width:1365,height:900}],suites:['immersive-reader controls and tap zones','typography themes and page modes','catalog bookmarks recent history and persistence','chapter and full-book TXT download creation (fixture-backed)','TTS paragraph highlighting pause resume stop (speech API mocked)','reading settings import and bookmark/position restoration','encyclopedia categories entity evidence routes','NEU registry rendering and filtering','chapter audit and catalogue routes','research section pending-state transparency','chapter text entity normalization','service-worker offline chapter reload'],notes:['Browser speech output is mocked; real device voice quality is not hardware-tested.','Full-book download uses a fixture in this browser test; source body integrity is separately checked by chapter audit.']},null,2));
  console.log('PASS: mobile + desktop immersive reader interaction suite');
  console.log('PASS: tap zones, menu exclusion, font/theme/turn settings, catalog, bookmarks, persistence, download');
 })().catch(e=>{console.error(e);process.exit(1)});
