@@ -28,7 +28,7 @@ class TextExtractor(HTMLParser):
 def plain(value):
     p=TextExtractor(); p.feed(str(value or "")); return p.text()
 
-def compact(value): return re.sub(r"\s+","",value)
+def compact(value): return re.sub(r"[\s\u200b\u200c\u200d\ufeff]+","",unicodedata.normalize("NFKC",value))
 
 def main():
     root=Path(sys.argv[1]); novel_id=sys.argv[2]
