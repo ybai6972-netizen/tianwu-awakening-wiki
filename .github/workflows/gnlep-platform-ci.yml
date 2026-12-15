@@ -43,3 +43,11 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+      - name: Build API container
+        run: docker build -f apps/api/Dockerfile -t gnlep-api:ci .
+      - name: Build web container
+        run: docker build -f apps/web/Dockerfile -t gnlep-web:ci .
+      - name: Build worker container
+        run: docker build -f apps/worker/Dockerfile -t gnlep-worker:ci .
