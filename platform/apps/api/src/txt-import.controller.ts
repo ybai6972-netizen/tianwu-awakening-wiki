@@ -1,9 +1,11 @@
-import { Body, Controller, Headers, Post } from "@nestjs/common";
+import { Body, Controller, Headers, Post, UseGuards } from "@nestjs/common";
 import { ApiHeader, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { TxtImportService } from "./txt-import.service";
+import { AdminImportGuard } from "./admin-import.guard";
 
 @ApiTags("imports")
 @Controller("imports")
+@UseGuards(AdminImportGuard)
 export class TxtImportController {
   constructor(private readonly imports: TxtImportService) {}
 
