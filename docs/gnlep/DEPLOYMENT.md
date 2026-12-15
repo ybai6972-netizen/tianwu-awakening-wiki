@@ -4,7 +4,7 @@
 
 **網站網址：** https://ybai6972-netizen.github.io/tianwu-awakening-wiki/  
 **Repository：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki  
-**成功部署與公開 smoke test：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49502011163
+**成功部署與公開 smoke test：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49502496255
 
 只使用 GitHub Repository、GitHub Actions 與 GitHub Pages；不使用 Render，也不需要連接其他雲端託管帳戶。
 
