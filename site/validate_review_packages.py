@@ -50,7 +50,7 @@ def validate_package(package_path: Path,site_root: Path)->list[str]:
  if not isinstance(review,dict):return errors+[f"{package_path}: review must be an object"]
  if set(review)!=REVIEW:errors.append(f"{package_path}: review fields must be exactly {', '.join(sorted(REVIEW))}")
  status=review.get("status")
- if status not in STATUSES:errors.append(f"{package_path}: invalid review status")
+ if not isinstance(status,str) or status not in STATUSES:errors.append(f"{package_path}: invalid review status")
  if not isinstance(review.get("reviewer"),str):errors.append(f"{package_path}: review.reviewer must be a string")
  if not isinstance(review.get("notes"),str):errors.append(f"{package_path}: review.notes must be a string")
  reviewed_at=review.get("reviewed_at")
@@ -77,13 +77,13 @@ def validate_package(package_path: Path,site_root: Path)->list[str]:
    else:ids.add(rid)
    if group=="entities":
     if not isinstance(row.get("name"),str) or not row["name"].strip():errors.append(f"{package_path}: {label} name is required")
-    if row.get("type") not in ENTITY_TYPES:errors.append(f"{package_path}: {label} has invalid entity type")
+    if not isinstance(row.get("type"),str) or row.get("type") not in ENTITY_TYPES:errors.append(f"{package_path}: {label} has invalid entity type")
     if not isinstance(row.get("description"),str):errors.append(f"{package_path}: {label} description must be a string")
    else:
     fields=("subject_id","predicate","object") if group=="facts" else ("source_id","predicate","target_id")
     for field in fields:
      if not isinstance(row.get(field),str) or not row[field].strip():errors.append(f"{package_path}: {label} {field} is required")
-    if row.get("certainty") not in CERTAINTIES:errors.append(f"{package_path}: {label} has invalid certainty")
+    if not isinstance(row.get("certainty"),str) or row.get("certainty") not in CERTAINTIES:errors.append(f"{package_path}: {label} has invalid certainty")
    evidence=row.get("evidence")
    if not isinstance(evidence,list) or not evidence:errors.append(f"{package_path}: {label} must contain evidence");continue
    for i,ev in enumerate(evidence):
