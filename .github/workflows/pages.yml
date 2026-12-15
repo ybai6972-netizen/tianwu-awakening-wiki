@@ -202,6 +202,7 @@ jobs:
           python3 -m unittest discover -s site -p "test_source_imports.py" -v
           python3 site/validate_source_imports.py source-imports
           python3 -m unittest discover -s site -p "test_novel_catalog.py" -v
+          python3 -m unittest discover -s site -p "test_multinovel_pipeline.py" -v
           python3 site/validate_review_packages.py _site review-packages
           test -s _site/curator.html
           test -s _site/canon.html
