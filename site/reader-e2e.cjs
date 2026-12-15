@@ -101,7 +101,7 @@ const assert = require('node:assert/strict');
   const fullBookText=fs.readFileSync(await bookDownload.path(),'utf8');
   assert.match(fullBookText,/第1章：在下 盡飛塵/,'full-book TXT contains the real source opening chapter');
   assert.match(fullBookText,/第1810章：晚來的春天/,'full-book TXT contains the real source final chapter');
-  assert.equal((fullBookText.match(/^第\\d+章：/gm)||[]).length,1811,'full-book TXT includes all 1811 source chapter units');
+  assert.equal((fullBookText.match(/^第\d+章：/gm)||[]).length,1811,'full-book TXT includes all 1811 source chapter units');
   await page.evaluate(()=>{window.__ttsCalls=[];Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:function(text){this.text=text}});Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speaking:false,paused:false,onvoiceschanged:null,getVoices:()=>[],speak(u){this.speaking=true;window.__ttsCalls.push(u.text);u.onstart?.();},pause(){this.paused=true;this.speaking=false},resume(){this.paused=false;this.speaking=true},cancel(){this.speaking=false;this.paused=false}}})});
   await page.locator('#ir-close').click();
   await page.locator('#ir-tts').click();
