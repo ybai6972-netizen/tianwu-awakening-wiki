@@ -47,7 +47,9 @@ class MultiNovelPipelineTests(unittest.TestCase):
             }])
 
             def run(script, *args):
-                subprocess.run([sys.executable, str(SITE / script), str(root), *args], check=True, capture_output=True, text=True)
+                result = subprocess.run([sys.executable, str(SITE / script), str(root), *args], capture_output=True, text=True)
+                if result.returncode:
+                    self.fail(f"{script} failed with exit {result.returncode}:\\nSTDOUT:\\n{result.stdout}\\nSTDERR:\\n{result.stderr}")
 
             run("enhance_site.py", work_id)
             run("repair_chapter_entities.py", work_id)
