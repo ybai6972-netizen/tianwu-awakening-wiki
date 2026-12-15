@@ -1,0 +1,14 @@
+.git
+.github
+node_modules
+**/node_modules
+**/.next
+**/dist
+site
+novels
+天物覺醒百科_GitHubPages_v2.zip
+*.log
+.env
+.env.*
+!.env.example
+var
