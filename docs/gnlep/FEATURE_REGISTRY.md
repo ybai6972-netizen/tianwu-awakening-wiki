@@ -51,3 +51,5 @@
 | F-042 | GNLEP 靜態入口與功能導覽 | deployed | `site/portal.html` 已正式部署；作品目錄、17 個百科/解析/稽核路由及桌面/手機導覽通過 Playwright；live smoke test run 49502011163。部分路由是待資料解析的工作台/規格頁，不代表全書內容已完成。 |
 | F-043 | 入口全文搜尋效能 | deployed | `fulltext-index.json` 二元索引定位候選章節，最多掃描每部作品 250 章，最多 8 個併發延遲讀取 `chapter-text/<slug>.txt` 並做 NFKC 精確比對；不下載整本 `chapters.json`。桌面/手機搜尋 E2E 及 live Pages smoke test 通過 run 49502011163；250 候選上限代表極高頻詞需縮小關鍵字。 |
 
+
+| F-044 | Pull Request 預發布驗收 | implemented | .github/workflows/pages.yml 已加入 pull_request 觸發；build、章節稽核、連結檢查與 Playwright E2E 執行於 PR，deploy job 限制 main push/手動主分支；尚未建立實際測試 PR，也未設定 branch protection 強制審核 |
