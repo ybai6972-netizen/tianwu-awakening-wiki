@@ -46,6 +46,8 @@ def build(site_root: Path, package_dir: Path) -> dict:
             for row in pkg.get(group,[]):
                 record_id=row["id"]
                 key=(work_id,record_id)
+                evidence_provenance={"package_id":package_id,"reviewer":pkg["review"]["reviewer"],
+                    "reviewed_at":pkg["review"]["reviewed_at"],"source_sha256":chapter["source_sha256"]}
                 enriched={**row,"work_id":work_id,"provenance":{
                     "package_id":package_id,"chapter_slug":chapter["slug"],
                     "chapter_number":chapter.get("number"),"source_sha256":chapter["source_sha256"],
@@ -59,13 +61,13 @@ def build(site_root: Path, package_dir: Path) -> dict:
                         for ev in enriched["evidence"]:
                             evidence_key=(chapter["slug"],ev["quote"],ev["start"],ev["end"])
                             if evidence_key not in known:
-                                prior["evidence"].append({**ev,"chapter_slug":chapter["slug"]})
+                                prior["evidence"].append({**ev,"chapter_slug":chapter["slug"],"provenance":evidence_provenance})
                                 known.add(evidence_key)
                     continue
                 if key in target:
                     errors.append(f"{path}: duplicate accepted {group} id {record_id} in {work_id}")
                     continue
-                enriched["evidence"]=[{**ev,"chapter_slug":chapter["slug"]} for ev in enriched.get("evidence",[])]
+                enriched["evidence"]=[{**ev,"chapter_slug":chapter["slug"],"provenance":evidence_provenance} for ev in enriched.get("evidence",[])]
                 target[key]=enriched
     if errors:
         raise ValueError("\n".join(errors))
