@@ -46,8 +46,8 @@
 | F-038 | 正典事件時間線 API/前端 | verified | GET /works/:slug/timeline 以 accepted event entities/facts、valid_from_chapter_id 或 evidence chapter 排序，附 quote/hash/offset 並支援 keyset cursor；Next.js 時間線頁含百科/原文跳轉；CI 49493201914 通過 API 資料、章節順序、原文 quote 及 SSR 頁面驗證；動態 API 尚未部署為 Pages 後端 |
 | F-039 | Render Blueprint | superseded | 使用者決定只使用 GitHub；`render.yaml` 已刪除，不建立 Render 資源。 |
 | F-040 | PostgreSQL migration runner | verified | `apps/api/scripts/migrate.cjs` 具 advisory lock、SHA-256 checksum、版本登錄及重複執行保護；CI 49495942482 連續執行兩次、確認兩筆 migration 版本且通過 API/Web 整合測試與 Docker image build |
-| F-041 | GitHub-only 靜態部署轉型 | deployed | Repository + Actions + Pages 已正式發布；Pages 部署及公開 URL smoke test 成功 run 49500482401。僅靜態前台部署，動態 API/DB 不在 Pages 執行。 |
+| F-041 | GitHub-only 靜態部署轉型 | deployed | Repository + Actions + Pages 已正式發布；Pages 部署及公開 URL smoke test 成功 run 49502011163。僅靜態前台部署，動態 API/DB 不在 Pages 執行。 |
 
-| F-042 | GNLEP 靜態入口與功能導覽 | deployed | `site/portal.html` 已正式部署；作品目錄、16 個百科/解析/稽核路由及桌面/手機導覽通過 Playwright；live smoke test run 49500482401。部分路由是待資料解析的工作台/規格頁，不代表全書內容已完成。 |
-| F-043 | 入口全文搜尋效能 | deployed | `fulltext-index.json` 二元索引定位候選章節，最多掃描每部作品 250 章，最多 8 個併發延遲讀取 `chapter-text/<slug>.txt` 並做 NFKC 精確比對；不下載整本 `chapters.json`。桌面/手機搜尋 E2E 及 live Pages smoke test 通過 run 49500482401；250 候選上限代表極高頻詞需縮小關鍵字。 |
+| F-042 | GNLEP 靜態入口與功能導覽 | deployed | `site/portal.html` 已正式部署；作品目錄、17 個百科/解析/稽核路由及桌面/手機導覽通過 Playwright；live smoke test run 49502011163。部分路由是待資料解析的工作台/規格頁，不代表全書內容已完成。 |
+| F-043 | 入口全文搜尋效能 | deployed | `fulltext-index.json` 二元索引定位候選章節，最多掃描每部作品 250 章，最多 8 個併發延遲讀取 `chapter-text/<slug>.txt` 並做 NFKC 精確比對；不下載整本 `chapters.json`。桌面/手機搜尋 E2E 及 live Pages smoke test 通過 run 49502011163；250 候選上限代表極高頻詞需縮小關鍵字。 |
 
