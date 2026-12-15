@@ -19,6 +19,10 @@ sw=(root/"reader-sw.js").is_file() and (root/"reader.webmanifest").is_file()
 entity_total=sum(len(v) for v in entities.values() if isinstance(v,list))
 module_required={"goal","inputs","subprocess","outputs","dependencies","validation","error_handling","completion_criteria"}
 module_contracts=sum(1 for m in modules.get("modules",[]) if module_required.issubset(set(m)))
+runtime_verified=sum(1 for m in modules.get("modules",[]) if m.get("runtime_status")=="verified")
+runtime_partial=sum(1 for m in modules.get("modules",[]) if m.get("runtime_status")=="partial")
+runtime_pending=sum(1 for m in modules.get("modules",[]) if m.get("runtime_status")=="not_implemented")
+engine_contracts=sum(1 for e in modules.get("engines",[]) if isinstance(e,dict) and all(k in e for k in ("goal","inputs","outputs","subprocess","safety","acceptance_criteria")))
 engine_rows=modules.get("engines",[])
 ledger_path=data/"chapter-ledger.json"
 registry_path=data/"entity-registry.json"
@@ -66,7 +70,7 @@ features=[
  {"id":"wiki-canon-pages","name":"有證據的完整百科正文與關聯條目","status":"not_implemented","evidence":{"candidate_entities":entity_total},"detail":"目前條目頁主要是候選索引與待考據模板，尚未完成逐章抽取、正典正文、唯一ID及證據關聯。"},
  {"id":"timeline-events-foreshadowing","name":"事件因果／三重時間線／伏筆／謎團","status":"not_implemented","evidence":{},"detail":"目前多數頁面只有欄位規格及待處理說明；尚無經證據覆核的全書事件、世界時間與敘事時間、伏筆回收及謎團資料。"},
  {"id":"entity-cooccurrence","name":"候選實體同章共現索引","status":"partial" if cooccur_path.exists() else "not_implemented","evidence":{"nodes":cooccur.get("node_count",0),"cooccurrence_edges":cooccur.get("edge_count",0)},"detail":"只記錄候選詞在同一章共同出現的客觀事實；不將共現誤判為人物關係、隸屬或因果。這不是完整語義知識圖譜。"},
- {"id":"neu-registry","name":"NEU 120主模組與20引擎註冊表","status":"partial","evidence":{"modules":len(modules.get("modules",[])),"engines":len(engine_rows),"modules_with_full_contract":module_contracts,"required_contract_fields":sorted(module_required)},"detail":"模組及引擎名稱可檢索；目前每個模組資料未包含完整八項執行契約，註冊表不代表已實際執行。"},
+ {"id":"neu-registry","name":"NEU 120主模組與20引擎規格契約","status":"partial" if module_contracts==120 and engine_contracts==20 else "not_implemented","evidence":{"modules":len(modules.get("modules",[])),"engines":len(engine_rows),"modules_with_full_contract":module_contracts,"engine_contracts":engine_contracts,"runtime_verified_modules":runtime_verified,"runtime_partial_modules":runtime_partial,"runtime_pending_modules":runtime_pending,"required_contract_fields":sorted(module_required)},"detail":"120個模組均已具備目標、輸入、子流程、輸出、依賴、驗證、錯誤處理及完成條件；20個引擎亦有獨立契約。契約完整不等於已執行，實際執行狀態另列：已驗證、部分實作及待實作。"},
  {"id":"multi-novel","name":"多小說資料隔離與擴充","status":"partial","evidence":{"registered_novels":len(json.loads((root/"novels.json").read_text(encoding="utf-8"))),"additional_novel_packages_supported":True},"detail":"部署流程支援增加作品資料夾，但目前只登錄第一部作品，尚未用第二部作品做端到端驗收。"},
  {"id":"cross-device-sync","name":"跨裝置雲端同步","status":"not_implemented","evidence":{"storage":"localStorage"},"detail":"目前閱讀設定、書籤與進度存在本機瀏覽器；沒有帳號、後端資料庫或跨裝置同步服務。"},
  {"id":"fulltext-search","name":"全文搜尋與章節檢索","status":"pass" if fulltext_path.exists() and fulltext.get("chapter_count")==chapters.get("source_records") and chapter_text_count==chapters.get("source_records") and browser_ok else "partial","evidence":{"source_records":chapters.get("source_records"),"indexed_chapters":fulltext.get("chapter_count",0),"bigram_keys":len(fulltext.get("postings",{})),"chapter_text_files":chapter_text_count,"browser_test":e2e.get("status"),"algorithm":fulltext.get("algorithm")},"detail":"使用Unicode NFKC正規化及字元二元索引縮小候選章節，再載入章節純文字做精確子字串確認；不是語義搜尋或中文分詞搜尋。"},
