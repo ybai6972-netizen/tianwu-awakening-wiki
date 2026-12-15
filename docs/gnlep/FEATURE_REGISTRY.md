@@ -40,3 +40,6 @@
 | F-032 | 章節清單與正文讀取 API | partial | CI 先匯入、測試發布後讀取章節清單及正文，並在 API 讀取時重新核對 SHA-256；目前本機檔案儲存，不是正式物件儲存 |
 | F-033 | Next.js 書庫、作品頁、章節閱讀器 | partial | main 新增 /works、/works/:slug、/works/:slug/read/:sourceOrder，頁面由 API 即時讀取資料；CI SSR 路由 smoke test 待本輪完成 |
 | F-034 | 公開作品基本搜尋 | partial | GET /works?q 使用參數化 PostgreSQL ILIKE 搜尋標題、作者、簡介、slug；前端書庫提供搜尋表單；尚非 Meilisearch/語意搜尋 |
+| F-035 | 正典實體百科 API | partial | GET /works/:slug/entities 與 entity detail；僅公開 canon_status=accepted 的實體，facts 只取 review=accepted；CI 整合測試待執行 |
+| F-036 | 原文證據與關係圖 API | partial | entity detail 回傳證據章節/版本/offset/quote/hash；另有 evidence 與 graph neighbors 端點；CI 整合測試待執行 |
+| F-037 | 正典百科前端 | partial | 作品百科索引、類型/關鍵字篩選、實體條目、原文章節跳轉及關係連結已建立；CI SSR 測試待執行 |
