@@ -15,6 +15,7 @@ on:
       - "site/**"
       - "novels/**"
       - "review-packages/**"
+      - "source-imports/**"
       - "天物覺醒百科_GitHubPages_v2.zip"
       - ".github/workflows/pages.yml"
   pull_request_review:
