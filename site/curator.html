@@ -53,7 +53,7 @@ button{cursor:pointer;background:#24434a;border-color:#477c7a}button:disabled{op
 'use strict';
 const BASE='/tianwu-awakening-wiki/';
 const $=id=>document.getElementById(id);
-let works=[],manifest=[],currentWork=null,currentChapter=null,sourceText='',sourceHash='',records=[];
+let works=[],manifest=[],currentWork=null,currentChapter=null,sourceText='',sourceHash='',records=[],lastEvidence=null;
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slugSafe=s=>/^[A-Za-z0-9._-]+$/.test(s);
 function setMessage(s,bad){$('message').textContent=s;$('message').className='status'+(bad?' danger':'')}
@@ -75,6 +75,7 @@ function selectedEvidence(){
  const start=Array.from(sourceText.slice(0,a)).length,end=start+Array.from(quote).length;
  return {quote,start,end};
 }
+function rememberEvidence(){const evidence=selectedEvidence();if(evidence)lastEvidence=evidence;}
 async function init(){
  try{
   works=await fetch(BASE+'novels.json').then(r=>{if(!r.ok)throw Error('作品清單載入失敗');return r.json()});
@@ -96,7 +97,7 @@ async function loadChapter(){
  try{
   const url=BASE+'novels/'+encodeURIComponent(currentWork.id)+'/data/chapter-text/'+encodeURIComponent(slug)+'.txt';
   sourceText=await fetch(url).then(r=>{if(!r.ok)throw Error('章節正文 HTTP '+r.status);return r.text()});
-  sourceHash=await digest(sourceText);$('source').textContent=sourceText;$('chapterTitle').textContent='第'+(currentChapter.n??'?')+'章 '+(currentChapter.title||'');
+  sourceHash=await digest(sourceText);lastEvidence=null;$('source').textContent=sourceText;$('source').onmouseup=rememberEvidence;$('source').onkeyup=rememberEvidence;$('chapterTitle').textContent='第'+(currentChapter.n??'?')+'章 '+(currentChapter.title||'');
   $('sourceInfo').textContent='SHA-256 '+sourceHash+' · '+Array.from(sourceText).length+' 字元 · 僅載入本章';
   $('add').disabled=false;records=[];renderRecords();setMessage('章節已載入。請反白原文建立證據。');
  }catch(e){currentChapter=null;setMessage(e.message,true)}
@@ -108,7 +109,7 @@ function addRecord(){
  if(k==='entity'){row={...row,name:$('f_name').value.trim(),type:$('f_type').value,description:$('f_desc').value.trim()};if(!row.name){setMessage('實體名稱不可空白',true);return}records.push({group:'entities',row})}
  if(k==='fact'){row={...row,subject_id:$('f_subject').value.trim(),predicate:$('f_predicate').value.trim(),object:$('f_object').value.trim(),certainty:$('f_certainty').value};if(!row.subject_id||!row.predicate||!row.object){setMessage('事實主體、謂詞、客體皆必填',true);return}records.push({group:'facts',row})}
  if(k==='relation'){row={...row,source_id:$('f_source').value.trim(),predicate:$('f_predicate').value.trim(),target_id:$('f_target').value.trim(),certainty:$('f_certainty').value};if(!row.source_id||!row.predicate||!row.target_id){setMessage('關係來源、謂詞、目標皆必填',true);return}records.push({group:'relations',row})}
- renderRecords();window.getSelection()?.removeAllRanges();setMessage('已加入一筆附原文證據的候選紀錄。');
+ renderRecords();lastEvidence=null;window.getSelection()?.removeAllRanges();setMessage('已加入一筆附原文證據的候選紀錄。');
 }
 async function exportPackage(){
  if(!currentChapter||!records.length)return;
