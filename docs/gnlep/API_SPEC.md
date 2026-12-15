@@ -26,7 +26,7 @@ Version: v1 | Base path: /api/v1 | Status: draft contract
 - POST /works/{workId}/qa (grounded Q&A; rate limited; citations required)
 
 ## Admin/source endpoints
-- POST /imports/txt — current Phase 1 ingestion slice; accepts JSON `{ slug, title, sourceName, text }` and requires `Idempotency-Key`. Persists a draft work, immutable source version, source-file hash/storage key, chapter records and immutable chapter versions. Returns import job/source/work IDs and chapter/character counts. This endpoint is not yet the full staged Skill-bundle validate/commit workflow.
+- POST /imports/txt — current Phase 1 ingestion slice; accepts JSON `{ slug, title, sourceName, text }` and requires `Idempotency-Key` plus `x-gnlep-admin-token` (constant-time comparison against `GNLEP_ADMIN_TOKEN`). Persists a draft work, immutable source version, source-file hash/storage key, chapter records and immutable chapter versions. Returns import job/source/work IDs and chapter/character counts. This endpoint is not yet the full staged Skill-bundle validate/commit workflow.
 - POST /admin/works
 - POST /admin/works/{workId}/sources (multipart or pre-signed upload session)
 - POST /admin/works/{workId}/sources/{sourceVersionId}/inspect
