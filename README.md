@@ -44,6 +44,7 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 - [Skill 資料包 Schema](docs/gnlep/SKILL_SCHEMA.md)
 - [開發階段狀態與 CI 證據](docs/gnlep/PHASE_STATUS.md)
 - [GitHub-only 部署策略](docs/gnlep/DEPLOYMENT.md)
+- [貢獻與資料發布流程](docs/gnlep/CONTRIBUTING.md)
 
 ## 本機動態 API/Web 開發環境（不是 Pages 生產環境）
 
@@ -62,7 +63,7 @@ TXT 匯入 API 預設建立 draft，需授權與發布流程才會公開。以�
 1. 維護者提交經授權的來源/資料與程式碼。
 2. GitHub Actions 執行章節完整度、SHA-256、Schema、連結及瀏覽器驗收。
 3. 建置靜態作品頁、章節頁、搜尋索引、百科/證據資料與離線資產。
-4. 驗收通過後部署 GitHub Pages，並對正式 URL 執行 smoke test。
+4. Pull Request 會先跑完整建置與桌面/手機 E2E，不會直接部署；合併 main 後才部署 GitHub Pages，並對正式 URL 執行 smoke test。
 5. 透過 Git commit/revert 保留版本與回退能力。
 
 ## 尚未完成的能力
