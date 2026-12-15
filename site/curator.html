@@ -103,7 +103,7 @@ async function loadChapter(){
  }catch(e){currentChapter=null;setMessage(e.message,true)}
 }
 function addRecord(){
- if(!currentChapter)return;const ev=selectedEvidence();if(!ev){setMessage('請先在原文區反白一段文字，且選取範圍不可跨節點。',true);return}
+ if(!currentChapter)return;const ev=selectedEvidence()||lastEvidence;if(!ev){setMessage('請先在原文區反白一段文字，且選取範圍不可跨節點。',true);return}
  const k=$('kind').value,id=$('f_id')?.value.trim();if(!id){setMessage('紀錄 ID 不可空白',true);return}
  let row={id,evidence:[ev]};
  if(k==='entity'){row={...row,name:$('f_name').value.trim(),type:$('f_type').value,description:$('f_desc').value.trim()};if(!row.name){setMessage('實體名稱不可空白',true);return}records.push({group:'entities',row})}
