@@ -1,6 +1,6 @@
 # GNLEP Platform
 
-The dynamic application is intentionally isolated under this directory. The repository-root GitHub Pages site and its deployment workflow remain unchanged.
+Dynamic application isolated under this directory; the repository-root GitHub Pages site and its deployment workflow remain preserved.
 
 ## Requirements
 - Node.js 20.11+
@@ -18,19 +18,18 @@ pnpm db:generate
 pnpm db:deploy
 pnpm dev
 ```
-
 Web: http://localhost:3000  
 API health: http://localhost:4000/api/v1/health  
 OpenAPI: http://localhost:4000/api/docs
 
-The example database password is for local development only. Never use it in a public or production deployment. API health currently reports dependency checks as `unconfigured`; it does not claim database or Redis connectivity until adapters are implemented.
+The example database password is local-development-only. API health currently reports dependencies as `unconfigured`; actual connectivity probes are not yet implemented.
 
 ## Workspace
-- apps/web: Next.js public application shell
+- apps/web: Next.js public site shell
 - apps/api: NestJS REST API and OpenAPI
+- apps/worker: BullMQ worker process
 - packages/contracts: shared Zod contracts
 - packages/validators: shared validation exports
-- packages/database: Prisma schema and PostgreSQL migrations
+- packages/database: Prisma schema and PostgreSQL migration
 
-## Current boundary
-This is the executable foundation, not the completed novel platform. Authentication/RBAC, object storage, real health probes, chapter ingestion, complete ERD migration coverage, workers, search and AI processing remain subsequent implementation work.
+This is the executable foundation, not the completed novel platform. Auth/RBAC, object storage, complete ERD coverage, chapter ingestion, evidence-backed import commit, search, graph and AI processing remain later implementation work.
