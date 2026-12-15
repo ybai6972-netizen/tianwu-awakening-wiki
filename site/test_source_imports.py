@@ -32,8 +32,9 @@ def make_package(raw: bytes):
             key = next((x for x in key_match.groups() if x), str(i+1))
             chapters.append({"ordinal": len(chapters)+1, "kind": "chapter", "chapterKey": key, "title": title, "body": body, "source_start_byte": encoder(text[:match.start()]), "source_end_byte": encoder(text[:end])})
     for c in chapters:
-        c["charCount"] = len(c["body"])
-        c["sha256"] = hashlib.sha256(c["body"].encode()).hexdigest()
+        body = c.pop("body")
+        c["charCount"] = len(body)
+        c["sha256"] = hashlib.sha256(body.encode()).hexdigest()
     return {
         "schema_version": "gnlep-source-import/v1",
         "source": {"file_name": "sample.txt", "media_type": "text/plain", "encoding": "base64", "byte_size": len(raw), "unicode_char_count": len(text), "sha256": hashlib.sha256(raw).hexdigest(), "raw_base64": base64.b64encode(raw).decode()},
@@ -69,9 +70,13 @@ class SourceImportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "SHA-256 mismatch"):
             validate(self.write(pkg))
 
-    def test_body_quote_tampering_rejected(self):
-        pkg = make_package("第1章 起點\n正文".encode())
-        pkg["chapters"][0]["body"] = "被竄改"
+    def test_source_body_tampering_rejected_even_when_source_hash_is_recomputed(self):
+        original = "第1章 起點\n正文".encode()
+        pkg = make_package(original)
+        tampered = original.replace("正文".encode(), "錯字".encode())
+        pkg["source"]["raw_base64"] = base64.b64encode(tampered).decode()
+        pkg["source"]["byte_size"] = len(tampered)
+        pkg["source"]["sha256"] = hashlib.sha256(tampered).hexdigest()
         with self.assertRaisesRegex(ValidationError, "body SHA-256 mismatch"):
             validate(self.write(pkg))
 
