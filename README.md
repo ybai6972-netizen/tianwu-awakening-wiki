@@ -34,7 +34,7 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 
 目前 1,811 筆來源正文比較全部通過，不代表來源包以外的章節已取得。網站會保留異常紀錄，不擅自補寫或合併正文。
 
-## 逐章語義解析真實進度
+## 正典資料發布流程\n\nReview package 經 PR 提交；CI 重新驗證來源 hash、Unicode 字元 offset 與引文，並要求 package reviewer 對應一筆目前有效、非 PR 作者的 APPROVED review。只有 accepted package 會被建置為公開 `accepted-canon.json`；其餘狀態不會成為正典。正典瀏覽器提供搜尋、類型篩選與原文章節證據跳轉。\n\n## 逐章語義解析真實進度
 
 - 章節來源單位：1,811；機器候選草案：1,810；人工覆核章節：1；已接受正典章節：0。
 - 目前沒有任何章節可宣稱已完成全書語義解析；64 個實體詞彙仍是候選索引，不是完整正典百科。
