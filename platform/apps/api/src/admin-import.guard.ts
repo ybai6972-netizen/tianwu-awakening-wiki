@@ -5,13 +5,12 @@ import {
   UnauthorizedException
 } from "@nestjs/common";
 import { timingSafeEqual } from "node:crypto";
-import type { Request } from "express";
 
 @Injectable()
 export class AdminImportGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const expected = process.env.GNLEP_ADMIN_TOKEN;
-    const request = context.switchToHttp().getRequest<Request>();
+    const request = context.switchToHttp().getRequest<{ header: (name: string) => string | undefined }>();
     const supplied = request.header("x-gnlep-admin-token");
     if (!expected || !supplied) throw new UnauthorizedException("管理匯入端點未授權");
     const expectedBuffer = Buffer.from(expected, "utf8");
