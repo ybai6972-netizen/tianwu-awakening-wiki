@@ -166,7 +166,7 @@ case 'M14':{const x=await json('chapter-segment-index.json');if(!x.segment_count
 case 'M21':{const x=await json('entity-registry.json');return 'PASS：候選實體 '+x.candidate_count+'；正典條目 '+x.canon_count+'。'}
 case 'M98':{const x=await json('entity-registry.json');const refs=(x.entities||[]).reduce((n,e)=>n+(e.chapter_refs||[]).length,0);return 'PASS：候選實體 '+x.candidate_count+'；章節引用 '+refs+' 筆；正式主張 '+(x.entities||[]).reduce((n,e)=>n+(e.claim_ids||[]).length,0)+'。'}
 case 'M99':case 'M114':{const x=await json('fulltext-index.json');return 'PASS：全文索引 '+x.chapter_count+' 章；二元索引鍵 '+Object.keys(x.postings||{}).length+'。'}
-case 'M111':{const r=await fetch('../../index.html');const t=await r.text();if(!r.ok||!t.includes('資料庫概況'))throw Error('首頁未找到');return 'PASS：百科首頁 HTML 可讀。'}
+case 'M111':{const r=await fetch('index.html');const t=await r.text();if(!r.ok||!t.includes('資料庫概況'))throw Error('首頁未找到');return 'PASS：百科首頁 HTML 可讀。'}
 case 'M113':{const x=await json('entities.json');return 'PASS：分類 '+Object.keys(x).filter(k=>Array.isArray(x[k])).join('、')+'；候選 '+Object.values(x).filter(Array.isArray).reduce((n,a)=>n+a.length,0)+'。'}
 case 'M115':{const r=await fetch('chapters/1.html');const t=await r.text();if(!r.ok||!t.includes('index.html#/chapters'))throw Error('章節返回目錄連結缺失');return 'PASS：章節頁及返回目錄連結可讀。'}
 case 'M118':{const names=['chapter-audit.json','feature-audit.json','chapter-ledger.json','entity-registry.json'];const xs=await Promise.all(names.map(json));return 'PASS：'+names.length+' 份 JSON 報告可讀。'}
