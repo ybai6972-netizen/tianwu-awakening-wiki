@@ -1,0 +1,30 @@
+name: GNLEP Platform CI
+on:
+  push:
+    branches: [main, "gnlep/**"]
+    paths: ["platform/**", ".github/workflows/gnlep-platform-ci.yml"]
+  pull_request:
+    paths: ["platform/**", ".github/workflows/gnlep-platform-ci.yml"]
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platform
+    env:
+      DATABASE_URL: postgresql://gnlep:gnlep_dev_only@localhost:5432/gnlep?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm --filter @gnlep/database db:validate
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
