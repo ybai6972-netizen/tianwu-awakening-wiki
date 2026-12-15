@@ -21,13 +21,25 @@
 - GNLEP DB migration / contract validation：成功  
   https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49481603183
 - NestJS + Next.js build、PostgreSQL + Redis + Web/API 整合 smoke test：成功  
-  https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49483762385
+  https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49486752288
 - 現有小說網站 E2E、Pages 部署及 live smoke test：成功  
   https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49482429412
 
+## P2 — 原文匯入與章節讀取（第一個 TXT 垂直切片已驗證）
+- [x] UTF-8 TXT multipart 上傳端點，檔案大小上限 100 MB。
+- [x] 原始檔 SHA-256、來源檔登錄與本機持久化目錄。
+- [x] 章節標題辨識、來源順序保存、章前內容保留。
+- [x] 建立作品、章節、不可變章節版本與正文雜湊。
+- [x] 匯入預設 draft，不因匯入成功自動公開。
+- [x] Idempotency-Key 相同檔案可重播；相同 key 不同檔案回傳衝突。
+- [x] 公開章節清單/正文 API 只讀 published 且 authorized 作品，讀取時重新驗證正文 SHA-256。
+- [x] CI 真實上傳兩章測試 TXT，驗證匯入報告、來源檔記錄、章節數、冪等重播、衝突、前言保留、章節讀取與 hash 驗證。
+
+限制：目前僅 UTF-8 TXT；儲存使用本機檔案系統/Compose volume；尚未支援 EPUB/HTML/DOCX、R2/S3、已存在作品的版本更新匯入、正式審核發布 API、Skill package 匯入、完整會員/RBAC。這是可實測的第一條匯入閉環，不是完整匯入平台。
+
 ## 尚未完成（不可標示為已上線）
 - NestJS 其餘 API、會員登入、Session、RBAC、管理後台。
-- 真正的小說檔案上傳、格式解析、正文物件儲存與章節版本匯入。
+- EPUB/HTML/DOCX 等其他格式解析、S3/R2 正式物件儲存、既有作品更新版本匯入及正式審核發布流程。
 - Skill ZIP 安全接收、Schema 驗證、staging、證據驗證、發布與回滾 API。
 - Redis/BullMQ Worker 與可續跑的逐章/跨章解析任務。
 - Meilisearch 實際索引、pgvector embeddings、語意搜尋及 RAG 問答。
