@@ -26,6 +26,7 @@ export default function HomePage() {
           </nav>
         </details>
         <nav className="desktop-nav" aria-label="主要導覽">
+          <a href="/library">小說書庫</a>
           <a href="#status">平台狀態</a>
           <a href="#capabilities">目前能力</a>
           <a href="#roadmap">開發原則</a>
