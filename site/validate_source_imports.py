@@ -98,7 +98,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("path", type=Path, help="JSON file or directory containing source import JSON files")
     args = parser.parse_args()
-    files = [args.path] if args.path.is_file() else sorted(args.path.glob("*.json")) if args.path.is_dir() else []
+    files = [args.path] if args.path.is_file() else sorted(args.path.rglob("*.json")) if args.path.is_dir() else []
     if not args.path.exists():
         print(json.dumps({"status": "valid", "packages": 0, "note": "source import directory does not exist yet"}))
         return 0
