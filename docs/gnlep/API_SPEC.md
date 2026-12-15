@@ -5,10 +5,10 @@ Base path：/api/v1。JSON UTF-8。錯誤格式：{ "error": { "code": "...", "m
 ## 公開讀取
 - GET /health/live：程序存活。
 - GET /health/ready：資料庫、Redis 等必要依賴就緒。
-- GET /works：作品列表，游標分頁。
+- GET /works：作品列表，游標分頁；支援 q 對已發布且授權作品的標題、作者、簡介及 slug 做參數化 ILIKE 搜尋。
 - GET /works/:workId：作品資訊。
 - GET /works/:slug/chapters：已授權公開作品的章節清單，依來源順序排序。
-- GET /works/:slug/chapters/:sourceOrder/content：完整正文 JSON；伺服器讀取後重新計算 SHA-256，雜湊不符則拒絕回傳。
+- GET /works/:slug/chapters/:sourceOrder/content：完整正文 JSON；伺服器讀取後重新計算 SHA-256，雜湊不符則拒絕回傳。前端提供書庫、作品章節目錄及逐章閱讀路由。
 - GET /works/:workId/entities：百科實體列表，支援 type/query/cursor。
 - GET /entities/:entityId：百科條目。
 - GET /entities/:entityId/evidence：證據列表。
