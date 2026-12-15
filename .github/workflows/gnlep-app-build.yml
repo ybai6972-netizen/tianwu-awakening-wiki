@@ -62,14 +62,31 @@ jobs:
           GNLEP_API_URL: http://127.0.0.1:3001/api/v1
           API_PORT: 3001
           CORS_ORIGINS: http://127.0.0.1:3000
+          GNLEP_ADMIN_TOKEN: ci-test-admin-token
+          STORAGE_ROOT: /tmp/gnlep-storage
         run: |
           psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -f backend/db/migrations/0001_core.sql
+          psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -f backend/db/migrations/0002_source_files.sql
           psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "INSERT INTO works(slug,title,status,license_status) VALUES ('integration-fixture','GNLEP integration fixture','published','authorized')"
           npm run start:api > /tmp/gnlep-api.log 2>&1 &
           echo $! > /tmp/gnlep-api.pid
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3001/api/v1/health/live >/dev/null && break || sleep 2; done
           curl -fsS http://127.0.0.1:3001/api/v1/health/ready | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['ready'] and d['checks']['postgres']=='ok' and d['checks']['redis']=='ok'"
           curl -fsS 'http://127.0.0.1:3001/api/v1/works?limit=10' | python3 -c "import json,sys; d=json.load(sys.stdin); assert any(x['slug']=='integration-fixture' for x in d['items'])"
+          printf '第1章：開端\n主角登場。\n第2章：相遇\n兩人相遇。\n' > /tmp/gnlep-import-fixture.txt
+          curl -fsS -X POST http://127.0.0.1:3001/api/v1/admin/imports \
+            -H 'x-gnlep-admin-token: ci-test-admin-token' \
+            -H 'idempotency-key: ci-import-fixture-v1' \
+            -F 'slug=ci-imported-work' \
+            -F 'title=CI 匯入測試作品' \
+            -F 'file=@/tmp/gnlep-import-fixture.txt;type=text/plain' > /tmp/gnlep-import-report.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/gnlep-import-report.json',encoding='utf-8'))
+          assert d['chapterCount']==2 and d['publication']=='draft' and d['status']=='succeeded'
+          assert len(d['sourceFile']['sha256'])==64
+          PY
+          psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF (SELECT count(*) FROM chapters c JOIN works w ON w.id=c.work_id WHERE w.slug='ci-imported-work') <> 2 THEN RAISE EXCEPTION 'TXT chapter import count mismatch'; END IF; IF (SELECT count(*) FROM source_files sf JOIN works w ON w.id=sf.work_id WHERE w.slug='ci-imported-work') <> 1 THEN RAISE EXCEPTION 'Source file registry missing'; END IF; END \$\$;"
           npm run start:web > /tmp/gnlep-web.log 2>&1 &
           echo $! > /tmp/gnlep-web.pid
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/tmp/gnlep-home.html && break || sleep 2; done
