@@ -16,7 +16,7 @@ export class DatabaseService implements OnModuleDestroy {
     enableOfflineQueue: false,
   });
 
-  async query<T extends QueryResultRow = QueryResultRow>(sql: string, values: unknown[] = []) {
+  async query<T extends QueryResultRow = QueryResultRow>(sql: string, values: any[] = []) {
     return this.pool.query<T>(sql, values);
   }
 
