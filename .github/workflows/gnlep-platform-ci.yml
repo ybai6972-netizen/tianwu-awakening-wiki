@@ -107,7 +107,7 @@ jobs:
           SELECT e.id, es.id, 'identity', jsonb_build_object('role','主角')
           FROM entities e JOIN evidence_spans es ON es.entity_id=e.id
           WHERE e.normalized_slug='ci-hero' AND e.work_id=(SELECT id FROM works WHERE slug='ci-txt-import');
-          INSERT INTO works (slug, title, status) VALUES ('ci-draft-work', 'CI Draft Work', 'draft');
+          INSERT INTO works (slug, title, status, updated_at) VALUES ('ci-draft-work', 'CI Draft Work', 'draft', now());
           SQL
           node apps/api/dist/main.js > /tmp/gnlep-reader-api.log 2>&1 &
           API_PID=$!
