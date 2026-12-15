@@ -60,3 +60,6 @@
 | F-046 | Accepted canon 靜態索引建置 | tested | `site/build_accepted_canon.py` 僅將通過原文雜湊/引文驗證的 accepted review packages 彙整成逐作品 `accepted-canon.json`；draft/reviewed/rejected 不發布；重複 ID、實體定義衝突、無效關係端點會阻止建置。4 個單元測試通過，Pages PR CI run 49522216455 建置成功；目前來源中 accepted packages=0，真實資料發布仍待人工審核資料。 |
 | F-047 | Accepted package 獨立 PR 審核閘門 | implemented | `site/check_accepted_package_approval.py` 讀取 GitHub PR 最新 review，要求 package reviewer 有非 PR 作者的有效 APPROVED review；latest review wins。4 個邏輯單元測試通過，包含 latest-review-wins 與只接受目前 PR head SHA 的 approval；Actions 的 no-accepted-package 分支通過 run 49522216455。尚未以真實 accepted package + APPROVED review 做端到端驗收。 |
 | F-048 | 正典資料庫瀏覽介面 | tested | `site/canon.html` 支援作品選擇、全文字串篩選、實體/事實/關係分類、來源證據與章節跳轉；320/360/375/390/414/768/1024/1280/1440px Playwright E2E（空狀態、正典資料渲染、類型/文字篩選、證據跳轉及無水平溢位）通過最新 PR CI run 49522216455。當前資料為 0 accepted，空狀態已驗證；含真實條目的頁面仍待資料提交。 |
+
+
+| F-049 | 原始 TXT 匯入包完整性驗證 | implemented | `site/import.html` 匯出包含原始位元組 Base64、原始 SHA-256、章節 SHA-256、UTF-8 字元數及來源 byte offsets；`site/validate_source_imports.py` 驗證原始位元組雜湊、章節正文/標題與來源區段完整覆蓋。7 個單元測試涵蓋 CRLF、BOM、雜湊竄改、正文竄改、offset 缺口、章節數錯誤及非法 UTF-8；CI 同時驗證瀏覽器實際匯出的 E2E fixture。資料仍需人工審核及授權確認，不自動公開。 |
