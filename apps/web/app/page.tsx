@@ -4,7 +4,7 @@ import { apiGet, type WorkSummary } from '../lib/gnlep-api';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const works = await apiGet<{ items: WorkSummary[]; nextCursor: string | null }>('/works?limit=6');
+  const works = await apiGet<{ items: WorkSummary[]; nextCursor: string | null }>('/works?limit=6').catch(() => null);
   return <main className="site-shell">
     <nav className="topbar"><Link className="wordmark" href="/">GNLEP</Link><div className="nav-links"><Link href="/works">小說書庫</Link></div></nav>
     <section className="hero-panel">
