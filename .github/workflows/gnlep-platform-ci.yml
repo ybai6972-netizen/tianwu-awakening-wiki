@@ -83,6 +83,27 @@ jobs:
             --data "$changed_payload")
           echo "$changed" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s);if(d.status!=='succeeded'||d.chapterCount!==2||d.duplicate!==false)process.exit(1)})"
           PGPASSWORD=gnlep_ci_only psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF (SELECT count(*) FROM chapters c JOIN works w ON w.id=c.work_id WHERE w.slug='ci-txt-import') <> 2 THEN RAISE EXCEPTION 'Chapter identity was not preserved across source versions'; END IF; IF (SELECT count(*) FROM chapter_versions cv JOIN chapters c ON c.id=cv.chapter_id JOIN works w ON w.id=c.work_id WHERE w.slug='ci-txt-import') <> 4 THEN RAISE EXCEPTION 'Immutable chapter history was not retained'; END IF; IF (SELECT count(*) FROM work_source_versions sv JOIN works w ON w.id=sv.work_id WHERE w.slug='ci-txt-import') <> 2 THEN RAISE EXCEPTION 'New source version was not recorded'; END IF; IF (SELECT count(*) FROM import_jobs j JOIN works w ON w.id=j.work_id WHERE w.slug='ci-txt-import') <> 2 THEN RAISE EXCEPTION 'Idempotent retry created duplicate jobs'; END IF; END \$\$;"
+      - name: Smoke-test published catalog and chapter reader
+        env:
+          PORT: 4000
+        run: |
+          set -euo pipefail
+          PGPASSWORD=gnlep_ci_only psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "UPDATE works SET status='published' WHERE slug='ci-txt-import';"
+          node apps/api/dist/main.js > /tmp/gnlep-reader-api.log 2>&1 &
+          API_PID=$!
+          trap 'status=$?; if [ "$status" -ne 0 ]; then cat /tmp/gnlep-reader-api.log; fi; kill "$API_PID" 2>/dev/null || true; exit "$status"' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4000/api/v1/health >/dev/null; then break; fi
+            sleep 2
+          done
+          curl --fail-with-body -sS "http://127.0.0.1:4000/api/v1/works?limit=10" > /tmp/gnlep-works.json
+          node -e "const d=require('/tmp/gnlep-works.json');if(!d.items.some(w=>w.slug==='ci-txt-import'))process.exit(1)"
+          curl --fail-with-body -sS "http://127.0.0.1:4000/api/v1/works/ci-txt-import/chapters?limit=10" > /tmp/gnlep-chapters.json
+          node -e "const d=require('/tmp/gnlep-chapters.json');if(d.items.length!==2||d.items[0].title!=='第1章：開端')process.exit(1)"
+          curl --fail-with-body -sS "http://127.0.0.1:4000/api/v1/works/ci-txt-import/chapters/1" > /tmp/gnlep-chapter.json
+          node -e "const d=require('/tmp/gnlep-chapter.json');if(!d.chapter.body.includes('更新後第一章正文。')||d.chapter.sourceSha256.length!==64)process.exit(1)"
+          hidden_status=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:4000/api/v1/works/nonexistent-draft")
+          test "$hidden_status" = "404"
       - name: Validate Docker Compose
         run: docker compose config --quiet
       - name: Build API container
