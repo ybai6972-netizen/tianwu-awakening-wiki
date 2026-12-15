@@ -60,11 +60,14 @@ jobs:
           unauthorized=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://127.0.0.1:4000/api/v1/imports/txt -H 'content-type: application/json' --data '{}')
           test "$unauthorized" = "401"
           payload='{"slug":"ci-txt-import","title":"CI TXT 匯入測試","sourceName":"fixture.txt","text":"第1章：開端\n第一章正文。\n第2章：相遇\n第二章正文。"}'
-          first=$(curl --fail-with-body -sS -X POST http://127.0.0.1:4000/api/v1/imports/txt \
+          first_status=$(curl -sS -o /tmp/gnlep-first-import.json -w "%{http_code}" -X POST http://127.0.0.1:4000/api/v1/imports/txt \
             -H 'content-type: application/json' \
             -H 'x-gnlep-admin-token: ci-admin-token-that-is-long-enough' \
             -H 'idempotency-key: ci-txt-import-v1' \
             --data "$payload")
+          cat /tmp/gnlep-first-import.json
+          test "$first_status" = "201"
+          first=$(cat /tmp/gnlep-first-import.json)
           echo "$first" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s);if(d.status!=='succeeded'||d.chapterCount!==2||d.duplicate!==false||d.sourceSha256.length!==64)process.exit(1)})"
           second=$(curl --fail-with-body -sS -X POST http://127.0.0.1:4000/api/v1/imports/txt \
             -H 'content-type: application/json' \
