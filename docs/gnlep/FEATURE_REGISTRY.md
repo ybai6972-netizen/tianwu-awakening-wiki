@@ -4,9 +4,9 @@ This initial registry records requirements only; no feature is marked operationa
 
 | ID | Module | Feature | Phase | Initial status | Acceptance evidence |
 |---|---|---|---:|---|---|
-| CORE-001 | Core | Monorepo and workspace tooling | 1 | in_progress | clean install, lint, typecheck, build |
+| CORE-001 | Core | Monorepo and workspace tooling | 1 | tested | Actions run 49483268729: install, typecheck, lint, tests and build passed (commit 499ee3d) |
 | CORE-002 | Core | Environment/config validation | 1 | planned | missing/invalid env fails safely |
-| DATA-001 | Data | PostgreSQL schema and migrations | 1 | planned | migrate up/down in disposable DB |
+| DATA-001 | Data | PostgreSQL schema and migrations | 1 | tested | Actions run 49483268729: Prisma validate and PostgreSQL migrate deploy passed (commit 499ee3d) |
 | DATA-002 | Data | Immutable source version records | 1 | planned | source hash and version tests |
 | DATA-003 | Data | Temporal facts and evidence spans | 1 | planned | constraints and evidence tests |
 | API-001 | API | OpenAPI v1 baseline | 1 | planned | generated spec diff check |
@@ -18,7 +18,7 @@ This initial registry records requirements only; no feature is marked operationa
 | WIKI-001 | Wiki | Typed entity pages | 4 | planned | entity/fact/evidence navigation |
 | WIKI-002 | Wiki | Character temporal profiles | 4 | planned | historical state query |
 | WIKI-003 | Wiki | Timeline and foreshadowing | 4 | planned | chronology and resolution tests |
-| SKILL-001 | Skill | Versioned bundle protocol | 5 | in_progress | schema validation fixtures |
+| SKILL-001 | Skill | Versioned bundle protocol | 5 | tested | Actions run 49483268729: Zod manifest contract tests passed (commit 499ee3d) |
 | SKILL-002 | Skill | Import validate/commit workflow | 5 | planned | end-to-end bundle ingestion |
 | SKILL-003 | Skill | Idempotent retry and rollback | 5 | planned | replay/failure/rollback tests |
 | GRAPH-001 | Graph | Evidence-backed typed relationships | 6 | planned | graph edges cite evidence |
