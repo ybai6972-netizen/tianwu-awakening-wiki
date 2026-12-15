@@ -35,7 +35,7 @@ analysis_queue=json.loads(analysis_queue_path.read_text(encoding="utf-8")) if an
 analysis_drafts_path=data/"chapter-analysis-drafts.json"
 analysis_drafts=json.loads(analysis_drafts_path.read_text(encoding="utf-8")) if analysis_drafts_path.exists() else {}
 reviewed_dir=data/"chapter-analysis-reviewed"
-reviewed_files=list(reviewed_dir.glob("*.json")) if reviewed_dir.exists() else []
+reviewed_files=[p for p in reviewed_dir.glob("*.json") if p.name!="index.json"] if reviewed_dir.exists() else []
 source_max=meta.get("max_chapter",0)
 expected_end=1824
 missing=list(chapters.get("chapter_number_gaps",[]))
