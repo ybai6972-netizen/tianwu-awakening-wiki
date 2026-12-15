@@ -5,12 +5,13 @@ export const dynamic = 'force-dynamic';
 
 type WorkList = { items: WorkSummary[]; nextCursor: string | null };
 
-type PageProps = { searchParams: Promise<{ q?: string }> };
+type PageProps = { searchParams: Promise<{ q?: string; cursor?: string }> };
 
 export default async function WorksPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const query = (params.q || '').trim().slice(0, 120);
-  const result = await apiGet<WorkList>(`/works?limit=100${query ? `&q=${encodeURIComponent(query)}` : ''}`).catch(() => null);
+  const cursor = (params.cursor || '').trim().slice(0, 120);
+  const result = await apiGet<WorkList>(`/works?limit=100${query ? `&q=${encodeURIComponent(query)}` : ''}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`).catch(() => null);
   return <main className="site-shell">
     <nav className="topbar"><Link className="wordmark" href="/">GNLEP</Link><span>小說書庫</span></nav>
     <header className="page-heading">
@@ -38,6 +39,9 @@ export default async function WorksPage({ searchParams }: PageProps) {
         <Link className="text-link" href={`/works/${encodeURIComponent(work.slug)}`}>查看作品與章節 →</Link>
       </article>)}
     </section>}
+    {result?.nextCursor && <nav className="pagination" aria-label="作品列表分頁">
+      <Link href={`/works?${new URLSearchParams({ ...(query ? { q: query } : {}), cursor: result.nextCursor }).toString()}`}>下一頁 →</Link>
+    </nav>}
     <footer className="site-footer"><Link href="/">返回首頁</Link><span>GNLEP · 原文與解析分離保存</span></footer>
   </main>;
 }
