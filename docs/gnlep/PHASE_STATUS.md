@@ -46,7 +46,7 @@
 - [x] 缺失作品/章節使用統一 404 頁。
 - [x] GET /works?q 以參數化 SQL 搜尋標題、作者、簡介及 slug。
 - [x] 書庫搜尋表單與 server-rendered 搜尋結果。
-- [ ] GitHub Actions 驗證書庫、搜尋、作品頁及閱讀頁完整 SSR 流程（目前執行中）。
+- [x] GitHub Actions 驗證書庫、搜尋、作品頁及閱讀頁完整 SSR 流程（成功 run 49489261221；之後的 UI 細節更新另有 build CI）。
 
 限制：目前是公開讀取前台，沒有會員登入、閱讀進度同步、書籤、百科頁、AI 解析或管理後台；搜尋為 PostgreSQL ILIKE，不是 Meilisearch 或語意搜尋。
 
@@ -58,9 +58,17 @@
 - [x] 獨立證據 API 與圖譜鄰接 API。
 - [x] Next.js 作品百科列表、類型/關鍵字篩選、實體詳細頁。
 - [x] 實體證據可跳轉至原始章節閱讀頁。
-- [ ] CI 插入 accepted entities/facts/evidence/relations，驗證 API 與 SSR 百科頁（本輪新增測試，執行中）。
+- [x] CI 插入 accepted entities/facts/evidence/relations，驗證實體列表、條目、證據、關係圖 API 與 SSR 百科頁（成功 run 49489261221）。
 
 限制：此垂直切片只顯示已人工/流程接受的資料；尚未實作 AI 自動抽取、人工審核工作台、完整知識圖譜視覺化、時間線、伏筆管理或跨作品關係。
+
+## P3/P4 整合驗收證據
+
+- Next.js 首頁、書庫、搜尋、作品詳情、章節閱讀器、百科列表及百科條目：由 CI 真正啟動 API/Web 後進行 HTTP SSR smoke test。
+- PostgreSQL 測試資料包含兩個 accepted entities、alias、accepted fact、evidence span 及 accepted relationship；CI 驗證 API 回應與頁面渲染。
+- API/Web Production Build、Docker Compose config、API/Web Docker image build 均通過。
+- 完整整合 run：49489261221（成功）。  
+  https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49489261221
 
 ## 尚未完成（不可標示為已上線）
 - NestJS 其餘 API、會員登入、Session、RBAC、管理後台。
