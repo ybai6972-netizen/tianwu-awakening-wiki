@@ -172,7 +172,6 @@ jobs:
             python3 site/repair_chapter_entities.py _site "$ID"
             python3 site/audit_chapters.py _site "$ID"
           done
-          python3 site/audit_site_links.py _site
           python3 site/check_inline_js.py _site/novels/tianwu/index.html
           python3 site/build_novel_ledgers.py _site tianwu
           python3 site/build_chapter_analysis.py _site tianwu
@@ -200,6 +199,7 @@ jobs:
             python3 site/build_search_index.py _site "$ID"
             python3 site/build_neu_contracts.py _site "$ID"
           done
+          python3 site/audit_site_links.py _site
           python3 -m unittest discover -s site -p "test_review_packages.py" -v
           python3 -m unittest discover -s site -p "test_accepted_canon.py" -v
           python3 -m unittest discover -s site -p "test_accepted_package_approval.py" -v
