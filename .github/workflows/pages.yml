@@ -152,6 +152,7 @@ jobs:
           python3 site/build_chapter_analysis.py _site tianwu
           test -s _site/novels/tianwu/data/chapter-analysis-drafts.json
           test -s _site/novels/tianwu/data/chapter-analysis-reviewed/1.json
+          test -s _site/novels/tianwu/data/chapter-analysis-reviewed/index.json
           test -s _site/novels/tianwu/data/chapter-audit.json
           test -s _site/novels/tianwu/data/chapter-ledger.json
           test -s _site/novels/tianwu/data/chapter-analysis-queue.json
