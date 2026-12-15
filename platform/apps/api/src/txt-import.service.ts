@@ -27,14 +27,15 @@ function splitChapters(text: string, sourceName: string): ChapterDraft[] {
   }
 
   const chapters: ChapterDraft[] = [];
-  const preamble = text.slice(0, matches[0].index ?? 0).trim();
+  const preamble = text.slice(0, matches[0]?.index ?? 0).trim();
   if (preamble) chapters.push({ key: "chapter-0000", title: "序章／未標題前文", body: preamble, ordinal: 0 });
 
   matches.forEach((match, index) => {
     const start = (match.index ?? 0) + match[0].length;
-    const end = index + 1 < matches.length ? (matches[index + 1].index ?? text.length) : text.length;
+    const nextMatch = matches[index + 1];
+    const end = nextMatch ? (nextMatch.index ?? text.length) : text.length;
     const body = text.slice(start, end).trim();
-    const title = match[1].trim();
+    const title = (match[1] ?? match[0]).trim();
     if (body) chapters.push({ key: `chapter-${String(chapters.length + 1).padStart(4, "0")}`, title, body, ordinal: chapters.length + 1 });
   });
 
