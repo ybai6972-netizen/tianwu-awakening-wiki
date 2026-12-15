@@ -42,7 +42,7 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 - Pages PR build：成功 run 49520499840。
 - GNLEP contracts/database validation：成功 run 49519594314。
 - Review package validator：9 tests passed；accepted canon builder：4 tests passed；PR approval logic：2 tests passed。
-- 正典頁 Playwright：320 / 390 / 768 / 1440px 全部通過。
+- 正典頁 Playwright：320 / 360 / 375 / 390 / 414 / 768 / 1024 / 1280 / 1440px 全部通過；同時使用合成測試資料驗證實體/事實/關係渲染、搜尋、類型篩選與證據章節連結。
 - 目前 accepted packages / entities / facts / relations 均為 0；空狀態正確，不代表全書正典解析已完成。
 - PR 仍為 Draft，未合併；新正典瀏覽器與發布流程尚未部署到正式 Pages 網址。
 
