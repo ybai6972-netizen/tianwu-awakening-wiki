@@ -1,0 +1,34 @@
+name: GNLEP Web and API Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/**"
+      - "package.json"
+      - "docker-compose.yml"
+      - ".github/workflows/gnlep-app-build.yml"
+  pull_request:
+    paths:
+      - "apps/**"
+      - "package.json"
+      - ".github/workflows/gnlep-app-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install workspace dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build NestJS API
+        run: npm run build:api
+      - name: Build Next.js web
+        run: npm run build:web
