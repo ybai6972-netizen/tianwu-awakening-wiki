@@ -176,6 +176,7 @@ const assert = require('node:assert/strict');
  await wiki.locator('.neu-item summary').first().click();
  assert.match(await wiki.locator('.neu-item').first().innerText(),/完成條件/,'module detail exposes its acceptance criteria');
  assert.match(await wiki.locator('.neu-item').first().innerText(),/輸入/,'module detail exposes its inputs');
+ await wiki.locator('.neu-item summary').filter({hasText:'M07'}).click();
  await wiki.locator('button[data-run-module="M07"]').click();
  await wiki.waitForFunction(()=>document.querySelector('#module-result-M07')?.innerText.includes('PASS'));
  assert.match(await wiki.locator('#module-result-M07').innerText(),/1811/,'M07 runs the live chapter completeness audit');
