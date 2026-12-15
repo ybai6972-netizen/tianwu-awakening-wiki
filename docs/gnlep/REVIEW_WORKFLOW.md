@@ -17,7 +17,8 @@
 
 - 單章載入、精確文字選取、證據片段、offset、來源 SHA-256。
 - 建立 entity/fact/relation 三種紀錄，匯出 UTF-8 JSON。
-- 來源章節 hash 變更會使舊 package 驗證失敗，避免沿用過期 offset。
+- 來源章節 hash 變更會使舊 package 驗證失敗，避免沿用過期 offset；驗證器直接讀取來源 bytes，保留 CRLF/LF 差異並避免雜湊誤判。
+- CI 的 Playwright E2E 會實際匯出一份 review package，再由 Python 驗證器對該份 package 重新核對 SHA-256、Unicode 字元數與 quote/offset。
 - draft / reviewed / accepted / rejected 狀態；accepted 需要 reviewer 與時間戳。
 - 驗證器使用零起算 Unicode 字元 offset（Python 字串索引），不使用 UTF-16 code unit offset。
 
