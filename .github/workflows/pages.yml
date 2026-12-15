@@ -176,6 +176,8 @@ jobs:
           python3 site/check_inline_js.py _site/novels/tianwu/index.html
           python3 site/build_novel_ledgers.py _site tianwu
           python3 site/build_chapter_analysis.py _site tianwu
+          python3 site/build_review_package_drafts.py _site tianwu _site/novels/tianwu/data/chapter-analysis-reviewed _site/novels/tianwu/data/review-package-drafts
+          python3 site/validate_review_packages.py _site _site/novels/tianwu/data/review-package-drafts
           python3 site/build_search_index.py _site tianwu
           python3 site/audit_portal.py _site
           python3 site/build_neu_contracts.py _site tianwu
@@ -193,6 +195,8 @@ jobs:
             fi
             python3 site/build_novel_ledgers.py _site "$ID"
             python3 site/build_chapter_analysis.py _site "$ID"
+            python3 site/build_review_package_drafts.py _site "$ID" "$DATA_DIR/chapter-analysis-reviewed" "$DATA_DIR/review-package-drafts"
+            python3 site/validate_review_packages.py _site "$DATA_DIR/review-package-drafts"
             python3 site/build_search_index.py _site "$ID"
             python3 site/build_neu_contracts.py _site "$ID"
           done
