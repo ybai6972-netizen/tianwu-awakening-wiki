@@ -81,9 +81,9 @@ class SourceImportTests(unittest.TestCase):
             validate(self.write(pkg))
 
     def test_offset_gap_rejected(self):
-        pkg = make_package("第1章 起點\n正文\n".encode())
-        pkg["chapters"][0]["source_end_byte"] -= 1
-        with self.assertRaisesRegex(ValidationError, "cover"):
+        pkg = make_package("第1章 起點\n正文一\n第2章 後續\n正文二".encode())
+        pkg["chapters"][1]["source_start_byte"] += 1
+        with self.assertRaisesRegex(ValidationError, "gap or overlap"):
             validate(self.write(pkg))
 
     def test_byte_offsets_cannot_split_utf8_codepoints(self):
