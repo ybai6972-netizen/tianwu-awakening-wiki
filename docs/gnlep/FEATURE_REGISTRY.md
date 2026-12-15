@@ -10,6 +10,7 @@ This initial registry records requirements only; no feature is marked operationa
 | DATA-002 | Data | Immutable source-version registry and file hash metadata | 1 | implemented | Prisma models + migration 202612150002; CI run 49485070600 pending |
 | DATA-003 | Data | Chapter segmentation with stable offsets and content hashes | 1 | implemented | Prisma model + migration 202612150002; CI run 49485070600 pending |
 | DATA-004 | Data | Evidence spans with chapter-version offsets and quote hashes | 1 | implemented | Prisma model + migration 202612150002; CI run 49485070600 pending |
+| DATA-005 | Data | Immutable chapter snapshots bound to source versions | 1 | implemented | Prisma field + migration 202612150004; TXT importer increments chapter version while retaining prior bodies; integration CI pending |
 | WIKI-004 | Wiki | Entity aliases, temporal facts and evidence-backed relationships | 1 | implemented | Prisma models + migration 202612150002; CI run 49485070600 pending |
 | SKILL-004 | Skill | Persisted skill bundles and analysis artifacts | 1 | implemented | Prisma models + migration 202612150002; CI run 49485070600 pending |
 | ING-003 | Ingestion | Idempotent import-job persistence and retry state | 1 | implemented | Prisma model + unique work/idempotency key; CI run 49485070600 pending |
