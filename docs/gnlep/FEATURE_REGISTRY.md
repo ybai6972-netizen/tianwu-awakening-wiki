@@ -43,3 +43,4 @@
 | F-035 | 正典實體百科 API | partial | GET /works/:slug/entities 與 entity detail；僅公開 canon_status=accepted 的實體，facts 只取 review=accepted；CI 49489261221 通過列表、別名、事實、關係 API |
 | F-036 | 原文證據與關係圖 API | partial | entity detail 回傳證據章節/版本/offset/quote/hash；另有 evidence 與 graph neighbors 端點；CI 49489261221 通過 evidence/graph API；關係可帶起訖章節定位 |
 | F-037 | 正典百科前端 | partial | 作品百科索引、類型/關鍵字篩選、實體條目、事實信心值、證據 offset/hash、原文章節跳轉及關係章節連結；CI 49489261221 通過 SSR 百科頁；尚未正式部署 |
+| F-038 | 正典事件時間線 API/前端 | partial | GET /works/:slug/timeline 以 accepted event entities/facts、valid_from_chapter_id 或 evidence chapter 排序，附 quote/hash/offset；Next.js 時間線頁已建立；端到端 CI 待本輪完成 |
