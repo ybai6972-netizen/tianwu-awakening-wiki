@@ -91,6 +91,8 @@ def convert(site_root: Path, work_id: str, analysis_dir: Path, output_dir: Path)
             return entity_id
 
         def add_fact(subject_id, predicate, obj, certainty, evidence_records):
+            if not isinstance(obj, str) or not obj.strip():
+                return
             facts.append({
                 "id": f"fact-{len(facts) + 1:03d}",
                 "subject_id": subject_id,
