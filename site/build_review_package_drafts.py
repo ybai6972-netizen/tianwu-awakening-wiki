@@ -22,6 +22,8 @@ def convert(site_root: Path, work_id: str, analysis_dir: Path, output_dir: Path)
         return json.loads(path.read_text(encoding="utf-8"))
 
     for analysis_path in sorted(analysis_dir.glob("*.json")):
+        if not re.fullmatch(r"[0-9]+\\.json", analysis_path.name):
+            continue
         analysis = load(analysis_path)
         slug = str(analysis.get("chapter_number") or analysis_path.stem)
         source_path = data_dir / "chapter-text" / f"{slug}.txt"
