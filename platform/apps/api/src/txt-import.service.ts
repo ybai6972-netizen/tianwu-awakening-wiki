@@ -58,7 +58,7 @@ export class TxtImportService {
     const data: TxtImportRequest = parsed.data;
     const normalizedText = data.text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
     const sourceHash = sha256(normalizedText);
-    const root = resolve(process.env.STORAGE_ROOT ?? ".data/source-files");
+    const root = resolve(process.env.STORAGE_ROOT ?? ".data");
     const storageKey = join("source-files", data.slug, `${sourceHash}.txt`).replace(/\\/g, "/");
     const absolutePath = join(root, "source-files", data.slug, `${sourceHash}.txt`);
     const chapters = splitChapters(normalizedText, data.sourceName);
