@@ -45,3 +45,6 @@
 | F-037 | 正典百科前端 | partial | 作品百科索引、類型/關鍵字篩選、實體條目、事實信心值、證據 offset/hash、原文章節跳轉及關係章節連結；CI 49489261221 通過 SSR 百科頁，CI 49489550202 通過證據 offset/hash 與關係章節定位顯示；尚未正式部署 |
 | F-038 | 正典事件時間線 API/前端 | verified | GET /works/:slug/timeline 以 accepted event entities/facts、valid_from_chapter_id 或 eviden| F-039 | Render Blueprint | superseded | 使用者決定只使用 GitHub；Render Blueprint 將移除，不建立 Render 資源。\n| F-039 | Render 正式環境 Blueprint | partial | `render.yaml` 定義 API/Web、PostgreSQL、Redis 相容 Key Value、API 持久化磁碟、migration pre-deploy 及 health check；尚未連線 Render 帳戶或 provision 資源，不能視為 deployed |\n| F-040 | PostgreSQL migration runner | verified | `apps/api/scripts/migrate.cjs` 具 advisory lock、SHA-256 checksum、版本登錄及重複執行保護；CI 49495942482 連續執行兩次、確認兩筆 migration 版本且通過 API/Web 整合測試與 Docker image build |
 | F-041 | GitHub-only 靜態部署轉型 | partial | 已確立 Repository + Actions + Pages 架構與能力邊界；新版 GNLEP 尚未轉成 Pages 可發布靜態輸出，未部署前不得標示 deployed |
+
+| F-042 | GNLEP 靜態入口與功能導覽 | implemented | `site/portal.html` 已連接作品目錄、分類路由、章節/時間線/伏筆/圖譜/NEU/稽核頁；Pages workflow 新增 `audit_portal.py` 靜態檢查，待公開站部署 smoke test 後才能升為 verified/deployed |
+| F-043 | 入口全文搜尋效能 | implemented | 使用 `fulltext-index.json` 二元索引定位候選章節，最多掃描每部作品 250 章，並以最多 8 個併發請求延遲讀取 `chapter-text/<slug>.txt` 做 NFKC 精確子字串驗證；不下載整本 `chapters.json`；待 Playwright portal 搜尋 E2E |
