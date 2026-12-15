@@ -57,6 +57,8 @@ jobs:
             if curl -fsS http://127.0.0.1:4000/api/v1/health >/dev/null; then break; fi
             sleep 2
           done
+          unauthorized=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://127.0.0.1:4000/api/v1/imports/txt -H 'content-type: application/json' --data '{}')
+          test "$unauthorized" = "401"
           payload='{"slug":"ci-txt-import","title":"CI TXT 匯入測試","sourceName":"fixture.txt","text":"第1章：開端\n第一章正文。\n第2章：相遇\n第二章正文。"}'
           first=$(curl -fsS -X POST http://127.0.0.1:4000/api/v1/imports/txt \
             -H 'content-type: application/json' \
