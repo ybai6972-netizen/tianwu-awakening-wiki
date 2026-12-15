@@ -16,9 +16,10 @@ No feature is marked operational without live evidence. All user-facing features
 | ING-003 | Ingestion | Idempotent import-job persistence and retry state | 1 | tested | Actions run 49511547816: authenticated first import and idempotent replay passed |
 | API-001 | API | OpenAPI v1 baseline | 1 | implemented | Swagger endpoint exists; generated contract snapshot test pending |
 | API-002 | API | Auth and RBAC | 1 | in_progress | TXT import has constant-time admin-token guard; full user auth/RBAC pending |
+| API-003 | API | Published catalogue and chapter read endpoints | 2 | implemented | `GET /api/v1/works`, work overview, chapter index and current immutable chapter body; CI smoke test pending |
 | ING-001 | Ingestion | UTF-8 TXT intake, chapter split and immutable version persistence | 2 | tested | Actions run 49511547816: unauthorized rejection, first import, idempotent replay, changed source and SQL history assertions passed |
 | ING-002 | Ingestion | Chapter completeness/hash audit | 2 | planned | missing/duplicate/truncated/heading-loss fixtures and import completeness report |
-| READ-001 | Reader | Multi-work catalogue and reader | 3 | planned | full-text parity and navigation E2E |
+| READ-001 | Reader | Multi-work catalogue and reader | 3 | in_progress | Public catalogue, chapter index and current-version body APIs implemented; complete responsive reader UI and device E2E pending |
 | READ-002 | Reader | Reading preferences/progress/bookmarks | 3 | planned | persistence and cross-session tests |
 | WIKI-001 | Wiki | Typed entity pages | 4 | planned | entity/fact/evidence navigation |
 | WIKI-002 | Wiki | Character temporal profiles | 4 | planned | historical state query |
