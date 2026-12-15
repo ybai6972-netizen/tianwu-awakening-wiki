@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert source-reviewed chapter notes into draft review packages with exact offsets.
+"""Convert source-reviewed chapter notes into evidence-offset draft packages.
 
 Draft packages are never published to accepted canon. Every quote is resolved against
 its numbered source line and verified again by validate_review_packages.py.
@@ -79,8 +79,7 @@ def convert(site_root: Path, work_id: str, analysis_dir: Path, output_dir: Path)
             key = (kind, name)
             if key in entity_ids:
                 return entity_ids[key]
-            prefix = kind
-            entity_id = f"{prefix}-{len(entities) + 1:03d}"
+            entity_id = f"{kind}-{len(entities) + 1:03d}"
             entities.append({
                 "id": entity_id,
                 "name": name,
@@ -111,10 +110,14 @@ def convert(site_root: Path, work_id: str, analysis_dir: Path, output_dir: Path)
                 "evidence": evidence(evidence_records),
             })
 
-        characters = {}
+        def find_entity(name):
+            return next((row["id"] for row in entities if row["name"] == name), None)
+
+        characters, character_rows = {}, {}
         for row in analysis.get("characters", []):
             entity_id = add_entity(row["name"], "character", row.get("role", "未明角色"), row.get("evidence", []))
             characters[row["name"]] = entity_id
+            character_rows[row["name"]] = row
             confirmed = row.get("confirmed_information", [])
             if confirmed:
                 add_fact(entity_id, "本章明確資訊", "；".join(confirmed), "explicit", row.get("evidence", []))
@@ -127,11 +130,16 @@ def convert(site_root: Path, work_id: str, analysis_dir: Path, output_dir: Path)
                 if line_numbers:
                     add_fact(entity_id, "本章強推論", inference["claim"], "strongly_implied", line_evidence(line_numbers))
 
-        # The family affiliation is explicit in the chapter's "趙家公子／少爺" wording.
-        zhao_family = add_entity(
-            "趙家", "organization", "趙明所屬家族；本章僅以趙家公子／少爺稱之。",
-            [{"line": 10, "quote": "趙家少爺…就這麼死了"}, {"line": 23, "quote": "「趙家公子，趙明。」"}],
-        )
+        # Infer named organizations from a character's explicit role wording (e.g. "趙家公子").
+        family_relations = []
+        for name, row in character_rows.items():
+            role = row.get("role", "")
+            organization_names = re.findall(r"[\u4e00-\u9fff]{1,8}(?:家|宗|門|會|盟|院|局|軍|府)", role)
+            for organization in dict.fromkeys(organization_names):
+                matching_evidence = [ev for ev in row.get("evidence", []) if organization in ev.get("quote", "")]
+                if matching_evidence:
+                    org_id = add_entity(organization, "organization", f"本章角色身分描述中提及的組織／家族：{organization}。", matching_evidence)
+                    family_relations.append((characters[name], org_id, matching_evidence))
 
         locations = {}
         for row in analysis.get("locations", []):
@@ -139,18 +147,21 @@ def convert(site_root: Path, work_id: str, analysis_dir: Path, output_dir: Path)
             locations[row["name"]] = entity_id
             add_fact(entity_id, "地點類型", row.get("type", "未明"), "explicit", row.get("evidence", []))
 
-        items = {}
+        items, item_rows = {}, {}
         for row in analysis.get("items", []):
             entity_id = add_entity(row["name"], "item", row.get("description", ""), row.get("evidence", []))
             items[row["name"]] = entity_id
+            item_rows[row["name"]] = row
             add_fact(entity_id, "物品資訊", row.get("description", ""), "explicit", row.get("evidence", []))
 
         for row in analysis.get("worldbuilding", []):
             entity_id = add_entity(row["topic"], "concept", "；".join(row.get("facts", [])), row.get("evidence", []))
             add_fact(entity_id, "世界觀設定", "；".join(row.get("facts", [])), "explicit", row.get("evidence", []))
 
+        events = {}
         for row in analysis.get("events", []):
             entity_id = add_entity(row["name"], "concept", row.get("outcome", ""), row.get("evidence", []))
+            events[row["name"]] = (entity_id, row)
             add_fact(entity_id, "事件結果", row.get("outcome", ""), "explicit", row.get("evidence", []))
 
         for row in analysis.get("foreshadowing_candidates", []):
@@ -158,50 +169,41 @@ def convert(site_root: Path, work_id: str, analysis_dir: Path, output_dir: Path)
             entity_id = add_entity(name, "concept", row.get("clue", ""), row.get("evidence", []))
             add_fact(entity_id, "待追蹤問題", row.get("possible_question", ""), "uncertain", row.get("evidence", []))
 
-        world_evidence = {
-            "人類": [{"line": 78, "quote": "人類與異族，詭獸抗衡了千年之久"}],
-            "異族": [{"line": 73, "quote": "千年前，次元裂縫開啟，異族進軍，詭獸肆虐。"}],
-            "詭獸": [{"line": 73, "quote": "千年前，次元裂縫開啟，異族進軍，詭獸肆虐。"}],
-        }
-        for name, ev in world_evidence.items():
-            add_entity(name, "concept", "本章世界背景中提及的群體。", ev)
+        # Convert chapter-local inferences into relations only when another named entity is explicit in the claim.
+        for name, row in character_rows.items():
+            for inference in row.get("inference", []):
+                target_name = next((candidate for candidate in characters if candidate != name and candidate in inference.get("claim", "")), None)
+                line_numbers = []
+                for basis in inference.get("basis", []):
+                    match = re.search(r"第\s*(\d+)\s*行", basis)
+                    if match:
+                        line_numbers.append(int(match.group(1)))
+                if target_name and line_numbers:
+                    add_relation(characters[name], inference["claim"], characters[target_name], "strongly_implied", line_evidence(line_numbers))
 
-        if "盡飛塵" in characters and "趙明" in characters:
-            add_relation(
-                characters["盡飛塵"], "可能是趙明死亡事件的行兇者", characters["趙明"], "strongly_implied",
-                [
-                    {"line": 22, "quote": "「小子，你可知道你殺的是誰？！」"},
-                    {"line": 23, "quote": "「趙家公子，趙明。」"},
-                    {"line": 57, "quote": "如果我今天把趙明殺了，明天是不是就沒有這些麻煩事了。"},
-                ],
-            )
-            add_relation(
-                characters["趙明"], "隸屬於", zhao_family, "explicit",
-                [{"line": 10, "quote": "趙家少爺…就這麼死了"}, {"line": 23, "quote": "「趙家公子，趙明。」"}],
-            )
-            add_relation(
-                characters["趙明"], "曾放話與盡飛塵約戰死池", characters["盡飛塵"], "explicit",
-                [{"line": 51, "quote": "趙明已經放話了，說明天覺醒之後要跟你上死池啊。"}],
-            )
+        for source_id, organization_id, ev in family_relations:
+            add_relation(source_id, "角色身分顯示其隸屬於", organization_id, "explicit", ev)
 
-        if "盡飛塵" in characters and items:
-            card_id = next(iter(items.values()))
-            add_relation(
-                characters["盡飛塵"], "持有或把玩", card_id, "explicit",
-                [{"line": 19, "quote": "一張銀白色的特殊卡牌"}, {"line": 50, "quote": "一張銀色的空白卡牌"}],
-            )
+        # If a character and an item share the same source line, retain that as an uncertain association.
+        for character_name, character_row in character_rows.items():
+            character_lines = {ev.get("line") for ev in character_row.get("evidence", [])}
+            for item_name, item_row in item_rows.items():
+                common = character_lines & {ev.get("line") for ev in item_row.get("evidence", [])}
+                if common:
+                    records = [ev for ev in character_row.get("evidence", []) if ev.get("line") in common]
+                    add_relation(characters[character_name], "同句提及（持有或接觸關係待確認）", items[item_name], "uncertain", records)
 
-        if all(name in locations for name in ("金陵市", "第二天物高中", "死池")):
-            add_relation(locations["金陵市"], "設有", locations["第二天物高中"], "explicit",
-                         [{"line": 6, "quote": "大夏，金陵市第二天物高中，死池。"}])
-            add_relation(locations["第二天物高中"], "設有", locations["死池"], "explicit",
-                         [{"line": 6, "quote": "大夏，金陵市第二天物高中，死池。"}])
-        if all(name in locations for name in ("十江省", "金陵市")):
-            add_relation(locations["金陵市"], "位於", locations["十江省"], "explicit",
-                         [{"line": 33, "quote": "大夏，十江省，金陵市。"}])
-        if all(name in locations for name in ("大夏", "十江省")):
-            add_relation(locations["十江省"], "隸屬於", locations["大夏"], "explicit",
-                         [{"line": 33, "quote": "大夏，十江省，金陵市。"}])
+        # Events provide generic participant and location edges without assuming a causal relationship.
+        for event_name, (event_id, row) in events.items():
+            for participant in row.get("participants", []):
+                target_id = find_entity(participant)
+                if not target_id:
+                    target_id = add_entity(participant, "other", "本章事件中提及的參與者，具體身分未明。", row.get("evidence", []))
+                add_relation(event_id, "事件參與者", target_id, "explicit", row.get("evidence", []))
+            location_text = row.get("location", "")
+            for location_name, location_id in locations.items():
+                if location_name in location_text:
+                    add_relation(event_id, "事件發生地點", location_id, "explicit", row.get("evidence", []))
 
         known = {row["id"] for row in entities}
         for row in facts:
@@ -226,8 +228,8 @@ def convert(site_root: Path, work_id: str, analysis_dir: Path, output_dir: Path)
                 "reviewer": "",
                 "reviewed_at": None,
                 "notes": (
-                    "由既有 chapter-analysis-reviewed 草案轉換；原分析雖標示 source_reviewed_draft，"
-                    "但未提供獨立覆核者身分與時間，因此本資料仍保持 draft，不視為已接受正典。"
+                    "由來源核驗章節分析草案轉換；本工具只轉換有明確原文證據的資料，"
+                    "不代表獨立人工覆核或已接受正典。推論保留 certainty 標記；"
                     "跨章一致性與來源授權仍待人工覆核。"
                 ),
             },
@@ -241,6 +243,7 @@ def convert(site_root: Path, work_id: str, analysis_dir: Path, output_dir: Path)
             "path": str(target), "entities": len(entities), "facts": len(facts),
             "relations": len(relations), "status": "draft",
         })
+
     print(json.dumps({"status": "passed", "packages": results}, ensure_ascii=False, indent=2))
     return results
 
