@@ -14,13 +14,14 @@
 - [x] Node 22 下 NestJS API 與 Next.js Web 均成功 build。
 - [x] CI 實際啟動 API，測試 health/live、health/ready，確認 PostgreSQL 與 Redis 連線，並查詢測試作品。
 - [x] CI 實際啟動 Next.js，確認 Web 頁面可呼叫 API 並顯示連線狀態。
+- [x] Docker Compose 設定驗證通過，API 與 Web 兩個正式建置容器映像均成功 build。
 - [x] 現有 GitHub Pages 靜態網站重新通過手機/桌面 E2E、建置、部署與上線 smoke test。
 
 ## CI 證據
 - GNLEP DB migration / contract validation：成功  
   https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49481603183
 - NestJS + Next.js build、PostgreSQL + Redis + Web/API 整合 smoke test：成功  
-  https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49483264227
+  https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49483762385
 - 現有小說網站 E2E、Pages 部署及 live smoke test：成功  
   https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49482429412
 
