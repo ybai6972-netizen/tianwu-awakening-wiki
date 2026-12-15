@@ -51,6 +51,7 @@ source_dir=Path(__file__).resolve().parent/"chapter-analysis-reviewed"
 target_dir=data/"chapter-analysis-reviewed"
 target_dir.mkdir(parents=True,exist_ok=True)
 reviewed_count=0
+reviewed_numbers=[]
 for file in sorted(source_dir.glob("*.json")) if source_dir.exists() else []:
  review=json.loads(file.read_text(encoding="utf-8"))
  number=int(review["chapter_number"])
@@ -64,5 +65,7 @@ for file in sorted(source_dir.glob("*.json")) if source_dir.exists() else []:
     if n<1 or n>len(lines) or item["quote"] not in lines[n-1]:
      raise SystemExit(f"Invalid evidence quote in {file.name}: line {n}: {item['quote']}")
  (target_dir/file.name).write_text(file.read_text(encoding="utf-8"),encoding="utf-8")
+ reviewed_numbers.append(str(number))
  reviewed_count+=1
+(target_dir/"index.json").write_text(json.dumps({"reviewed_chapter_numbers":reviewed_numbers,"reviewed_count":reviewed_count},ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps({"chapter_count":len(drafts),"machine_drafts":len(drafts)-reviewed_count,"reviewed_chapters":reviewed_count,"accepted_chapters":0,"output":str(out.relative_to(root))},ensure_ascii=False))
