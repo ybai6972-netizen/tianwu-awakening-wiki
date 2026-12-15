@@ -97,7 +97,7 @@
 - [x] 功能矩陣最終輸出：10 項 pass、9 項 partial、3 項 not_implemented、0 項 fail；未完成項目仍保留真實狀態。
 
 **正式網址：** https://ybai6972-netizen.github.io/tianwu-awakening-wiki/  
-**部署及 live smoke test：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49502011163
+**部署及 live smoke test：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49502496255
 
 GitHub Pages 只提供靜態網站。Next.js/NestJS/PostgreSQL/Redis 的動態版本仍為本機/CI 開發測試，不得宣稱已在 Pages 執行。
 
