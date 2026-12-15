@@ -18,7 +18,7 @@ type ChapterDraft = { key: string; title: string; body: string; ordinal: number 
 const sha256 = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
 
 function splitChapters(text: string, sourceName: string): ChapterDraft[] {
-  const heading = /^\s*(第[0-9零〇一二三四五六七八九十百千萬两兩]+章[^\r\n]*|Chapter\s+\d+[^\r\n]*)\s*$/gim;
+  const heading = /^\s*(第(?:[0-9]{1,6}|[零〇一二三四五六七八九十百千萬两兩]+)章(?:[ \t：:、.．\-—【\[\(（「『《].*)?|Chapter\s+\d+(?:[ \t:：.\-—].*)?)\s*$/gim;
   const matches = [...text.matchAll(heading)];
   if (matches.length === 0) {
     const body = text.trim();
