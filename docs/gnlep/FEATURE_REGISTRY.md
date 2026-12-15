@@ -38,3 +38,5 @@
 狀態定義：not_implemented、partial、implemented、verified、deployed、blocked。提升狀態需附測試報告及正式環境證據。
 | F-031 | UTF-8 TXT 原始檔匯入 v1 | partial | CI 實際 multipart 上傳、SHA-256、來源檔登錄、章節切分/寫入、冪等重播與不同檔衝突；只支援 TXT 且匯入後預設 draft |
 | F-032 | 章節清單與正文讀取 API | partial | CI 先匯入、測試發布後讀取章節清單及正文，並在 API 讀取時重新核對 SHA-256；目前本機檔案儲存，不是正式物件儲存 |
+| F-033 | Next.js 書庫、作品頁、章節閱讀器 | partial | main 新增 /works、/works/:slug、/works/:slug/read/:sourceOrder，頁面由 API 即時讀取資料；CI SSR 路由 smoke test 待本輪完成 |
+| F-034 | 公開作品基本搜尋 | partial | GET /works?q 使用參數化 PostgreSQL ILIKE 搜尋標題、作者、簡介、slug；前端書庫提供搜尋表單；尚非 Meilisearch/語意搜尋 |
