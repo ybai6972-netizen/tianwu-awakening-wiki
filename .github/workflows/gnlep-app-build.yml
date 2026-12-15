@@ -119,7 +119,7 @@ jobs:
           curl -fsS http://127.0.0.1:3001/api/v1/works/ci-imported-work/chapters/1/content | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['title']=='第1章：開端' and '前言內容。' in d['body'] and '主角登場。' in d['body'] and len(d['bodySha256'])==64"
           curl -fsS http://127.0.0.1:3001/api/v1/works/ci-imported-work/chapters/2/content | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['title']=='第2章：相遇' and '兩人相遇。' in d['body']"
           psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 <<'SQL'
-          DO $
+          DO $$
           DECLARE wid uuid; cid uuid; cvid uuid; protagonist uuid; ally uuid; fid uuid;
           BEGIN
             SELECT id INTO wid FROM works WHERE slug='ci-imported-work';
