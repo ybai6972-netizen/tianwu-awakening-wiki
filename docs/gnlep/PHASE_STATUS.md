@@ -88,15 +88,16 @@
 
 - [x] 根目錄 GNLEP 入口頁：作品目錄、百科導覽、系統功能入口及來源完整度警示。
 - [x] 全文搜尋使用 `fulltext-index.json` 二元索引，延遲載入候選章節純文字做精確比對；不載入全書 `chapters.json`。
-- [x] 16 個百科/解析/稽核路由導覽完成。
+- [x] 17 個百科/解析/稽核路由導覽完成。
 - [x] 新增 `site/audit_portal.py` 靜態建置驗收。
-- [x] 新增 `site/portal-e2e.cjs`，Playwright Chromium 驗證桌面 1440px、手機 390px、作品目錄、16 個路由與全文搜尋。
+- [x] 新增 `site/portal-e2e.cjs`，Playwright Chromium 驗證桌面 1440px、手機 390px、作品目錄、17 個路由與全文搜尋。
 - [x] GitHub Pages Configure、artifact upload、deploy 全部成功。
 - [x] 正式網址 smoke test：首頁、作品頁、第1章、閱讀器 runtime、PWA manifest/service worker/icon、NEU 120/20、字體及章節稽核全部通過。
 - [x] 1,811 章正文來源比對 1,811/1,811，0 筆差異；27,247 個內部引用檢查，0 個損壞連結。
+- [x] 功能矩陣最終輸出：10 項 pass、9 項 partial、3 項 not_implemented、0 項 fail；未完成項目仍保留真實狀態。
 
 **正式網址：** https://ybai6972-netizen.github.io/tianwu-awakening-wiki/  
-**部署及 live smoke test：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49500482401
+**部署及 live smoke test：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49502011163
 
 GitHub Pages 只提供靜態網站。Next.js/NestJS/PostgreSQL/Redis 的動態版本仍為本機/CI 開發測試，不得宣稱已在 Pages 執行。
 
