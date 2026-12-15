@@ -76,7 +76,6 @@
           "kind",
           "chapterKey",
           "title",
-          "body",
           "charCount",
           "sha256",
           "source_start_byte",
@@ -101,9 +100,6 @@
           "title": {
             "type": "string",
             "minLength": 1
-          },
-          "body": {
-            "type": "string"
           },
           "charCount": {
             "type": "integer",
