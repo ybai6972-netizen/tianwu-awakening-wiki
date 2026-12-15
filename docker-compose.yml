@@ -7,9 +7,13 @@ services:
       API_PORT: 3001
       DATABASE_URL: postgresql://gnlep:${POSTGRES_PASSWORD:-local-only-change-me}@postgres:5432/gnlep
       REDIS_URL: redis://redis:6379
+      STORAGE_ROOT: /var/lib/gnlep/storage
+      GNLEP_ADMIN_TOKEN: ${GNLEP_ADMIN_TOKEN:-local-only-change-me}
       CORS_ORIGINS: http://localhost:3000
     ports:
       - "3001:3001"
+    volumes:
+      - gnlep_storage:/var/lib/gnlep/storage
     depends_on:
       postgres:
         condition: service_healthy
@@ -70,3 +74,4 @@ volumes:
   gnlep_postgres:
   gnlep_redis:
   gnlep_meili:
+  gnlep_storage:
