@@ -14,7 +14,7 @@ export class WorksController {
     const limit = Math.min(Math.max(Number(rawLimit || 20), 1), 100);
     const result = await this.db.query(
       `SELECT id, slug, title, author, description, status, license_status, created_at, updated_at
-       FROM works WHERE status = 'published' AND ($1::text IS NULL OR slug > $1)
+       FROM works WHERE status = 'published' AND license_status = 'authorized' AND ($1::text IS NULL OR slug > $1)
        ORDER BY slug LIMIT $2`,
       [cursor || null, limit + 1],
     );
@@ -70,7 +70,7 @@ export class WorksController {
   async getOne(@Param('slug') slug: string) {
     const result = await this.db.query(
       `SELECT id, slug, title, author, description, status, license_status, created_at, updated_at
-       FROM works WHERE slug = $1 AND status = 'published'`,
+       FROM works WHERE slug = $1 AND status = 'published' AND license_status = 'authorized'`,
       [slug],
     );
     if (!result.rowCount) throw new NotFoundException('Work not found');
