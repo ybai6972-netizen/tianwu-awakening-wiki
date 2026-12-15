@@ -2,17 +2,19 @@ import Link from 'next/link';
 import { apiGet, type EntitySummary } from '../../../../lib/gnlep-api';
 
 export const dynamic = 'force-dynamic';
-type PageProps = { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string; type?: string }> };
+type PageProps = { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string; type?: string; cursor?: string }> };
 
 export default async function EncyclopediaPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
   const filters = await searchParams;
   const q = (filters.q || '').trim().slice(0, 120);
   const type = (filters.type || '').trim().slice(0, 60);
+  const cursor = (filters.cursor || '').trim().slice(0, 120);
   const work = encodeURIComponent(slug);
   const query = new URLSearchParams({ limit: '100' });
   if (q) query.set('q', q);
   if (type) query.set('type', type);
+  if (cursor) query.set('cursor', cursor);
   const result = await apiGet<{ items: EntitySummary[]; nextCursor: string | null }>(`/works/${work}/entities?${query.toString()}`).catch(() => null);
 
   return <main className="site-shell">
@@ -31,6 +33,7 @@ export default async function EncyclopediaPage({ params, searchParams }: PagePro
         <p className="eyebrow">{entity.entity_type}</p><h2><Link href={`/works/${work}/encyclopedia/${encodeURIComponent(entity.slug)}`}>{entity.canonical_name}</Link></h2>
         <Link className="text-link" href={`/works/${work}/encyclopedia/${encodeURIComponent(entity.slug)}`}>查看完整條目 →</Link>
       </article>)}</section>}
+    {result?.nextCursor && <nav className="pagination" aria-label="百科列表分頁"><Link href={`/works/${work}/encyclopedia?${new URLSearchParams({ ...(q ? { q } : {}), ...(type ? { type } : {}), cursor: result.nextCursor }).toString()}`}>下一頁 →</Link></nav>}
     <footer className="site-footer"><Link href={`/works/${work}`}>返回作品頁</Link><span>正典條目必須經過審核</span></footer>
   </main>;
 }
