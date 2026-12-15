@@ -18,7 +18,8 @@ const fs = require('node:fs');
   assert.ok(sourceLength>10,'one chapter text must be loaded');
   await page.evaluate(()=>{
    const node=document.querySelector('#source').firstChild;
-   const range=document.createRange();range.setStart(node,0);range.setEnd(node,Math.min(2,node.textContent.length));
+   const start=Math.max(0,node.textContent.search(/\\S/));
+   const range=document.createRange();range.setStart(node,start);range.setEnd(node,Math.min(start+2,node.textContent.length));
    const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
   });
   await page.locator('#f_id').fill('e2e-sample-entity');
