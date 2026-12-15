@@ -45,6 +45,12 @@ common_errors=[
 "驗證失敗：狀態設為 review 或 failed，不得標記 completed。",
 "發現 P0/P1：阻止相關資料升級及專案最終驗收。"
 ]
+runtime_actions={
+"M06":"chapter-index","M07":"chapter-audit","M08":"source-body","M09":"body-quality","M10":"reader-progress",
+"M12":"chapter-segmentation","M14":"line-index","M21":"entity-registry","M98":"chapter-evidence",
+"M99":"fulltext-search","M111":"site-home","M113":"category-index","M114":"search-engine",
+"M115":"chapter-navigation","M118":"json-export","M119":"pwa-site","M120":"ci-deploy"
+}
 runtime={
 "M06":("verified","章節目錄與 1,811 筆來源索引已生成並供網站目錄使用。"),
 "M07":("verified","缺章、重章、結構錯誤及正文差異已由逐章稽核程式實際檢查。"),
@@ -79,6 +85,7 @@ for m in d.get("modules",[]):
       "completion_criteria":["本模組輸出已保存且可重現","所有重要主張均可追溯至來源證據，或明確標示推論／未知","模組專屬驗證通過且無未處理 P0/P1","checkpoint、依賴索引及變更紀錄已更新"],
       "contract_status":"specification_complete",
       "runtime_status":status,
+      "runtime_action":runtime_actions.get(mid),
       "runtime_evidence":proof,
       "execution_note":"規格契約完整不代表已執行；只有 runtime_status=verified 才表示已有對應實際驗收證據。"
     })
