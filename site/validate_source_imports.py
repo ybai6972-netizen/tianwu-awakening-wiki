@@ -36,7 +36,9 @@ def validate(path: Path) -> dict:
     source = pkg["source"]
     require(type(source) is dict and set(source) == SOURCE_KEYS, "source keys do not match schema")
     require(isinstance(source["file_name"], str) and source["file_name"].lower().endswith(".txt"), "source file_name must end in .txt")
+    require(isinstance(source["media_type"], str), "source media_type must be a string")
     require(source["encoding"] == "base64", "source encoding must be base64")
+    require(isinstance(source["raw_base64"], str), "raw_base64 must be a string")
     require(type(source["byte_size"]) is int and source["byte_size"] >= 0, "byte_size must be a non-negative integer")
     require(type(source["unicode_char_count"]) is int and source["unicode_char_count"] >= 0, "unicode_char_count must be a non-negative integer")
     require(isinstance(source["sha256"], str) and HEX64.fullmatch(source["sha256"]), "invalid source SHA-256")
@@ -61,7 +63,7 @@ def validate(path: Path) -> dict:
         require(type(chapter) is dict and set(chapter) == CHAPTER_KEYS, f"chapter[{index}] keys do not match schema")
         require(type(chapter["ordinal"]) is int and chapter["ordinal"] > previous_ordinal, f"chapter[{index}] ordinal is not strictly increasing")
         previous_ordinal = chapter["ordinal"]
-        require(chapter["kind"] in {"preface", "chapter", "fulltext"}, f"chapter[{index}] has invalid kind")
+        require(isinstance(chapter["kind"], str) and chapter["kind"] in {"preface", "chapter", "fulltext"}, f"chapter[{index}] has invalid kind")
         require(isinstance(chapter["chapterKey"], str) and chapter["chapterKey"], f"chapter[{index}] chapterKey is empty")
         require(isinstance(chapter["title"], str) and chapter["title"], f"chapter[{index}] title is empty")
         require(isinstance(chapter["body"], str), f"chapter[{index}] body must be a string")
