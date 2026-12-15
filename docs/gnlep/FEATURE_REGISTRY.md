@@ -63,3 +63,6 @@
 
 
 | F-049 | 原始 TXT 匯入包完整性驗證 | implemented | `site/import.html` 匯出包含原始位元組 Base64、原始 SHA-256、章節 SHA-256、UTF-8 字元數及來源 byte offsets；`site/validate_source_imports.py` 驗證原始位元組雜湊、章節正文/標題與來源區段完整覆蓋。8 個單元測試涵蓋 CRLF、BOM、雜湊竄改、正文竄改、offset 缺口、UTF-8 字元邊界、章節數錯誤及非法 UTF-8；CI 同時驗證瀏覽器實際匯出的 E2E fixture。資料仍需人工審核及授權確認，不自動公開。 |
+
+
+| F-050 | 單一網站多作品建置與資料隔離 | partial | GitHub Actions 已對所有額外作品目錄執行閱讀器增強、章節稽核、來源帳本、章節候選、全文搜尋及 NEU 契約建置；閱讀器標題讀取各作品 meta，人工覆核章節資料依 work_id 分隔；`validate_novel_catalog.py` 驗證目錄中每部作品的 HTML、章節文字、全文索引、分析帳本及正典索引。5 個測試包含雙作品隔離。當前正式目錄仍只有《天物覺醒》一部作品，第二部真實作品尚未完成整體 E2E。 |
