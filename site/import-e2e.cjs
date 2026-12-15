@@ -26,6 +26,7 @@ const fs = require('node:fs');
    const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);
    const filePath=await download.path();
    const pkg=JSON.parse(fs.readFileSync(filePath,'utf8'));
+   fs.writeFileSync('_site/import-e2e-package.json',JSON.stringify(pkg,null,2));
    assert.equal(pkg.schema_version,'gnlep-source-import/v1');
    assert.equal(pkg.source.file_name,'測試小說.txt');
    assert.equal(pkg.source.encoding,'base64');
