@@ -6,6 +6,7 @@ on:
     paths:
       - "site/**"
       - "novels/**"
+      - "review-packages/**"
       - "天物覺醒百科_GitHubPages_v2.zip"
       - ".github/workflows/pages.yml"
   pull_request:
@@ -56,6 +57,8 @@ jobs:
           mkdir -p _site/assets
           cp site/index.html _site/novels/tianwu/index.html
           cp site/portal.html _site/index.html
+          cp site/curator.html _site/curator.html
+          cp site/review-package.schema.json _site/review-package.schema.json
           cp site/novels.json _site/novels.json
           cp site/reader.webmanifest _site/reader.webmanifest
           cp site/reader-sw.js _site/reader-sw.js
@@ -159,6 +162,10 @@ jobs:
           python3 site/build_search_index.py _site tianwu
           python3 site/audit_portal.py _site
           python3 site/build_neu_contracts.py _site tianwu
+          python3 -m unittest discover -s site -p "test_review_packages.py" -v
+          python3 site/validate_review_packages.py _site review-packages
+          test -s _site/curator.html
+          test -s _site/review-package.schema.json
           test -s _site/novels/tianwu/data/neu-modules.json
           test -s _site/novels/tianwu/data/fulltext-index.json
           test -s _site/novels/tianwu/data/full-book.txt
@@ -190,12 +197,15 @@ jobs:
           ln -s ../reader.webmanifest _site/tianwu-awakening-wiki/reader.webmanifest
           ln -s ../reader-sw.js _site/tianwu-awakening-wiki/reader-sw.js
           ln -s ../index.html _site/tianwu-awakening-wiki/index.html
+          ln -s ../curator.html _site/tianwu-awakening-wiki/curator.html
+          ln -s ../review-package.schema.json _site/tianwu-awakening-wiki/review-package.schema.json
           python3 -m http.server 8765 --directory _site >/tmp/nxb-http.log 2>&1 &
           echo $! >/tmp/nxb-http.pid
           trap 'rm -rf _site/tianwu-awakening-wiki; kill "$(cat /tmp/nxb-http.pid)" 2>/dev/null || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/novels/tianwu/chapters/1.html >/dev/null && break || sleep 1; done
           node site/reader-e2e.cjs
           node site/portal-e2e.cjs
+          node site/curator-e2e.cjs
           python3 site/audit_feature_matrix.py _site
           kill "$(cat /tmp/nxb-http.pid)" || true
 
@@ -231,6 +241,10 @@ jobs:
           BASE="${SITE_URL%/}"
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/" -o /tmp/portal.html
           grep -q "小說解析百科" /tmp/portal.html
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/curator.html" -o /tmp/curator.html
+          grep -q "逐章考據工作台" /tmp/curator.html
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/review-package.schema.json" -o /tmp/review-package.schema.json
+          grep -q \"schema_version\" /tmp/review-package.schema.json
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels.json" -o /tmp/novels.json
           python3 -c 'import json; d=json.load(open("/tmp/novels.json",encoding="utf-8")); assert any(x["id"]=="tianwu" for x in d)'
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/data/fulltext-index.json" -o /tmp/fulltext-index.json
