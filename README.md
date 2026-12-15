@@ -24,6 +24,25 @@ https://ybai6972-netizen.github.io/tianwu-awakening-wiki/
 6. 啟動 API：npm run start:dev --workspace @gnlep/api。
 7. 啟動 Web：npm run dev --workspace @gnlep/web。
 
+## 新版動態平台目前可用路由（開發環境）
+
+- `/`：平台首頁與即時 API 狀態。
+- `/works`：公開作品書庫，支援名稱/作者/簡介搜尋與游標分頁。
+- `/works/:slug`：作品資訊與章節目錄。
+- `/works/:slug/read/:sourceOrder`：正文閱讀、雜湊顯示與前後章導覽。
+- `/works/:slug/encyclopedia`：已審核正典實體列表，支援類型/關鍵字篩選。
+- `/works/:slug/encyclopedia/:entitySlug`：人物/能力等條目、已接受事實、原文證據及關聯實體。
+
+公開百科只顯示 `canon_status=accepted` 的實體與 `review=accepted` 的事實/關係；公開作品與章節仍須同時符合 `status=published`、`license_status=authorized`。TXT 匯入預設為 draft，不會自動公開。
+
+### 目前動態 API
+
+- `GET /api/v1/works?q=&limit=&cursor=`：公開作品書目及基本搜尋。
+- `GET /api/v1/works/:slug/chapters`、`GET /api/v1/works/:slug/chapters/:sourceOrder/content`：章節目錄及 SHA-256 驗證正文。
+- `GET /api/v1/works/:slug/entities`、`GET /api/v1/works/:slug/entities/:entitySlug`：正典百科。
+- `GET /api/v1/entities/:entityId/evidence`、`GET /api/v1/graph/neighbors/:entityId`：原文證據與關係鄰接資料。
+- `POST /api/v1/admin/imports`：UTF-8 TXT multipart 匯入，需 `x-gnlep-admin-token` 與 `Idempotency-Key`。
+
 ## 重要狀態說明
 GitHub Pages 是目前仍在使用的正式公開閱讀站。Next.js/NestJS、PostgreSQL migration 與 Docker images 已通過 CI 建置及暫存服務整合測試，但尚未部署為正式雲端服務。尚未完成的功能請以 FEATURE_REGISTRY 和 PHASE_STATUS 為準；不會把設計文件或靜態展示當成正式運作功能。
 
