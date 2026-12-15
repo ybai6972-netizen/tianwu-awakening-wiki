@@ -157,7 +157,17 @@ jobs:
           ENTITY_ID=$(cat /tmp/gnlep-entity-id.txt)
           curl -fsS "http://127.0.0.1:3001/api/v1/entities/$ENTITY_ID/evidence" | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==1 and d['items'][0]['quote']=='主角登場。'"
           curl -fsS "http://127.0.0.1:3001/api/v1/graph/neighbors/$ENTITY_ID" | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==1 and d['items'][0]['canonical_name']=='測試盟友'"
-          curl -fsS 'http://127.0.0.1:3001/api/v1/works/ci-imported-work/timeline' | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==1 and d['items'][0]['event_name']=='初次相遇' and d['items'][0]['source_order']==2 and d['items'][0]['quote']=='兩人相遇。'"
+          curl -fsS 'http://127.0.0.1:3001/api/v1/works/ci-imported-work/timeline' > /tmp/gnlep-timeline.json
+          cat /tmp/gnlep-timeline.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/gnlep-timeline.json',encoding='utf-8'))
+          assert len(d['items'])==1, f"expected 1 event, got {len(d['items'])}: {d}"
+          item=d['items'][0]
+          assert item['event_name']=='初次相遇', item
+          assert item['source_order']==2, item
+          assert item['quote']=='兩人相遇。', item
+          PY
           npm run start:web > /tmp/gnlep-web.log 2>&1 &
           echo $! > /tmp/gnlep-web.pid
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/tmp/gnlep-home.html && break || sleep 2; done
