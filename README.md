@@ -1,11 +1,39 @@
 # 小說解析百科 GNLEP
 
-此 Repository 同時保留目前正式公開的小說百科閱讀站，以及正在逐階段建置的 GNLEP 完整平台。
+GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Repository 保存程式與資料，GitHub Actions 建置、驗收及部署，GitHub Pages 對外提供網站。不使用 Render 或其他雲端主機帳戶。
 
-## 目前正式公開閱讀站
-https://ybai6972-netizen.github.io/tianwu-awakening-wiki/
+## 正式公開網站
+
+**GNLEP 小說解析百科：** https://ybai6972-netizen.github.io/tianwu-awakening-wiki/
+
+- 首頁：作品書庫、全文搜尋、百科分類與系統功能導覽。
+- 第一部作品：天物覺醒：我能刻印一切。
+- 作品百科：人物/組織/地點/力量候選索引、世界觀/物品/事件/時間線/伏筆/謎團/圖譜、逐章解析、完整度稽核、NEU 模組註冊表。
+- 章節閱讀：目前保留 1,811 個章節頁、原文、閱讀器、字體、書籤、閱讀歷史、閱讀進度與 TXT 匯出。
+- 搜尋：NFKC 正規化 + 字元二元索引定位候選，再延遲載入單章純文字做精確子字串驗證；入口不會一次下載整本 chapters.json。
+
+## 最新部署驗收
+
+- GitHub Actions Pages 部署與公開 URL smoke test：成功 run 49500482401。
+- Playwright Chromium：桌面 1440px、手機 390px；作品目錄、16 個百科路由、響應式版面、全文搜尋及不下載全書 JSON 均通過。
+- 1,811 個章節頁與 1,811 筆來源正文比較：0 筆正文差異、0 項結構錯誤。
+- 內部連結：27,247 個引用檢查、0 個損壞連結。
+- NEU 註冊表：120 個主模組、20 個跨系統引擎；契約完整不代表每個模組都已在小說全文實際執行。
+
+**部署與測試紀錄：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49500482401
+
+## 來源完整度限制
+
+目前來源包有 1,811 個章節單位，但仍有缺章、重複章號與非正常章序：
+- 缺失章號：667、1565、1675、1753。
+- 重複章號：232、283、332、1573、1655。
+- 使用者指定的第 1811–1824 章不在目前來源包。
+- 原檔另有第 1875 章的非正常章序標題，需回到來源確認。
+
+目前 1,811 筆來源正文比較全部通過，不代表來源包以外的章節已取得。網站會保留異常紀錄，不擅自補寫或合併正文。
 
 ## GNLEP 3.0 工程文件
+
 - [總規格 MASTER_SPEC](docs/gnlep/MASTER_SPEC.md)
 - [系統架構 ARCHITECTURE](docs/gnlep/ARCHITECTURE.md)
 - [資料庫 ERD](docs/gnlep/DATABASE_ERD.md)
@@ -14,39 +42,28 @@ https://ybai6972-netizen.github.io/tianwu-awakening-wiki/
 - [驗收測試計畫](docs/gnlep/ACCEPTANCE_TESTS.md)
 - [Skill 資料包 Schema](docs/gnlep/SKILL_SCHEMA.md)
 - [開發階段狀態與 CI 證據](docs/gnlep/PHASE_STATUS.md)
+- [GitHub-only 部署策略](docs/gnlep/DEPLOYMENT.md)
 
-## 本機開發
-1. 安裝 Node.js 22+ 與 Docker Compose。
-2. 複製 .env.example 為 .env，僅使用本機測試密碼。
-3. 啟動依賴：docker compose up -d postgres redis meilisearch。
-4. 套用資料庫 migration：`npm run migrate`（先設定 `DATABASE_URL`，並確保 PostgreSQL 已啟動）。
-5. 安裝工作區依賴：npm install。
-6. 啟動 API：npm run start:dev --workspace @gnlep/api。
-7. 啟動 Web：npm run dev --workspace @gnlep/web。
+## 本機動態 API/Web 開發環境（不是 Pages 生產環境）
 
-## 新版動態平台目前可用路由（開發環境）
+Next.js/NestJS、PostgreSQL、Redis 與 Docker Compose 仍保留作為本機開發及 CI 整合測試骨架。已驗證的開發路由包括：
+- `/`：API 狀態與平台首頁。
+- `/works`：公開作品書庫、基本搜尋與游標分頁。
+- `/works/:slug`：作品資訊及章節目錄。
+- `/works/:slug/read/:sourceOrder`：正文、SHA-256、前後章導覽。
+- `/works/:slug/encyclopedia`、`/works/:slug/encyclopedia/:entitySlug`：已接受正典資料與原文證據。
+- `/works/:slug/timeline`：已接受事件的章節錨點時間線。
 
-- `/`：平台首頁與即時 API 狀態。
-- `/works`：公開作品書庫，支援名稱/作者/簡介搜尋與游標分頁。
-- `/works/:slug`：作品資訊與章節目錄。
-- `/works/:slug/read/:sourceOrder`：正文閱讀、雜湊顯示與前後章導覽。
-- `/works/:slug/encyclopedia`：已審核正典實體列表，支援類型/關鍵字篩選。
-- `/works/:slug/encyclopedia/:entitySlug`：人物/能力等條目、已接受事實、原文證據及關聯實體。
-- `/works/:slug/timeline`：依正文首次可追溯章節排序的正典事件時間線。
+TXT 匯入 API 預設建立 draft，需授權與發布流程才會公開。以上動態 API/Web 尚未部署到 GitHub Pages；Pages 不會執行伺服器、資料庫、會員登入、RBAC、使用者上傳或常駐 Worker。
 
-公開百科只顯示 `canon_status=accepted` 的實體與 `review=accepted` 的事實/關係；公開作品與章節仍須同時符合 `status=published`、`license_status=authorized`。TXT 匯入預設為 draft，不會自動公開。
+## GitHub-only 部署流程
 
-### 目前動態 API
+1. 維護者提交經授權的來源/資料與程式碼。
+2. GitHub Actions 執行章節完整度、SHA-256、Schema、連結及瀏覽器驗收。
+3. 建置靜態作品頁、章節頁、搜尋索引、百科/證據資料與離線資產。
+4. 驗收通過後部署 GitHub Pages，並對正式 URL 執行 smoke test。
+5. 透過 Git commit/revert 保留版本與回退能力。
 
-- `GET /api/v1/works?q=&limit=&cursor=`：公開作品書目及基本搜尋。
-- `GET /api/v1/works/:slug/chapters`、`GET /api/v1/works/:slug/chapters/:sourceOrder/content`：章節目錄及 SHA-256 驗證正文。
-- `GET /api/v1/works/:slug/entities`、`GET /api/v1/works/:slug/entities/:entitySlug`：正典百科。
-- `GET /api/v1/entities/:entityId/evidence`、`GET /api/v1/graph/neighbors/:entityId`：原文證據與關係鄰接資料。
-- `GET /api/v1/works/:slug/timeline`：帶章節錨點、證據 quote/hash/offset 的事件時間線。
-- `POST /api/v1/admin/imports`：UTF-8 TXT multipart 匯入，需 `x-gnlep-admin-token` 與 `Idempotency-Key`。
+## 尚未完成的能力
 
-## 雲端部署準備（Render）\n\nRepository 根目錄已加入 `render.yaml`，定義 API、Web、PostgreSQL、Redis 相容 Key Value、API 持久化磁碟、部署前 migration 與健康檢查。要建立雲端服務，需在 Render 帳戶連接此 GitHub Repository，從 Blueprint 建立服務並確認資源方案。這些資源可能產生持續費用；目前尚未 provision，不能把 Blueprint 當作已上線。\n\n## 重要狀態說明
-GitHub Pages 是目前仍在使用的正式公開閱讀站。Next.js/NestJS、PostgreSQL migration 與 Docker images 已通過 CI 建置及暫存服務整合測試，但尚未部署為正式雲端服務。尚未完成的功能請以 FEATURE_REGISTRY 和 PHASE_STATUS 為準；不會把設計文件或靜態展示當成正式運作功能。
-
-## 舊站部署
-現有公開閱讀站仍由 .github/workflows/pages.yml 發布到 GitHub Pages。此流程獨立於 GNLEP 新平台的開發/測試流程。
+完整全書語義解析、全量人工覆核正典百科、完整因果/伏筆/謎團資料集、語義知識圖譜、Skill ZIP 匯入與版本回滾、EPUB/HTML/DOCX 匯入、正式管理工作台、會員/RBAC、跨裝置同步、第二部作品端到端驗收仍未完成。狀態以 FEATURE_REGISTRY 為準，不會把介面入口或模組規格標成已完成。
