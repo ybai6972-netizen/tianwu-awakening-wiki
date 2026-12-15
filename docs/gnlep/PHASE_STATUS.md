@@ -72,17 +72,17 @@
 - 百科證據/關係章節錨點更新：
   https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49489550202
 
-## P5 — 正典事件時間線（本輪實作，CI 驗收中）
+## P5 — 正典事件時間線（已通過端到端 CI）
 
 - [x] 事件來源限於 entity_type=event、canon_status=accepted 的正典事件。
 - [x] 事實來源限於 review=accepted；時間順序以 valid_from_chapter_id 或首個證據章節為錨點。
 - [x] API 附帶原文 quote、SHA-256、字元偏移及章節連結，採 keyset cursor 分頁。
 - [x] Next.js 事件時間線頁，事件可跳轉至百科條目與原文章節。
-- [ ] CI 建立事件、已接受事實及證據，驗證 API/SSR 時間線（本輪新增測試，執行中）。
+- [x] CI 建立事件、已接受事實及證據，驗證時間線 API 的事件名稱、章節順序、原文引用，以及 Next.js SSR 頁面呈現（成功 run 49493201914）。
 
 限制：目前顯示的是「正文首次出現/可定位章節順序」，不是故事世界內的絕對時間或角色主觀時間；未有原文證據的推測事件不會自動出現。
 
-## 尚未完成（不可標示為已上線）
+## 部署準備（尚未正式部署）\n\n- [x] 新增 Render Blueprint `render.yaml`，定義 API、Web、PostgreSQL、Redis 相容 Key Value、API 持久化磁碟與健康檢查。\n- [x] 新增 checksum-verified PostgreSQL migration runner，具 advisory lock、migration checksum 與重複執行保護；正式 CI 驗證仍待 run 49495942482。\n- [ ] Render 帳戶連線、付費資源方案確認、Blueprint provision、正式網域與 HTTPS 驗收。\n- [ ] 真正正式環境部署後執行 migrations、health/readiness、匯入/讀取 smoke test、備份還原測試。\n\n## 尚未完成（不可標示為已上線）
 - NestJS 其餘 API、會員登入、Session、RBAC、管理後台。
 - EPUB/HTML/DOCX 等其他格式解析、S3/R2 正式物件儲存、既有作品更新版本匯入及正式審核發布流程。
 - Skill ZIP 安全接收、Schema 驗證、staging、證據驗證、發布與回滾 API。
