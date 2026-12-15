@@ -90,6 +90,10 @@ export type EntityRelationship = {
   related_name: string;
   related_slug: string;
   related_type: string;
+  relation_start_source_order: number | null;
+  relation_start_chapter_title: string | null;
+  relation_end_source_order: number | null;
+  relation_end_chapter_title: string | null;
 };
 
 export type EntityDetail = EntitySummary & {
