@@ -12,6 +12,8 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 - 章節閱讀：目前保留 1,811 個章節頁、原文、閱讀器、字體、書籤、閱讀歷史、閱讀進度與 TXT 匯出。
 - 搜尋：NFKC 正規化 + 字元二元索引定位候選，再延遲載入單章純文字做精確子字串驗證；入口不會一次下載整本 chapters.json。
 - 逐章考據工作台：https://ybai6972-netizen.github.io/tianwu-awakening-wiki/curator.html；一次載入一章、選取原文證據、建立實體/事實/關係候選，匯出帶有 SHA-256 與字元 offset 的審核 JSON；不會直接寫入 GitHub 或自動發布正典。
+- TXT 匯入工作台：https://ybai6972-netizen.github.io/tianwu-awakening-wiki/import.html；在瀏覽器本機解析 UTF-8 TXT、切分章節、計算原檔與逐章 SHA-256，匯出版本化 JSON；檔案不會自動上傳，必須經 GitHub PR 驗證與審核後才可納入正式資料。
+- 原始 TXT 匯入包驗證：匯出包包含原始位元組 Base64、來源 SHA-256、逐章 SHA-256 與來源 byte offsets；GitHub Actions 使用 `site/validate_source_imports.py` 驗證來源完整性及章節正文對應，不會因為雜湊通過就自動公開。 章節正文不在 JSON 內重複保存，而由驗證器根據來源 byte offsets 還原核對；單檔上限 60 MiB，避免匯出超過 GitHub 單檔限制。公開 Repository 僅能提交已取得公開授權的全文。
 
 ## 最新部署驗收
 
@@ -24,6 +26,8 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 
 **部署與測試紀錄：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49507674830
 
+- 正典資料庫：https://ybai6972-netizen.github.io/tianwu-awakening-wiki/canon.html；只顯示經來源證據驗證、人工接受並通過獨立 GitHub PR APPROVED review 的資料。
+
 ## 來源完整度限制
 
 目前來源包有 1,811 個章節單位，但仍有缺章、重複章號與非正常章序：
@@ -34,7 +38,17 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 
 目前 1,811 筆來源正文比較全部通過，不代表來源包以外的章節已取得。網站會保留異常紀錄，不擅自補寫或合併正文。
 
-## 逐章語義解析真實進度
+## 最新正典發布流程 CI（2026-12-15）
+
+- Draft PR #2： https://github.com/ybai6972-netizen/tianwu-awakening-wiki/pull/2
+- Pages PR build：成功 run 49522216455。
+- GNLEP contracts/database validation：成功 run 49522216424。
+- Review package validator：9 tests passed；accepted canon builder：4 tests passed；PR approval logic：4 tests passed，且審核必須針對目前 PR head SHA。
+- 正典頁 Playwright：320 / 360 / 375 / 390 / 414 / 768 / 1024 / 1280 / 1440px 全部通過；同時使用合成測試資料驗證實體/事實/關係渲染、搜尋、類型篩選與證據章節連結。
+- 目前 accepted packages / entities / facts / relations 均為 0；空狀態正確，不代表全書正典解析已完成。
+- PR 仍為 Draft，未合併；新正典瀏覽器與發布流程尚未部署到正式 Pages 網址。
+
+## 正典資料發布流程\n\nReview package 經 PR 提交；CI 重新驗證來源 hash、Unicode 字元 offset 與引文，並要求 package reviewer 對應一筆目前有效、非 PR 作者的 APPROVED review。只有 accepted package 會被建置為公開 `accepted-canon.json`；其餘狀態不會成為正典。正典瀏覽器提供搜尋、類型篩選與原文章節證據跳轉。\n\n## 逐章語義解析真實進度
 
 - 章節來源單位：1,811；機器候選草案：1,810；人工覆核章節：1；已接受正典章節：0。
 - 目前沒有任何章節可宣稱已完成全書語義解析；64 個實體詞彙仍是候選索引，不是完整正典百科。
@@ -78,3 +92,15 @@ TXT 匯入 API 預設建立 draft，需授權與發布流程才會公開。以�
 ## 尚未完成的能力
 
 完整全書語義解析、全量人工覆核正典百科、完整因果/伏筆/謎團資料集、語義知識圖譜、Skill ZIP 匯入與版本回滾、EPUB/HTML/DOCX 匯入、正式管理工作台、會員/RBAC、跨裝置同步、第二部作品端到端驗收仍未完成。狀態以 FEATURE_REGISTRY 為準，不會把介面入口或模組規格標成已完成。
+
+## 單一網站整合決策（2026-12-15）
+
+本專案只保留一個正式網站及一個公開入口：GitHub Pages。早期 Next.js/NestJS/PostgreSQL/Redis 原型不再獨立部署；其已實作的匯入、版本、查詢與健康檢查能力，逐項轉換為同站、符合 GitHub Pages 限制的免費實作。原型不代表其所有 API/資料庫功能已經移植完成。
+
+- [單一網站整合規格](docs/gnlep/SINGLE_SITE_INTEGRATION.md)
+- 多作品建置：GitHub Actions 會逐一建置作品目錄中的章節閱讀器、來源稽核、資料帳本、全文索引及正典索引，並驗證作品間資料隔離；合成第二部作品的完整建置 pipeline 已通過 CI；目前實際登錄作品仍只有《天物覺醒》，第二部真實作品尚待匯入。
+- 公開閱讀、百科、考據工作台與正典瀏覽器全部使用同一個網域。
+- 保留原有 1,811 個章節頁面及來源，不建立第二個公開網站。
+- GitHub Repository、Actions、Pages 為正式免費技術基線；不新增付費服務或付費外掛。
+- Pages 不支援常駐 API、PostgreSQL、Redis、伺服器端登入/RBAC。無法原生提供的功能會標示限制，並以 Git 版本、PR 審核及靜態資料建置替代，不使用假登入或假同步。
+- TXT 匯入/章節切分/來源 hash/版本快照等動態原型能力仍列為移植待驗收項目；完成前不得宣稱已在正式網站可用。

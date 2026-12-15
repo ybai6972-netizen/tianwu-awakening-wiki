@@ -8,6 +8,8 @@ NOVEL_ID = sys.argv[2] if len(sys.argv) > 2 else "tianwu"
 NOVEL = ROOT / "novels" / NOVEL_ID
 CHAPTERS = NOVEL / "chapters"
 DATA = NOVEL / "data"
+META = json.loads((DATA/"meta.json").read_text(encoding="utf-8")) if (DATA/"meta.json").exists() else {}
+WORK_TITLE = str(META.get("title") or NOVEL_ID)
 FONT_DIR = ROOT / "assets" / "fonts"
 FONT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -158,7 +160,7 @@ for i,item in enumerate(items):
     doc=doc.replace("href='../index.html#chapters'", "href='../index.html#/chapters'")
     num=item["n"] if item["n"]!=999999 else "?"
     title=html.escape(item["title"])
-    heading=f'<header class="nxb-chapter-heading"><div class="kicker">天物覺醒：我能刻印一切 · 正文</div><h1>第{num}章：{title}</h1></header>'
+    heading=f'<header class="nxb-chapter-heading"><div class="kicker">{html.escape(WORK_TITLE)} · 正文</div><h1>第{num}章：{title}</h1></header>'
     if 'class="nxb-chapter-heading"' not in doc:
         body_match=re.search(r"<body[^>]*>",doc,re.I)
         if body_match:

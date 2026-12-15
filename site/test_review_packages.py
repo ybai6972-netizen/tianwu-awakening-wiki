@@ -33,4 +33,16 @@ class ReviewPackageTests(unittest.TestCase):
         self.payload["chapter"]["source_characters"]=len(self.text)
         self.payload["entities"][0]["evidence"][0].update({"quote":"踏入","start":4,"end":6})
         self.assertEqual(self.check(),[])
+    def test_unknown_top_level_fields_rejected(self):
+        self.payload["unexpected"]="not allowed"
+        self.assertTrue(any("unknown top-level fields" in x for x in self.check()))
+    def test_invalid_enum_types_do_not_crash(self):
+        self.payload["review"]["status"]=[]
+        self.payload["entities"][0]["type"]=[]
+        errors=self.check()
+        self.assertTrue(any("invalid review status" in x for x in errors))
+        self.assertTrue(any("invalid entity type" in x for x in errors))
+    def test_boolean_offsets_rejected(self):
+        self.payload["entities"][0]["evidence"][0].update({"start":False,"end":True})
+        self.assertTrue(any("offsets are out of range" in x for x in self.check()))
 if __name__=="__main__": unittest.main(verbosity=2)

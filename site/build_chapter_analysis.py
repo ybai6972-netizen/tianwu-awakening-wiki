@@ -47,7 +47,8 @@ for ch in chapters:
  })
 out=data/"chapter-analysis-drafts.json"
 out.write_text(json.dumps({"project_id":f"project-{novel_id}","chapter_count":len(drafts),"draft_count":len(drafts),"accepted_count":0,"policy":"Automated candidate extraction only. It is not a semantic summary, canon claim, or human-reviewed chapter analysis.","chapters":drafts},ensure_ascii=False,indent=2),encoding="utf-8")
-source_dir=Path(__file__).resolve().parent/"chapter-analysis-reviewed"
+reviewed_root=Path(__file__).resolve().parent/"chapter-analysis-reviewed"
+source_dir=reviewed_root/novel_id if (reviewed_root/novel_id).is_dir() else (reviewed_root if novel_id=="tianwu" else reviewed_root/"__no_global_reviews__")
 target_dir=data/"chapter-analysis-reviewed"
 target_dir.mkdir(parents=True,exist_ok=True)
 reviewed_count=0
