@@ -128,7 +128,7 @@ export class CatalogController {
     const ordinal = boundedInt(rawOrdinal, 0, 0, 1000000);
     const work = await this.prisma.work.findFirst({
       where: { slug, status: "published" },
-      select: { id: true, slug: true, title: true }
+      select: { id: true, slug: true, title: true, _count: { select: { chapters: true } } }
     });
     if (!work) throw new NotFoundException("找不到已公開的作品");
     const chapter = await this.prisma.chapter.findFirst({
@@ -142,7 +142,7 @@ export class CatalogController {
     });
     if (!version) throw new NotFoundException("章節目前版本不存在");
     return {
-      work,
+      work: { id: work.id, slug: work.slug, title: work.title, chapterCount: work._count.chapters },
       chapter: { ...chapter, ...version }
     };
   }
