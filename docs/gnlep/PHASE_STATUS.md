@@ -94,6 +94,8 @@
 - [x] GitHub Pages Configure、artifact upload、deploy 全部成功。
 - [x] 正式網址 smoke test：首頁、作品頁、第1章、閱讀器 runtime、PWA manifest/service worker/icon、NEU 120/20、字體及章節稽核全部通過。
 - [x] 1,811 章正文來源比對 1,811/1,811，0 筆差異；27,247 個內部引用檢查，0 個損壞連結。
+- [x] 全文索引生成：1,811 章節文字檔、322,293 個 bigram keys、全書 4,162,645 字元，SHA-256 = 41959fe5515702b3e798fb2379b47240cddf42275c828b6aaadeb24760e14445。
+- [x] 解析進度如實登錄：1,810 個機器候選草案、1 個人工覆核章節、0 個 accepted 章節；ledger parsed_chapters=0，64 個實體候選，13 個待解問題。
 - [x] 功能矩陣最終輸出：10 項 pass、9 項 partial、3 項 not_implemented、0 項 fail；未完成項目仍保留真實狀態。
 
 **正式網址：** https://ybai6972-netizen.github.io/tianwu-awakening-wiki/  
