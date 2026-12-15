@@ -70,8 +70,8 @@ export class TxtImportService {
         include: { sourceVersion: true }
       });
       if (existingJob?.sourceVersion) {
-        const chapterCount = await this.prisma.chapter.count({ where: { sourceVersionId: existingJob.sourceVersion.id } });
-        const versions = await this.prisma.chapterVersion.aggregate({ where: { chapter: { sourceVersionId: existingJob.sourceVersion.id } }, _sum: { charCount: true } });
+        const chapterCount = await this.prisma.chapterVersion.count({ where: { sourceVersionId: existingJob.sourceVersion.id } });
+        const versions = await this.prisma.chapterVersion.aggregate({ where: { sourceVersionId: existingJob.sourceVersion.id }, _sum: { charCount: true } });
         return TxtImportResponseSchema.parse({
           importJobId: existingJob.id,
           workId: existingWork.id,
@@ -120,13 +120,32 @@ export class TxtImportService {
         });
 
         for (const chapter of chapters) {
-          const created = await tx.chapter.create({
-            data: { workId: work.id, sourceVersionId: sourceVersion.id, chapterKey: chapter.key, ordinal: chapter.ordinal }
+          const existingChapter = await tx.chapter.findUnique({
+            where: { workId_chapterKey: { workId: work.id, chapterKey: chapter.key } }
           });
+          const chapterRecord = existingChapter
+            ? await tx.chapter.update({
+                where: { id: existingChapter.id },
+                data: {
+                  sourceVersionId: sourceVersion.id,
+                  ordinal: chapter.ordinal,
+                  currentVersion: existingChapter.currentVersion + 1
+                }
+              })
+            : await tx.chapter.create({
+                data: {
+                  workId: work.id,
+                  sourceVersionId: sourceVersion.id,
+                  chapterKey: chapter.key,
+                  ordinal: chapter.ordinal,
+                  currentVersion: 1
+                }
+              });
           await tx.chapterVersion.create({
             data: {
-              chapterId: created.id,
-              versionNumber: 1,
+              chapterId: chapterRecord.id,
+              sourceVersionId: sourceVersion.id,
+              versionNumber: chapterRecord.currentVersion,
               title: chapter.title,
               sourceSha256: sha256(chapter.body),
               body: chapter.body,
