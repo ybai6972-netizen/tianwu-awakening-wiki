@@ -43,6 +43,8 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_GNLEP_API_URL: ${NEXT_PUBLIC_GNLEP_API_URL:-http://localhost:4000}
     environment:
       NODE_ENV: production
       GNLEP_API_URL: http://api:4000
