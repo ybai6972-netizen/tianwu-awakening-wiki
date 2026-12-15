@@ -74,12 +74,18 @@ jobs:
           curl -fsS http://127.0.0.1:3001/api/v1/health/ready | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['ready'] and d['checks']['postgres']=='ok' and d['checks']['redis']=='ok'"
           curl -fsS 'http://127.0.0.1:3001/api/v1/works?limit=10' | python3 -c "import json,sys; d=json.load(sys.stdin); assert any(x['slug']=='integration-fixture' for x in d['items'])"
           printf '第1章：開端\n主角登場。\n第2章：相遇\n兩人相遇。\n' > /tmp/gnlep-import-fixture.txt
-          curl -fsS -X POST http://127.0.0.1:3001/api/v1/admin/imports \
+          IMPORT_STATUS=$(curl -sS -o /tmp/gnlep-import-report.json -w '%{http_code}' -X POST http://127.0.0.1:3001/api/v1/admin/imports \
             -H 'x-gnlep-admin-token: ci-test-admin-token' \
             -H 'idempotency-key: ci-import-fixture-v1' \
             -F 'slug=ci-imported-work' \
             -F 'title=CI 匯入測試作品' \
-            -F 'file=@/tmp/gnlep-import-fixture.txt;type=text/plain' > /tmp/gnlep-import-report.json
+            -F 'file=@/tmp/gnlep-import-fixture.txt;type=text/plain')
+          if [ "$IMPORT_STATUS" != "201" ]; then
+            echo "Import API returned HTTP $IMPORT_STATUS"
+            cat /tmp/gnlep-import-report.json
+            cat /tmp/gnlep-api.log
+            exit 1
+          fi
           python3 - <<'PY'
           import json
           d=json.load(open('/tmp/gnlep-import-report.json',encoding='utf-8'))
