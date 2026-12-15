@@ -6,7 +6,7 @@ CREATE TABLE works (
  description TEXT,
  status TEXT NOT NULL DEFAULT 'draft',
  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
- updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+ updated_at TIMESTAMPTZ NOT NULL
 );
 CREATE TABLE chapters (
  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
