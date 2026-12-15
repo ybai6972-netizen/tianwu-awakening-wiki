@@ -73,7 +73,7 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3001/api/v1/health/live >/dev/null && break || sleep 2; done
           curl -fsS http://127.0.0.1:3001/api/v1/health/ready | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['ready'] and d['checks']['postgres']=='ok' and d['checks']['redis']=='ok'"
           curl -fsS 'http://127.0.0.1:3001/api/v1/works?limit=10' | python3 -c "import json,sys; d=json.load(sys.stdin); assert any(x['slug']=='integration-fixture' for x in d['items'])"
-          printf '第1章：開端\n主角登場。\n第2章：相遇\n兩人相遇。\n' > /tmp/gnlep-import-fixture.txt
+          printf '小說前言\n前言內容。\n第1章：開端\n主角登場。\n第2章：相遇\n兩人相遇。\n' > /tmp/gnlep-import-fixture.txt
           IMPORT_STATUS=$(curl -sS -o /tmp/gnlep-import-report.json -w '%{http_code}' -X POST http://127.0.0.1:3001/api/v1/admin/imports \
             -H 'x-gnlep-admin-token: ci-test-admin-token' \
             -H 'idempotency-key: ci-import-fixture-v1' \
@@ -92,10 +92,23 @@ jobs:
           assert d['chapterCount']==2 and d['publication']=='draft' and d['status']=='succeeded'
           assert len(d['sourceFile']['sha256'])==64
           PY
+          curl -fsS -X POST http://127.0.0.1:3001/api/v1/admin/imports \
+            -H 'x-gnlep-admin-token: ci-test-admin-token' \
+            -H 'idempotency-key: ci-import-fixture-v1' \
+            -F 'slug=ci-imported-work' -F 'title=CI 匯入測試作品' \
+            -F 'file=@/tmp/gnlep-import-fixture.txt;type=text/plain' > /tmp/gnlep-import-replay.json
+          python3 -c "import json; d=json.load(open('/tmp/gnlep-import-replay.json')); assert d['replay'] is True"
+          printf '另一份不同的正文' > /tmp/gnlep-import-different.txt
+          CONFLICT_STATUS=$(curl -sS -o /tmp/gnlep-import-conflict.json -w '%{http_code}' -X POST http://127.0.0.1:3001/api/v1/admin/imports \
+            -H 'x-gnlep-admin-token: ci-test-admin-token' \
+            -H 'idempotency-key: ci-import-fixture-v1' \
+            -F 'slug=another-import-work' -F 'title=另一份作品' \
+            -F 'file=@/tmp/gnlep-import-different.txt;type=text/plain')
+          test "$CONFLICT_STATUS" = "409"
           psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF (SELECT count(*) FROM chapters c JOIN works w ON w.id=c.work_id WHERE w.slug='ci-imported-work') <> 2 THEN RAISE EXCEPTION 'TXT chapter import count mismatch'; END IF; IF (SELECT count(*) FROM source_files sf JOIN works w ON w.id=sf.work_id WHERE w.slug='ci-imported-work') <> 1 THEN RAISE EXCEPTION 'Source file registry missing'; END IF; END \$\$;"
           psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "UPDATE works SET status='published',license_status='authorized' WHERE slug='ci-imported-work'"
           curl -fsS http://127.0.0.1:3001/api/v1/works/ci-imported-work/chapters | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==2 and d['items'][0]['source_order']==1 and d['items'][1]['source_order']==2"
-          curl -fsS http://127.0.0.1:3001/api/v1/works/ci-imported-work/chapters/1/content | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['title']=='第1章：開端' and '主角登場。' in d['body'] and len(d['bodySha256'])==64"
+          curl -fsS http://127.0.0.1:3001/api/v1/works/ci-imported-work/chapters/1/content | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['title']=='第1章：開端' and '前言內容。' in d['body'] and '主角登場。' in d['body'] and len(d['bodySha256'])==64"
           curl -fsS http://127.0.0.1:3001/api/v1/works/ci-imported-work/chapters/2/content | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['title']=='第2章：相遇' and '兩人相遇。' in d['body']"
           npm run start:web > /tmp/gnlep-web.log 2>&1 &
           echo $! > /tmp/gnlep-web.pid
