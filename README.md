@@ -24,6 +24,8 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 
 **部署與測試紀錄：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49507674830
 
+- 正典資料庫：https://ybai6972-netizen.github.io/tianwu-awakening-wiki/canon.html；只顯示經來源證據驗證、人工接受並通過獨立 GitHub PR APPROVED review 的資料。
+
 ## 來源完整度限制
 
 目前來源包有 1,811 個章節單位，但仍有缺章、重複章號與非正常章序：
