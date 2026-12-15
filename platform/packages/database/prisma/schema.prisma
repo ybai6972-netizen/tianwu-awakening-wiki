@@ -37,6 +37,7 @@ model WorkSourceVersion {
   analysisRuns   AnalysisRun[]
   importJobs     ImportJob[]
   chapters       Chapter[]
+  chapterVersions ChapterVersion[]
 
   @@unique([workId, versionNumber])
   @@unique([workId, sourceSha256])
@@ -80,6 +81,7 @@ model Chapter {
 model ChapterVersion {
   id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   chapterId     String           @map("chapter_id") @db.Uuid
+  sourceVersionId String?         @map("source_version_id") @db.Uuid
   versionNumber Int              @map("version_number")
   title         String
   sourceSha256  String           @map("source_sha256") @db.Char(64)
@@ -87,11 +89,13 @@ model ChapterVersion {
   charCount     Int              @map("char_count")
   createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   chapter       Chapter          @relation(fields: [chapterId], references: [id], onDelete: Restrict)
+  sourceVersion WorkSourceVersion? @relation(fields: [sourceVersionId], references: [id], onDelete: Restrict)
   segments      ChapterSegment[]
   evidenceSpans EvidenceSpan[]
 
   @@unique([chapterId, versionNumber])
   @@index([sourceSha256])
+  @@index([sourceVersionId])
   @@map("chapter_versions")
 }
 
