@@ -79,6 +79,7 @@ function toBase64(buffer){
 async function handle(file){
  $('status').textContent='正在讀取、切分並計算來源雜湊…';$('export').disabled=true;$('preview').textContent='處理中…';packageData=null;
  try{
+  if(file.size>60*1024*1024)throw new Error('單一 TXT 上限為 60 MiB，避免匯出包超過 GitHub 單檔大小限制。');
   const buffer=await file.arrayBuffer();
   const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(buffer);
   const parts=splitChapters(text,file.name);
@@ -87,7 +88,7 @@ async function handle(file){
   for(const part of parts){const bodyBytes=new TextEncoder().encode(part.body);chapters.push({...part,charCount:Array.from(part.body).length,sha256:await sha256(bodyBytes)})}
   const counts=new Map();for(const c of chapters)counts.set(c.chapterKey,(counts.get(c.chapterKey)||0)+1);
   const duplicates=[...counts].filter(([,n])=>n>1).map(([k])=>k);
-  packageData={schema_version:'gnlep-source-import/v1',source:{file_name:file.name,media_type:file.type||'text/plain',encoding:'base64',byte_size:file.size,unicode_char_count:Array.from(text).length,sha256:sourceHash,raw_base64:toBase64(buffer)},created_at:new Date().toISOString(),chapter_count:chapters.length,chapters};
+  packageData={schema_version:'gnlep-source-import/v1',source:{file_name:file.name,media_type:file.type||'text/plain',encoding:'base64',byte_size:file.size,unicode_char_count:Array.from(text).length,sha256:sourceHash,raw_base64:toBase64(buffer)},created_at:new Date().toISOString(),chapter_count:chapters.length,chapters:chapters.map(({body,...metadata})=>metadata)};
   $('chapters').textContent=String(chapters.length);$('chars').textContent=String(Array.from(text).length);$('bytes').textContent=String(file.size);
   $('status').innerHTML='<span class="ok">解析完成。</span> 原始檔 SHA-256：<code>'+sourceHash+'</code>'+(duplicates.length?'<br><span class="warn">重複章號：'+esc(duplicates.join('、'))+'。請人工確認，不會自動合併。</span>':'');
   $('preview').innerHTML=chapters.slice(0,100).map(c=>'<article class="chapter"><strong>'+esc(c.title)+'</strong><small>序號 '+c.ordinal+' · 章號 '+esc(c.chapterKey)+' · '+c.charCount+' 字元 · SHA-256 '+c.sha256.slice(0,16)+'…</small><p>'+esc(c.body.slice(0,180))+(c.body.length>180?'…':'')+'</p></article>').join('')+(chapters.length>100?'<p class="muted">僅預覽前 100 章；匯出檔包含全部 '+chapters.length+' 章。</p>':'');
