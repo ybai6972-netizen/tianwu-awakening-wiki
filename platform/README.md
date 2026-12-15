@@ -33,3 +33,10 @@ The example database password is local-development-only. API health currently re
 - packages/database: Prisma schema and PostgreSQL migration
 
 This is the executable foundation, not the completed novel platform. Auth/RBAC, object storage, complete ERD coverage, chapter ingestion, evidence-backed import commit, search, graph and AI processing remain later implementation work.
+
+## Run the complete container stack
+```bash
+cd platform
+docker compose --profile app up --build
+```
+This starts PostgreSQL, Redis, the API (which applies committed migrations before listening), the Next.js web app, and the BullMQ worker. The application profile is optional; plain `docker compose up -d postgres redis` starts only local dependencies.
