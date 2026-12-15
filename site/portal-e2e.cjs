@@ -21,7 +21,7 @@ const assert = require('node:assert/strict');
     assert.match(await page.locator('#app').innerText(),/人物百科/,'character index route opens');
     await page.goto('http://127.0.0.1:8765/',{waitUntil:'networkidle'});
    }
-   await page.locator('#globalSearch').fill('盡飛塵');
+   await page.locator('#globalSearch').fill('在下 盡飛塵');
    await page.locator('#searchBtn').click();
    await page.waitForSelector('#globalResults .result a',{timeout:20000});
    assert.match(await page.locator('#globalResults .result').first().innerText(),/第1章/,'exact title/body search returns chapter 1');
