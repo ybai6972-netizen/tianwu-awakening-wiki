@@ -21,7 +21,7 @@
 - GNLEP DB migration / contract validation：成功  
   https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49481603183
 - NestJS + Next.js build、PostgreSQL + Redis + Web/API 整合 smoke test：成功  
-  https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49486752288
+  https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49487330414
 - 現有小說網站 E2E、Pages 部署及 live smoke test：成功  
   https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49482429412
 
@@ -33,7 +33,7 @@
 - [x] 匯入預設 draft，不因匯入成功自動公開。
 - [x] Idempotency-Key 相同檔案可重播；相同 key 不同檔案回傳衝突。
 - [x] 公開章節清單/正文 API 只讀 published 且 authorized 作品，讀取時重新驗證正文 SHA-256。
-- [x] CI 真實上傳兩章測試 TXT，驗證匯入報告、來源檔記錄、章節數、冪等重播、衝突、前言保留、章節讀取與 hash 驗證。
+- [x] CI 真實上傳兩章測試 TXT，驗證匯入報告、來源檔記錄、章節數、冪等重播、衝突、前言保留、草稿不公開、授權發布後章節讀取與 hash 驗證。
 
 限制：目前僅 UTF-8 TXT；儲存使用本機檔案系統/Compose volume；尚未支援 EPUB/HTML/DOCX、R2/S3、已存在作品的版本更新匯入、正式審核發布 API、Skill package 匯入、完整會員/RBAC。這是可實測的第一條匯入閉環，不是完整匯入平台。
 
