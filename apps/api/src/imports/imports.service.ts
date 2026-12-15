@@ -27,7 +27,7 @@ export class ImportsService {
         : source.startsWith('\n', startAfterHeading) ? startAfterHeading + 1 : startAfterHeading;
       const end = i + 1 < matches.length ? (matches[i + 1].index ?? source.length) : source.length;
       const title = match[0].trim();
-      const number = title.match(/^第([0-9０-９]+)/)?.[1] ?? title.match(/^Chapter\s+(\d+)/i)?.[1] ?? null;
+      const number = title.match(/^第([0-9０-９一二三四五六七八九十百千萬万零〇两兩]+)/)?.[1] ?? title.match(/^Chapter\s+(\d+)/i)?.[1] ?? null;
       parts.push({
         sourceOrder: i + 1,
         numberLabel: number,
