@@ -122,7 +122,11 @@ jobs:
           node -e "const d=require('/tmp/gnlep-chapters.json');if(d.items.length!==2||d.items[0].title!=='第1章：開端')process.exit(1)"
           curl --fail-with-body -sS "http://127.0.0.1:4000/api/v1/works/ci-txt-import/chapters/1" > /tmp/gnlep-chapter.json
           node -e "const d=require('/tmp/gnlep-chapter.json');if(!d.chapter.body.includes('更新後第一章正文。')||d.chapter.sourceSha256.length!==64)process.exit(1)"
-          hidden_status=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:4000/api/v1/works/nonexistent-draft")
+          curl --fail-with-body -sS "http://127.0.0.1:4000/api/v1/works/ci-txt-import/encyclopedia?limit=10" > /tmp/gnlep-encyclopedia.json
+          node -e "const d=require('/tmp/gnlep-encyclopedia.json');if(!d.items.some(e=>e.normalizedSlug==='ci-hero'||e.normalizedSlug==='ci-hero'))process.exit(1)"
+          curl --fail-with-body -sS "http://127.0.0.1:4000/api/v1/works/ci-txt-import/encyclopedia/ci-hero" > /tmp/gnlep-entity.json
+          node -e "const d=require('/tmp/gnlep-entity.json');if(!d.aliases.includes('主角')||d.facts.length!==1||d.facts[0].evidence.quoteText!=='更新後第一章正文。')process.exit(1)"
+          hidden_status=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:4000/api/v1/works/ci-draft-work")
           test "$hidden_status" = "404"
       - name: Validate Docker Compose
         run: docker compose config --quiet
