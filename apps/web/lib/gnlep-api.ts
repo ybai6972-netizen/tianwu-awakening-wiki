@@ -103,3 +103,21 @@ export type EntityDetail = EntitySummary & {
   facts: EntityFact[];
   relationships: EntityRelationship[];
 };
+
+export type TimelineItem = {
+  entity_id: string;
+  entity_slug: string;
+  event_name: string;
+  fact_id: string;
+  predicate: string;
+  value: unknown;
+  epistemic: string;
+  confidence: number | string | null;
+  source_order: number;
+  chapter_number_label: string | null;
+  chapter_title: string;
+  quote: string | null;
+  quote_sha256: string | null;
+  start_offset: number | null;
+  end_offset: number | null;
+};
