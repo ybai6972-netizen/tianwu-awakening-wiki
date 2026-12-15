@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
   pages: read
   id-token: write
 
@@ -59,6 +60,7 @@ jobs:
           cp site/index.html _site/novels/tianwu/index.html
           cp site/portal.html _site/index.html
           cp site/curator.html _site/curator.html
+          cp site/canon.html _site/canon.html
           cp site/review-package.schema.json _site/review-package.schema.json
           cp site/novels.json _site/novels.json
           cp site/reader.webmanifest _site/reader.webmanifest
@@ -164,8 +166,11 @@ jobs:
           python3 site/audit_portal.py _site
           python3 site/build_neu_contracts.py _site tianwu
           python3 -m unittest discover -s site -p "test_review_packages.py" -v
+          python3 -m unittest discover -s site -p "test_accepted_canon.py" -v
+          python3 -m unittest discover -s site -p "test_accepted_package_approval.py" -v
           python3 site/validate_review_packages.py _site review-packages
           test -s _site/curator.html
+          test -s _site/canon.html
           test -s _site/review-package.schema.json
           test -s _site/novels/tianwu/data/neu-modules.json
           test -s _site/novels/tianwu/data/fulltext-index.json
@@ -183,6 +188,21 @@ jobs:
           test -s _site/link-audit.json
           echo "Total website files: $(find _site -type f | wc -l)"
 
+      - name: Require independent GitHub approval for accepted review packages
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          REVIEW_PACKAGE_DIR: review-packages
+        run: python3 site/check_accepted_package_approval.py
+
+      - name: Build public accepted canon indexes
+        run: |
+          python3 site/build_accepted_canon.py _site review-packages
+          test -s _site/novels/tianwu/data/accepted-canon.json
+
       - name: Install Chromium for real interaction tests
         run: |
           npm install --no-save playwright@1.51.0
@@ -199,6 +219,7 @@ jobs:
           ln -s ../reader-sw.js _site/tianwu-awakening-wiki/reader-sw.js
           ln -s ../index.html _site/tianwu-awakening-wiki/index.html
           ln -s ../curator.html _site/tianwu-awakening-wiki/curator.html
+          ln -s ../canon.html _site/tianwu-awakening-wiki/canon.html
           ln -s ../review-package.schema.json _site/tianwu-awakening-wiki/review-package.schema.json
           python3 -m http.server 8765 --directory _site >/tmp/nxb-http.log 2>&1 &
           echo $! >/tmp/nxb-http.pid
@@ -207,6 +228,7 @@ jobs:
           node site/reader-e2e.cjs
           node site/portal-e2e.cjs
           node site/curator-e2e.cjs
+          node site/canon-e2e.cjs
           python3 site/validate_review_packages.py _site _site/curator-review-e2e
           rm -rf _site/curator-review-e2e
           python3 site/audit_feature_matrix.py _site
@@ -246,6 +268,18 @@ jobs:
           grep -q "小說解析百科" /tmp/portal.html
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/curator.html" -o /tmp/curator.html
           grep -q "逐章考據工作台" /tmp/curator.html
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/canon.html" -o /tmp/canon.html
+          grep -q "正典資料庫" /tmp/canon.html
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/data/accepted-canon.json" -o /tmp/accepted-canon.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open("/tmp/accepted-canon.json",encoding="utf-8"))
+          assert d["schema_version"]=="1.0.0" and d["work_id"]=="tianwu"
+          assert d["counts"]["accepted_packages"] == len(d["packages"])
+          assert d["counts"]["entities"] == len(d["entities"])
+          PY
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/canon-e2e-report.json" -o /tmp/canon-e2e-report.json
+          python3 -c 'import json; d=json.load(open("/tmp/canon-e2e-report.json",encoding="utf-8")); assert d["status"]=="passed" and d["viewports"]==[320,390,768,1440]'
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/review-package.schema.json" -o /tmp/review-package.schema.json
           grep -q \"schema_version\" /tmp/review-package.schema.json
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/curator-e2e-report.json" -o /tmp/curator-e2e-report.json
