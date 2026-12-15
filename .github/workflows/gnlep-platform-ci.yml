@@ -43,6 +43,34 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      - name: Smoke-test authenticated TXT import and idempotent retry
+        env:
+          GNLEP_ADMIN_TOKEN: ci-admin-token-that-is-long-enough
+          STORAGE_ROOT: /tmp/gnlep-source-files
+          PORT: 4000
+        run: |
+          set -euo pipefail
+          node apps/api/dist/main.js > /tmp/gnlep-api.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4000/api/v1/health >/dev/null; then break; fi
+            sleep 2
+          done
+          payload='{"slug":"ci-txt-import","title":"CI TXT 匯入測試","sourceName":"fixture.txt","text":"第1章：開端\n第一章正文。\n第2章：相遇\n第二章正文。"}'
+          first=$(curl -fsS -X POST http://127.0.0.1:4000/api/v1/imports/txt \
+            -H 'content-type: application/json' \
+            -H 'x-gnlep-admin-token: ci-admin-token-that-is-long-enough' \
+            -H 'idempotency-key: ci-txt-import-v1' \
+            --data "$payload")
+          echo "$first" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s);if(d.status!=='succeeded'||d.chapterCount!==2||d.duplicate!==false||d.sourceSha256.length!==64)process.exit(1)})"
+          second=$(curl -fsS -X POST http://127.0.0.1:4000/api/v1/imports/txt \
+            -H 'content-type: application/json' \
+            -H 'x-gnlep-admin-token: ci-admin-token-that-is-long-enough' \
+            -H 'idempotency-key: ci-txt-import-v1' \
+            --data "$payload")
+          echo "$second" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s);if(d.status!=='succeeded'||d.chapterCount!==2||d.duplicate!==true)process.exit(1)})"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF (SELECT count(*) FROM chapters c JOIN works w ON w.id=c.work_id WHERE w.slug='ci-txt-import') <> 2 THEN RAISE EXCEPTION 'TXT chapter persistence mismatch'; END IF; IF (SELECT count(*) FROM import_jobs j JOIN works w ON w.id=j.work_id WHERE w.slug='ci-txt-import') <> 1 THEN RAISE EXCEPTION 'Idempotent retry created duplicate jobs'; END IF; END \$\$;"
       - name: Validate Docker Compose
         run: docker compose config --quiet
       - name: Build API container
