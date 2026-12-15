@@ -33,6 +33,7 @@ const assert = require('node:assert/strict');
   const download=await downloadPromise;
   assert.match(download.suggestedFilename(),/\.review\.json$/,'review package exports as JSON');
   assert.deepEqual(errors,[],'curator must not throw browser errors');
+  require('node:fs').writeFileSync('_site/curator-e2e-report.json',JSON.stringify({status:'passed',suites:['single chapter fetch','source quote selection','evidence record','accepted-state guard','JSON export']},null,2));
   console.log('Curator E2E passed: single chapter fetch, source quote selection, evidence record, accepted-state guard, JSON export.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
