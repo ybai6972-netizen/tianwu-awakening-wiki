@@ -20,7 +20,7 @@ export default function HomePage() {
         <details className="mobile-menu">
           <summary aria-label="開啟網站導覽">導覽</summary>
           <nav aria-label="手機版主要導覽">
-            <a href="#status">平台狀態</a>
+            <a href="/library">小說書庫</a>\n            <a href="#status">平台狀態</a>
             <a href="#capabilities">目前能力</a>
             <a href="#roadmap">開發原則</a>
           </nav>
