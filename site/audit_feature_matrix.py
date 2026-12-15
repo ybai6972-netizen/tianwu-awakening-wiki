@@ -32,6 +32,10 @@ segment_path=data/"chapter-segment-index.json"
 segments=json.loads(segment_path.read_text(encoding="utf-8")) if segment_path.exists() else {}
 analysis_queue_path=data/"chapter-analysis-queue.json"
 analysis_queue=json.loads(analysis_queue_path.read_text(encoding="utf-8")) if analysis_queue_path.exists() else {}
+analysis_drafts_path=data/"chapter-analysis-drafts.json"
+analysis_drafts=json.loads(analysis_drafts_path.read_text(encoding="utf-8")) if analysis_drafts_path.exists() else {}
+reviewed_dir=data/"chapter-analysis-reviewed"
+reviewed_files=list(reviewed_dir.glob("*.json")) if reviewed_dir.exists() else []
 source_max=meta.get("max_chapter",0)
 expected_end=1824
 missing=list(chapters.get("chapter_number_gaps",[]))
@@ -51,6 +55,7 @@ features=[
  {"id":"fonts","name":"自架中文字體","status":"pass" if font_ok else "fail","evidence":{"bakudai":(fonts/"Bakudai-Regular.woff2").exists(),"chenyuluoyan":(fonts/"ChenYuluoyan-Thin-Monospaced.ttf").exists()},"detail":"建置時檢查兩個字體檔存在，並由頁面自架載入。"},
  {"id":"entity-index","name":"人物／組織／地點／力量候選索引","status":"partial","evidence":{"candidate_total":entity_total,"by_category":{k:len(v) for k,v in entities.items() if isinstance(v,list)}},"detail":"目前是原文命中候選詞，不等於完整百科條目；人物身份、關係及設定仍待逐章考據。"},
  {"id":"chapter-segmentation","name":"全書逐章文字切分與行級證據定位","status":"pass" if segment_path.exists() and segments.get("chapter_count")==chapters.get("chapter_pages") and segments.get("segment_count",0)>0 else "not_implemented","evidence":{"segmented_chapters":segments.get("chapter_count",0),"line_segments":segments.get("segment_count",0),"queue_chapters":analysis_queue.get("chapter_count",0),"semantic_parsed_chapters":checkpoint.get("parsed_chapters",0)},"detail":"已對每章建立逐行字元偏移、行長、雜湊及對話候選標記，可用作證據定位；這不是語義理解、摘要或百科抽取。"},
+ {"id":"chapter-analysis","name":"逐章內容解析草案與原文證據頁","status":"partial" if analysis_drafts_path.exists() and len(reviewed_files)>0 else "not_implemented","evidence":{"source_chapters":analysis_drafts.get("chapter_count",0),"machine_extraction_drafts":analysis_drafts.get("draft_count",0),"source_reviewed_chapters":len(reviewed_files),"canon_accepted_chapters":sum(1 for p in reviewed_files if json.loads(p.read_text(encoding="utf-8")).get("acceptance",{}).get("canon_accepted")),"reviewed_chapter_files":[p.name for p in reviewed_files]},"detail":"全書已建立自動候選抽取與證據定位草案；只有列入chapter-analysis-reviewed且通過來源引用檢查的章節才顯示已閱讀整理。自動抽取不等於語義摘要，跨章校對與正典驗收另行計算。"},
  {"id":"neu-ledgers","name":"NEU 專案／來源／章節／實體／問題／checkpoint 資料帳本","status":"partial" if ledger_path.exists() and registry_path.exists() and checkpoint_path.exists() else "not_implemented","evidence":{"chapter_ledger_entries":ledger.get("chapter_count",0),"entity_registry_candidates":registry.get("candidate_count",0),"canon_entities":registry.get("canon_count",0),"parsed_chapters":checkpoint.get("parsed_chapters",0),"accepted_chapters":checkpoint.get("accepted_chapters",0),"segmented_chapters":checkpoint.get("segmented_chapters",0),"segmented_text_lines":checkpoint.get("segmented_text_lines",0),"unresolved_issues":len(json.loads((data/"unresolved-issues.json").read_text(encoding="utf-8")).get("issues",[])) if (data/"unresolved-issues.json").exists() else 0},"detail":"已建立可追溯的來源、章節、候選實體、未解問題及checkpoint JSON帳本；這是資料管理底座，不代表逐章內容解析已完成。"},
  {"id":"wiki-canon-pages","name":"有證據的完整百科正文與關聯條目","status":"not_implemented","evidence":{"candidate_entities":entity_total},"detail":"目前條目頁主要是候選索引與待考據模板，尚未完成逐章抽取、正典正文、唯一ID及證據關聯。"},
  {"id":"timeline-events-foreshadowing","name":"事件因果／三重時間線／伏筆／謎團","status":"not_implemented","evidence":{},"detail":"目前多數頁面只有欄位規格及待處理說明；尚無經證據覆核的全書事件、世界時間與敘事時間、伏筆回收及謎團資料。"},
