@@ -142,4 +142,4 @@ GitHub Pages 只提供靜態網站。Next.js/NestJS/PostgreSQL/Redis 的動態�
 
 限制：本工作台是維護者考據工具，不是完整會員/RBAC 管理後台；匯出後仍需由維護者透過 PR 提交，人工審查後另行轉入正典資料集。JSON Schema 檔供工具參照，當前 Python 驗證器執行來源與證據規則，尚未導入通用 JSON Schema runtime。
 
-**操作說明：** docs/gnlep/REVIEW_WORKFLOW.md。CI build、5 個 Python 單元測試、Playwright curator E2E、Pages 部署與 live smoke test 全部成功：run 49506658129。
+**操作說明：** docs/gnlep/REVIEW_WORKFLOW.md。CI build、6 個 Python 單元測試、Playwright curator E2E、瀏覽器匯出審核包 1 份通過 Python 原文交叉驗證、Pages 部署與 live smoke test 全部成功：run 49507674830。
