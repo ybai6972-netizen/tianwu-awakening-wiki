@@ -142,7 +142,7 @@ const assert = require('node:assert/strict');
  wiki.on('pageerror',e=>errors.push('wiki: '+e.message));
  wiki.on('console',m=>{if(m.type()==='error')errors.push('wiki: console '+m.text())});
  await wiki.route('**/data/chapters.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{n:1,slug:'1',title:'在下 盡飛塵',body:'盡飛塵與關鍵測試詞的完整正文片段。'}])}));
- await wiki.route('**/data/fulltext-index.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({postings:{'關鍵':['1'],'鍵測':['1'],'測試':['1'],'試詞':['1']},chapters:[{slug:'1',n:1,title:'在下 盡飛塵',publication_order:1}]})}));
+ await wiki.route('**/data/fulltext-index.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({postings:{'關鍵':[0],'鍵測':[0],'測試':[0],'試詞':[0]},chapters:[{slug:'1',n:1,title:'在下 盡飛塵',publication_order:1}]})}));
  await wiki.route('**/data/chapter-text/1.txt',route=>route.fulfill({status:200,contentType:'text/plain',body:'盡飛塵與關鍵測試詞的完整正文片段。'}));
  await wiki.goto('http://127.0.0.1:8765/novels/tianwu/',{waitUntil:'networkidle'});
  await wiki.waitForFunction(()=>document.querySelector('#app')?.innerText.includes('資料庫概況'));
