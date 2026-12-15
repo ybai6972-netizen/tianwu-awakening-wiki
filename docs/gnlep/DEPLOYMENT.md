@@ -34,6 +34,13 @@ GitHub Pages 是靜態託管，不會執行 NestJS API、Next.js SSR server、Po
 4. Pages 不支援真正會員帳密、私密資料、伺服器端 RBAC、使用者上傳、跨裝置閱讀同步、常駐背景任務及即時 DB 查詢。
 5. Next.js/NestJS + PostgreSQL/Redis 動態版本目前僅在本機/CI 整合測試，不得標示為 Pages 生產後端。
 
+## Pull Request 預發布驗收
+
+- pull_request 會觸發同一套靜態建置、章節/正文比對、Schema/連結稽核與桌面/手機 Playwright E2E。
+- PR workflow 只執行 build/test，不執行 GitHub Pages deploy。
+- 只有 main 分支更新才執行正式部署與 live URL smoke test。
+- Branch protection 與強制人工審核規則仍需在 Repository Settings 另行設定；目前不能把 CI 通過視為已完成人工審核。
+
 ## 靜態平台發布流程
 
 1. 維護者將已授權來源與資料包提交至 Repository。
