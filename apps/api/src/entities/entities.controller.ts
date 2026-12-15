@@ -25,7 +25,8 @@ export class EntitiesController {
        WHERE w.slug=$1 AND w.status='published' AND w.license_status='authorized'
          AND e.canon_status='accepted'
          AND ($2::text IS NULL OR e.entity_type=$2)
-         AND ($3::text IS NULL OR e.canonical_name ILIKE '%' || $3 || '%' OR e.slug ILIKE '%' || $3 || '%')
+         AND ($3::text IS NULL OR e.canonical_name ILIKE '%' || $3 || '%' OR e.slug ILIKE '%' || $3 || '%'
+              OR EXISTS (SELECT 1 FROM entity_aliases ea WHERE ea.entity_id=e.id AND ea.alias ILIKE '%' || $3 || '%'))
          AND ($4::text IS NULL OR e.slug > $4)
        ORDER BY e.slug LIMIT $5`,
       [slug, entityType || null, query || null, cursor || null, limit + 1],
@@ -57,7 +58,7 @@ export class EntitiesController {
                 ev.id AS evidence_id, ev.start_offset, ev.end_offset, ev.quote, ev.quote_sha256,
                 cv.version_no AS chapter_version
          FROM entity_facts f
-         LEFT JOIN evidence_spans ev ON ev.fact_id=f.id
+         LEFT JOIN evidence_spans ev ON ev.fact_id=f.id AND ev.work_id=f.work_id AND ev.work_id=f.work_id
          LEFT JOIN chapters c ON c.id=ev.chapter_id
          LEFT JOIN chapter_versions cv ON cv.id=ev.chapter_version_id
          WHERE f.entity_id=$1 AND f.review='accepted'
