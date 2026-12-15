@@ -1,4 +1,30 @@
 services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      API_PORT: 3001
+      DATABASE_URL: postgresql://gnlep:${POSTGRES_PASSWORD:-local-only-change-me}@postgres:5432/gnlep
+      REDIS_URL: redis://redis:6379
+      CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      GNLEP_API_URL: http://api:3001/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
   postgres:
     image: postgres:16-alpine
     environment:
