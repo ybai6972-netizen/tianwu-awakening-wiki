@@ -27,6 +27,7 @@ const fs = require('node:fs');
   await page.locator('#f_name').fill('E2E證據測試');
   await page.locator('#add').click();
   assert.equal(await page.locator('#recordCount').innerText(),'1','selected quote must become a review record');
+  assert.equal(await page.locator('#export').isEnabled(),true,'export must enable after a record is added');
   await page.locator('#reviewStatus').selectOption('accepted');
   await page.locator('#export').click();
   assert.match(await page.locator('#message').innerText(),/覆核者與覆核時間/,'accepted cannot export without reviewer and timestamp');
