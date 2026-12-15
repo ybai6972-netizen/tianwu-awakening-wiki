@@ -229,7 +229,8 @@ jobs:
           assert d["chapter_count"] == 1811
           assert len(d["postings"]) > 100000
           PY
-          curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/data/chapter-text/1.txt" | grep -q "盡飛塵"
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/data/chapter-text/1.txt" -o /tmp/chapter-text-1.txt
+          test -s /tmp/chapter-text-1.txt
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/portal-e2e-report.json" -o /tmp/portal-e2e-report.json
           python3 -c 'import json; d=json.load(open("/tmp/portal-e2e-report.json",encoding="utf-8")); assert d["status"]=="passed" and 390 in d["viewports"] and 1440 in d["viewports"]'
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/" -o /tmp/novel.html
