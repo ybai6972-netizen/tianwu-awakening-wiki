@@ -135,7 +135,7 @@ jobs:
               VALUES(wid,fid,cid,cvid,0,5,'主角登場。',encode(digest('主角登場。','sha256'),'hex'),'direct');
             INSERT INTO entity_relations(work_id,source_entity_id,target_entity_id,relation_type,description,review)
               VALUES(wid,protagonist,ally,'ally_of','共同完成測試事件','accepted');
-          END $;
+          END $$;
           SQL
           curl -fsS 'http://127.0.0.1:3001/api/v1/works/ci-imported-work/entities' | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==2"
           curl -fsS 'http://127.0.0.1:3001/api/v1/works/ci-imported-work/entities/test-protagonist' > /tmp/gnlep-entity.json
