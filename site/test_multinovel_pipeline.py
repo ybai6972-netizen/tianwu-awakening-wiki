@@ -56,7 +56,6 @@ class MultiNovelPipelineTests(unittest.TestCase):
             run("build_chapter_analysis.py", work_id)
             run("build_search_index.py", work_id)
             run("build_neu_contracts.py", work_id)
-            run("build_accepted_canon.py", str(root / "review-packages")) if False else None
 
             from build_accepted_canon import build as build_canon
             build_canon(root, root / "review-packages")
