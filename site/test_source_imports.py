@@ -10,7 +10,7 @@ from validate_source_imports import validate, ValidationError
 
 def make_package(raw: bytes):
     text = raw.decode("utf-8")
-    matches = list(__import__("re").finditer(r"^(第\s*[0-9０-９零〇一二三四五六七八九十百千萬万两兩]+章[^\r\n]*|Chapter\s+\d+[^\r\n]*)[ \t]*\r?$", text, __import__("re").I | __import__("re").M))
+    matches = list(__import__("re").finditer(r"^(第[ \t]*[0-9０-９零〇一二三四五六七八九十百千萬万两兩]+章(?:[ \t]*[:：、.．\-—][ \t]*|[ \t]+|$)[^\r\n]*|Chapter[ \t]+\d+(?:[ \t]*[:：.．\-—][ \t]*|[ \t]+|$)[^\r\n]*)[ \t]*\r?$", text, __import__("re").I | __import__("re").M))
     encoder = lambda s: len(s.encode("utf-8"))
     chapters = []
     if not matches:
