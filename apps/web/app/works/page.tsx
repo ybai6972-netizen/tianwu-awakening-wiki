@@ -10,7 +10,7 @@ type PageProps = { searchParams: Promise<{ q?: string }> };
 export default async function WorksPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const query = (params.q || '').trim().slice(0, 120);
-  const result = await apiGet<WorkList>(`/works?limit=100${query ? `&q=${encodeURIComponent(query)}` : ''}`);
+  const result = await apiGet<WorkList>(`/works?limit=100${query ? `&q=${encodeURIComponent(query)}` : ''}`).catch(() => null);
   return <main className="site-shell">
     <nav className="topbar"><Link className="wordmark" href="/">GNLEP</Link><span>小說書庫</span></nav>
     <header className="page-heading">
