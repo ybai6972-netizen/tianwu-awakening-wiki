@@ -56,3 +56,46 @@ export async function apiGet<T>(path: string): Promise<T | null> {
     throw new ApiUnavailableError('GNLEP API returned invalid JSON');
   }
 }
+
+export type EntitySummary = {
+  id: string;
+  entity_type: string;
+  canonical_name: string;
+  slug: string;
+  profile: Record<string, unknown>;
+};
+
+export type EntityFact = {
+  id: string;
+  predicate: string;
+  value: unknown;
+  epistemic: string;
+  confidence: number | string | null;
+  source_order: number | null;
+  chapter_number_label: string | null;
+  chapter_title: string | null;
+  evidence_id: string | null;
+  start_offset: number | null;
+  end_offset: number | null;
+  quote: string | null;
+  quote_sha256: string | null;
+  chapter_version: number | null;
+};
+
+export type EntityRelationship = {
+  relation_type: string;
+  description: string;
+  source_entity_id: string;
+  target_entity_id: string;
+  related_name: string;
+  related_slug: string;
+  related_type: string;
+};
+
+export type EntityDetail = EntitySummary & {
+  created_at: string;
+  updated_at: string;
+  aliases: string[];
+  facts: EntityFact[];
+  relationships: EntityRelationship[];
+};
