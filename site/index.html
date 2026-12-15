@@ -99,7 +99,7 @@ html+='<h3>地點命中候選</h3>'+list(d.location_expression_candidates,x=>'<d
 root.innerHTML=html;
 }catch(e){root.textContent='章節解析資料載入失敗：'+e.message}
 }
-function graphPage(){
+async function graphPage(){
 app.innerHTML='<section class="panel"><h2>候選實體共現索引</h2><p class="notice">重要限制：此頁只表示兩個候選詞曾在同一章出現。共同出現不代表人物關係、親屬、敵友、隸屬、因果或任何語義關係；所有連線都不是正典關係。</p><p id="graph-count" class="muted">正在載入共現證據…</p><input id="graph-filter" class="search" placeholder="搜尋人物、組織、地點或力量名稱"><div id="graph-list" class="list"></div><p><a href="data/entity-cooccurrence.json" target="_blank" rel="noopener">查看完整共現索引 JSON</a></p></section>';
 try{
 const d=await fetch('data/entity-cooccurrence.json').then(r=>{if(!r.ok)throw Error('graph data unavailable');return r.json()});
