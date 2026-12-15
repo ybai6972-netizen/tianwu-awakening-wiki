@@ -31,10 +31,10 @@ const lists=grams.map(g=>fullTextIndex.postings[g]||[]);
 if(lists.some(x=>!x.length)){out.textContent='找到 0 筆符合的章節。';return}
 lists.sort((a,b)=>a.length-b.length);
 let candidates=lists[0].filter(slug=>lists.every(x=>x.includes(slug)));
-const metaBySlug=new Map(fullTextIndex.chapters.map(x=>[String(x.slug),x]));
-candidates.sort((a,b)=>{const x=metaBySlug.get(String(a)),y=metaBySlug.get(String(b));return (normalize(y?.title).includes(q)?1:0)-(normalize(x?.title).includes(q)?1:0)||(x?.publication_order||0)-(y?.publication_order||0)});
+const chapterRows=fullTextIndex.chapters;
+candidates.sort((a,b)=>{const x=chapterRows[a],y=chapterRows[b];return (normalize(y?.title).includes(q)?1:0)-(normalize(x?.title).includes(q)?1:0)||(x?.publication_order||0)-(y?.publication_order||0)});
 const scanned=candidates.slice(0,250);
-const matches=await Promise.all(scanned.map(async slug=>{const c=metaBySlug.get(String(slug));if(!c)return null;const body=await fetch('data/chapter-text/'+encodeURIComponent(slug)+'.txt').then(r=>{if(!r.ok)throw Error('chapter text unavailable');return r.text()});const normalized=normalize(c.title+'\n'+body);if(!normalized.includes(q))return null;const count=normalized.split(q).length-1;const rawIndex=body.normalize('NFKC').indexOf(q);const snippet=rawIndex>=0?body.slice(Math.max(0,rawIndex-70),Math.min(body.length,rawIndex+q.length+120)).replace(/\n/g,' '):body.slice(0,180).replace(/\n/g,' ');return {c,count,snippet,titleHit:normalize(c.title).includes(q)}}));
+const matches=await Promise.all(scanned.map(async chapterIndex=>{const c=chapterRows[chapterIndex];if(!c)return null;const slug=c.slug;const body=await fetch('data/chapter-text/'+encodeURIComponent(slug)+'.txt').then(r=>{if(!r.ok)throw Error('chapter text unavailable');return r.text()});const normalized=normalize(c.title+'\n'+body);if(!normalized.includes(q))return null;const count=normalized.split(q).length-1;const rawIndex=body.normalize('NFKC').indexOf(q);const snippet=rawIndex>=0?body.slice(Math.max(0,rawIndex-70),Math.min(body.length,rawIndex+q.length+120)).replace(/\n/g,' '):body.slice(0,180).replace(/\n/g,' ');return {c,count,snippet,titleHit:normalize(c.title).includes(q)}}));
 const hits=matches.filter(Boolean).sort((a,b)=>(b.titleHit-a.titleHit)||(b.count-a.count)||(a.c.publication_order-b.c.publication_order));
 out.innerHTML='找到 '+hits.length+' 筆（已掃描 '+scanned.length+'／候選 '+candidates.length+' 章；最多顯示 80 筆）'+hits.slice(0,80).map(x=>'<div class="result"><a href="chapters/'+encodeURIComponent(x.c.slug)+'.html">第'+x.c.n+'章　'+esc(x.c.title)+'</a><p class="muted small">命中 '+x.count+' 次 · '+esc(x.snippet)+'</p></div>').join('');
 if(candidates.length>scanned.length)out.innerHTML+='<p class="muted small">候選過多，本次先檢查前250章；請增加關鍵字縮小範圍。</p>';
