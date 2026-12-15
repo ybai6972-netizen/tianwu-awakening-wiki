@@ -13,7 +13,7 @@ SCHEMA = "gnlep-source-import/v1"
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
 TOP_KEYS = {"schema_version", "source", "created_at", "chapter_count", "chapters"}
 SOURCE_KEYS = {"file_name", "media_type", "encoding", "byte_size", "unicode_char_count", "sha256", "raw_base64"}
-CHAPTER_KEYS = {"ordinal", "kind", "chapterKey", "title", "body", "charCount", "sha256", "source_start_byte", "source_end_byte"}
+CHAPTER_KEYS = {"ordinal", "kind", "chapterKey", "title", "charCount", "sha256", "source_start_byte", "source_end_byte"}
 
 
 class ValidationError(Exception):
@@ -66,21 +66,18 @@ def validate(path: Path) -> dict:
         require(isinstance(chapter["kind"], str) and chapter["kind"] in {"preface", "chapter", "fulltext"}, f"chapter[{index}] has invalid kind")
         require(isinstance(chapter["chapterKey"], str) and chapter["chapterKey"], f"chapter[{index}] chapterKey is empty")
         require(isinstance(chapter["title"], str) and chapter["title"], f"chapter[{index}] title is empty")
-        require(isinstance(chapter["body"], str), f"chapter[{index}] body must be a string")
-        require(type(chapter["charCount"]) is int and chapter["charCount"] == len(chapter["body"]), f"chapter[{index}] charCount mismatch")
+        require(type(chapter["charCount"]) is int and chapter["charCount"] >= 0, f"chapter[{index}] charCount must be a non-negative integer")
         require(isinstance(chapter["sha256"], str) and HEX64.fullmatch(chapter["sha256"]), f"chapter[{index}] invalid SHA-256")
-        body_bytes = chapter["body"].encode("utf-8")
-        require(hashlib.sha256(body_bytes).hexdigest() == chapter["sha256"], f"chapter[{index}] body SHA-256 mismatch")
         start, end = chapter["source_start_byte"], chapter["source_end_byte"]
         require(type(start) is int and type(end) is int and 0 <= start <= end <= len(raw), f"chapter[{index}] invalid source byte offsets")
         require(start == cursor, f"chapter[{index}] source byte range has a gap or overlap at {cursor}")
         section = raw[start:end].decode("utf-8", errors="strict")
         if chapter["kind"] == "preface":
             require(index == 0 and start == 0, "preface must be the first source segment")
-            require(section == chapter["body"], f"chapter[{index}] preface body differs from source")
+            body = section
         elif chapter["kind"] == "fulltext":
             require(len(chapters) == 1 and start == 0 and end == len(raw), "fulltext must be the only segment and cover the source")
-            require(section == chapter["body"], f"chapter[{index}] fulltext body differs from source")
+            body = section
         else:
             heading, sep, tail = section.partition("\n")
             heading = heading.rstrip("\r")
@@ -90,7 +87,9 @@ def validate(path: Path) -> dict:
                 tail = tail[2:]
             elif tail.startswith("\n"):
                 tail = tail[1:]
-            require(tail == chapter["body"], f"chapter[{index}] body differs from source bytes")
+            body = tail
+        require(len(body) == chapter["charCount"], f"chapter[{index}] charCount does not match source body")
+        require(hashlib.sha256(body.encode("utf-8")).hexdigest() == chapter["sha256"], f"chapter[{index}] body SHA-256 mismatch")
         cursor = end
     require(cursor == len(raw), f"chapter segments cover {cursor} of {len(raw)} source bytes")
     return {"file": path.name, "chapters": len(chapters), "bytes": len(raw), "sha256": source["sha256"], "status": "valid"}
