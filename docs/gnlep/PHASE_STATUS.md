@@ -17,7 +17,7 @@
 - [x] Docker Compose 設定驗證通過，API 與 Web 兩個正式建置容器映像均成功 build。
 - [x] 現有 GitHub Pages 靜態網站重新通過手機/桌面 E2E、建置、部署與上線 smoke test。
 
-## CI 證據
+- PostgreSQL migration runner、NestJS/Next.js build、Docker images、API/Web integration：成功 run 49495942482。\n\n## CI 證據
 - GNLEP DB migration / contract validation：成功  
   https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49481603183
 - NestJS + Next.js build、PostgreSQL + Redis + Web/API 整合 smoke test：成功  
@@ -82,7 +82,7 @@
 
 限制：目前顯示的是「正文首次出現/可定位章節順序」，不是故事世界內的絕對時間或角色主觀時間；未有原文證據的推測事件不會自動出現。
 
-## 部署準備（尚未正式部署）\n\n- [x] 新增 Render Blueprint `render.yaml`，定義 API、Web、PostgreSQL、Redis 相容 Key Value、API 持久化磁碟與健康檢查。\n- [x] 新增 checksum-verified PostgreSQL migration runner，具 advisory lock、migration checksum 與重複執行保護；正式 CI 驗證仍待 run 49495942482。\n- [ ] Render 帳戶連線、付費資源方案確認、Blueprint provision、正式網域與 HTTPS 驗收。\n- [ ] 真正正式環境部署後執行 migrations、health/readiness、匯入/讀取 smoke test、備份還原測試。\n\n## 尚未完成（不可標示為已上線）
+## 部署準備（尚未正式部署）\n\n- [x] 新增 Render Blueprint `render.yaml`，定義 API、Web、PostgreSQL、Redis 相容 Key Value、API 持久化磁碟與健康檢查。\n- [x] 新增 checksum-verified PostgreSQL migration runner，具 advisory lock、migration checksum 與重複執行保護；CI 兩次連續執行 migration，確認版本只登錄一次且成功。\n- [ ] Render 帳戶連線、付費資源方案確認、Blueprint provision、正式網域與 HTTPS 驗收。\n- [ ] 真正正式環境部署後執行 migrations、health/readiness、匯入/讀取 smoke test、備份還原測試。\n\n## 尚未完成（不可標示為已上線）
 - NestJS 其餘 API、會員登入、Session、RBAC、管理後台。
 - EPUB/HTML/DOCX 等其他格式解析、S3/R2 正式物件儲存、既有作品更新版本匯入及正式審核發布流程。
 - Skill ZIP 安全接收、Schema 驗證、staging、證據驗證、發布與回滾 API。
