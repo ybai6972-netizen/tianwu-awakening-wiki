@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { apiGet, type EntityDetail } from '../../../../../../lib/gnlep-api';
+import { apiGet, type EntityDetail } from '../../../../../lib/gnlep-api';
 
 export const dynamic = 'force-dynamic';
 type PageProps = { params: Promise<{ slug: string; entitySlug: string }> };
