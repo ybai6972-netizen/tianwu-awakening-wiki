@@ -188,6 +188,7 @@ jobs:
           trap 'rm -rf _site/tianwu-awakening-wiki; kill "$(cat /tmp/nxb-http.pid)" 2>/dev/null || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/novels/tianwu/chapters/1.html >/dev/null && break || sleep 1; done
           node site/reader-e2e.cjs
+          node site/portal-e2e.cjs
           python3 site/audit_feature_matrix.py _site
           kill "$(cat /tmp/nxb-http.pid)" || true
 
