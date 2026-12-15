@@ -17,7 +17,7 @@ This initial registry records requirements only; no feature is marked operationa
 | DATA-003 | Data | Temporal facts and evidence spans | 1 | planned | constraints and evidence tests |
 | API-001 | API | OpenAPI v1 baseline | 1 | planned | generated spec diff check |
 | API-002 | API | Auth and RBAC | 1 | planned | role/permission integration tests |
-| ING-001 | Ingestion | TXT/EPUB/HTML/DOCX intake | 2 | planned | fixture corpus import |
+| ING-001 | Ingestion | UTF-8 TXT intake, chapter split and immutable version persistence | 2 | in_progress | POST /api/v1/imports/txt; authenticated, idempotent persistence; CI run pending |
 | ING-002 | Ingestion | Chapter completeness/hash audit | 2 | planned | missing/duplicate/truncated fixtures |
 | READ-001 | Reader | Multi-work catalogue and reader | 3 | planned | E2E navigation and full-text parity |
 | READ-002 | Reader | Reading preferences/progress/bookmarks | 3 | planned | persistence and cross-session tests |
