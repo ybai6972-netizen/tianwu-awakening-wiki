@@ -151,6 +151,8 @@ jobs:
           python3 site/build_novel_ledgers.py _site tianwu
           python3 site/build_chapter_analysis.py _site tianwu
           python3 site/build_search_index.py _site tianwu
+          python3 site/build_neu_contracts.py _site tianwu
+          test -s _site/novels/tianwu/data/neu-modules.json
           test -s _site/novels/tianwu/data/fulltext-index.json
           test -s _site/novels/tianwu/data/full-book.txt
           test -s _site/novels/tianwu/data/chapter-analysis-drafts.json
