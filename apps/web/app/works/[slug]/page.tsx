@@ -27,7 +27,7 @@ export default async function WorkDetailPage({ params }: PageProps) {
     </header>
     <section className="encyclopedia-banner">
       <div><p className="eyebrow">CANON KNOWLEDGE</p><h2>作品百科</h2><p>探索人物、能力、物品、勢力與原文證據。</p></div>
-      <Link className="button button-primary" href={`/works/${safeSlug}/encyclopedia`}>進入百科 →</Link>
+      <div className="hero-actions"><Link className="button button-primary" href={`/works/${safeSlug}/encyclopedia`}>進入百科 →</Link><Link className="button button-secondary" href={`/works/${safeSlug}/timeline`}>事件時間線 →</Link></div>
     </section>
     <section className="chapter-section">
       <div className="section-title"><h2>章節目錄</h2><span>{chapterResult ? `${chapterResult.items.length} 章` : '暫時無法載入'}</span></div>
