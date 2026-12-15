@@ -1,0 +1,69 @@
+# GNLEP production blueprint for Render.
+# Provisioning creates paid services; review the current plan pricing before applying.
+services:
+  - type: web
+    name: gnlep-api
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    preDeployCommand: node apps/api/scripts/migrate.cjs
+    healthCheckPath: /api/v1/health/ready
+    maxShutdownDelaySeconds: 60
+    disks:
+      - name: gnlep-source-storage
+        mountPath: /var/lib/gnlep/storage
+        sizeGB: 10
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PORT
+        value: "3001"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gnlep-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: gnlep-redis
+          type: keyvalue
+          property: connectionString
+      - key: STORAGE_ROOT
+        value: /var/lib/gnlep/storage
+      - key: GNLEP_ADMIN_TOKEN
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://gnlep-web.onrender.com
+
+  - type: web
+    name: gnlep-web
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./apps/web/Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GNLEP_API_URL
+        value: http://gnlep-api:3001/api/v1
+
+  - type: keyvalue
+    name: gnlep-redis
+    region: singapore
+    plan: starter
+    maxmemoryPolicy: noeviction
+    ipAllowList:
+      - source: 0.0.0.0/0
+        description: Render private network and deployment connectivity
+
+databases:
+  - name: gnlep-postgres
+    region: singapore
+    plan: basic-1gb
+    postgresMajorVersion: "16"
+    databaseName: gnlep
+    user: gnlep
+    ipAllowList: []
