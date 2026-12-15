@@ -107,7 +107,8 @@ GitHub Pages 只提供靜態網站。Next.js/NestJS/PostgreSQL/Redis 的動態�
 - [x] Render Blueprint 已移除。
 - [x] 靜態入口已部署，原有 1,811 章內容、閱讀器、字體與作品頁保留。
 - [x] Actions 每次變更可重新建置、驗收、部署並做公開 URL smoke test。
-- [ ] PR 強制審核規則、資料包 Schema 閘門及正式回退演練仍需補強。
+- [x] Pull Request 事件已納入 Pages build、完整度稽核及 Playwright E2E；PR 不執行正式部署。
+- [ ] Branch protection 的強制審核人數/規則與正式回退演練尚未由本次工具操作設定或驗證。
 
 ## 尚未完成（不可標示為已上線）
 - NestJS 其餘 API、會員登入、Session、RBAC、管理後台。
