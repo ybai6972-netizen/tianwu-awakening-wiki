@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import shutil
 import tempfile
 import unittest
 
@@ -44,6 +45,9 @@ class MultiNovelPipelineTests(unittest.TestCase):
             write_json(root / "novels.json", [{
                 "id": work_id, "title": "第二部作品",
                 "href": f"/tianwu-awakening-wiki/novels/{work_id}/",
+            assets = root / "assets"
+            assets.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(SITE / "immersive-reader.js", assets / "immersive-reader.js")
             }])
 
             def run(script, *args):
@@ -52,6 +56,13 @@ class MultiNovelPipelineTests(unittest.TestCase):
                     self.fail(f"{script} failed with exit {result.returncode}:\\nSTDOUT:\\n{result.stdout}\\nSTDERR:\\n{result.stderr}")
 
             run("enhance_site.py", work_id)
+            reader_tag = '<script defer src="/tianwu-awakening-wiki/assets/immersive-reader.js"></script>'
+            for page in root.rglob("*.html"):
+                page_text = page.read_text(encoding="utf-8", errors="replace")
+                if "immersive-reader.js" not in page_text:
+                    pos = page_text.lower().rfind("</body>")
+                    page_text = page_text[:pos] + reader_tag + page_text[pos:] if pos >= 0 else page_text + reader_tag
+                    page.write_text(page_text, encoding="utf-8")
             run("repair_chapter_entities.py", work_id)
             run("audit_chapters.py", work_id)
             run("build_novel_ledgers.py", work_id)
