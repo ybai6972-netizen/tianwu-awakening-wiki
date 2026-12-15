@@ -17,7 +17,9 @@
 - [x] Docker Compose 設定驗證通過，API 與 Web 兩個正式建置容器映像均成功 build。
 - [x] 現有 GitHub Pages 靜態網站重新通過手機/桌面 E2E、建置、部署與上線 smoke test。
 
-- PostgreSQL migration runner、NestJS/Next.js build、Docker images、API/Web integration：成功 run 49495942482。\n\n## CI 證據
+- PostgreSQL migration runner、NestJS/Next.js build、Docker images、API/Web integration：成功 run 49495942482。
+
+## CI 證據
 - GNLEP DB migration / contract validation：成功  
   https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49481603183
 - NestJS + Next.js build、PostgreSQL + Redis + Web/API 整合 smoke test：成功  
@@ -82,7 +84,31 @@
 
 限制：目前顯示的是「正文首次出現/可定位章節順序」，不是故事世界內的絕對時間或角色主觀時間；未有原文證據的推測事件不會自動出現。
 
-## 部署準備（尚未正式部署）\n\n- [x] 新增 Render Blueprint `render.yaml`，定義 API、Web、PostgreSQL、Redis 相容 Key Value、API 持久化磁碟與健康檢查。\n- [x] 新增 checksum-verified PostgreSQL migration runner，具 advisory lock、migration checksum 與重複執行保護；CI 兩次連續執行 migration，確認版本只登錄一次且成功。\n- [ ] Render 帳戶連線、付費資源方案確認、Blueprint provision、正式網域與 HTTPS 驗收。\n- [ ] 真正正式環境部署後執行 migrations、health/readiness、匯入/讀取 smoke test、備份還原測試。\n\n## 尚未完成（不可標示為已上線）
+## P6 — GitHub-only 靜態平台正式部署（已上線）
+
+- [x] 根目錄 GNLEP 入口頁：作品目錄、百科導覽、系統功能入口及來源完整度警示。
+- [x] 全文搜尋使用 `fulltext-index.json` 二元索引，延遲載入候選章節純文字做精確比對；不載入全書 `chapters.json`。
+- [x] 16 個百科/解析/稽核路由導覽完成。
+- [x] 新增 `site/audit_portal.py` 靜態建置驗收。
+- [x] 新增 `site/portal-e2e.cjs`，Playwright Chromium 驗證桌面 1440px、手機 390px、作品目錄、16 個路由與全文搜尋。
+- [x] GitHub Pages Configure、artifact upload、deploy 全部成功。
+- [x] 正式網址 smoke test：首頁、作品頁、第1章、閱讀器 runtime、PWA manifest/service worker/icon、NEU 120/20、字體及章節稽核全部通過。
+- [x] 1,811 章正文來源比對 1,811/1,811，0 筆差異；27,247 個內部引用檢查，0 個損壞連結。
+
+**正式網址：** https://ybai6972-netizen.github.io/tianwu-awakening-wiki/  
+**部署及 live smoke test：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49500482401
+
+GitHub Pages 只提供靜態網站。Next.js/NestJS/PostgreSQL/Redis 的動態版本仍為本機/CI 開發測試，不得宣稱已在 Pages 執行。
+
+## GitHub-only 部署決策
+
+- [x] 只使用 GitHub Repository、Actions、Pages；不使用 Render。
+- [x] Render Blueprint 已移除。
+- [x] 靜態入口已部署，原有 1,811 章內容、閱讀器、字體與作品頁保留。
+- [x] Actions 每次變更可重新建置、驗收、部署並做公開 URL smoke test。
+- [ ] PR 強制審核規則、資料包 Schema 閘門及正式回退演練仍需補強。
+
+## 尚未完成（不可標示為已上線）
 - NestJS 其餘 API、會員登入、Session、RBAC、管理後台。
 - EPUB/HTML/DOCX 等其他格式解析、S3/R2 正式物件儲存、既有作品更新版本匯入及正式審核發布流程。
 - Skill ZIP 安全接收、Schema 驗證、staging、證據驗證、發布與回滾 API。
@@ -96,7 +122,7 @@
 - 第一部作品來源範圍與缺章/重複章號問題的來源確認。
 
 ## 重要邊界
-目前公開網站仍是 GitHub Pages；新增的 Next.js/NestJS 是已通過 CI build 與臨時服務整合測試的開發骨架，沒有部署到正式環境。CI 的臨時 PostgreSQL/Redis 在工作結束後即銷毀，不是使用者可持續存取的正式資料庫。
+目前正式公開的是 GitHub Pages 靜態 GNLEP 入口與第一部作品百科/閱讀器。Next.js/NestJS + PostgreSQL/Redis 是已通過 CI build 與臨時服務整合測試的動態開發骨架，尚未部署為常駐後端。CI 的臨時 PostgreSQL/Redis 在工作結束後即銷毀，不是使用者可持續存取的正式資料庫。
 
-## 下一個工程目標：P2
-先完成作品/章節匯入閉環：檔案上傳 → 原始檔案保存 → 章節解析 → SHA-256 比對 → 章節版本寫入 → 匯入報告 → 前台讀取完整正文。未通過逐章比對前，不開始大量 AI 正典解析。
+## 下一個工程目標：P7
+先處理來源範圍與資料治理，再擴充逐章語義解析：確認第1811–1824章來源、逐項核實缺章/重章與第1875章異常；建立可重複執行的章節解析批次、證據覆核工作流與 Skill 資料包版本管理。未有原文證據的資料不得升級為正典。
