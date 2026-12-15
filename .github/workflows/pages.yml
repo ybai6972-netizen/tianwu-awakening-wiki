@@ -180,6 +180,7 @@ jobs:
           mkdir -p _site/tianwu-awakening-wiki
           ln -s ../assets _site/tianwu-awakening-wiki/assets
           ln -s ../novels _site/tianwu-awakening-wiki/novels
+          ln -s ../novels.json _site/tianwu-awakening-wiki/novels.json
           ln -s ../reader.webmanifest _site/tianwu-awakening-wiki/reader.webmanifest
           ln -s ../reader-sw.js _site/tianwu-awakening-wiki/reader-sw.js
           ln -s ../index.html _site/tianwu-awakening-wiki/index.html
