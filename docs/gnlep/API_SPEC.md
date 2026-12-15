@@ -9,7 +9,10 @@ Base path：/api/v1。JSON UTF-8。錯誤格式：{ "error": { "code": "...", "m
 - GET /works/:workId：作品資訊。
 - GET /works/:slug/chapters：已授權公開作品的章節清單，依來源順序排序。
 - GET /works/:slug/chapters/:sourceOrder/content：完整正文 JSON；伺服器讀取後重新計算 SHA-256，雜湊不符則拒絕回傳。前端提供書庫、作品章節目錄及逐章閱讀路由。
-- GET /works/:workId/entities：百科實體列表，支援 type/query/cursor。
+- GET /works/:workId/entities：百科實體列表，支援 type/query/cursor。實作路徑 GET /works/:slug/entities 僅回傳 canon_status=accepted 的公開實體。
+- GET /works/:slug/entities/:entitySlug：正典實體條目、已接受事實、別名、原文證據及已接受關係。
+- GET /entities/:entityId/evidence：該實體已接受事實所連結的證據區段。
+- GET /graph/neighbors/:entityId：已接受且屬於公開授權作品的相鄰關係，最多 200 筆。
 - GET /entities/:entityId：百科條目。
 - GET /entities/:entityId/evidence：證據列表。
 - GET /search：全文搜尋；回傳匹配片段及定位。
