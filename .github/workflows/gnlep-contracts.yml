@@ -1,0 +1,84 @@
+name: GNLEP Contracts and Database Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "docs/gnlep/**"
+      - "docker-compose.yml"
+      - ".env.example"
+      - ".github/workflows/gnlep-contracts.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "docs/gnlep/**"
+      - "docker-compose.yml"
+      - ".env.example"
+      - ".github/workflows/gnlep-contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: gnlep
+          POSTGRES_USER: gnlep
+          POSTGRES_PASSWORD: ci-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gnlep -d gnlep"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON contracts
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          schema=json.loads(Path("backend/contracts/analysis-package.schema.json").read_text())
+          assert schema["$schema"].endswith("2020-12/schema")
+          assert set(schema["required"]) >= {"package_id","work_slug","schema_version","skill_id","skill_version","source_snapshot_sha256","created_at","chapter_scope","files","counts"}
+          assert schema["properties"]["schema_version"]["const"] == "1.0.0"
+          print("Analysis package schema JSON is valid.")
+          PY
+      - name: Apply PostgreSQL migration to a clean database
+        env:
+          PGPASSWORD: ci-test-password
+        run: |
+          psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -f backend/db/migrations/0001_core.sql
+      - name: Verify schema objects and constraints
+        env:
+          PGPASSWORD: ci-test-password
+        run: |
+          psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE n integer;
+          BEGIN
+            SELECT count(*) INTO n FROM information_schema.tables
+            WHERE table_schema='public' AND table_name IN
+              ('works','chapters','chapter_versions','chapter_segments','entities','entity_aliases',
+               'entity_facts','evidence_spans','entity_relations','analysis_runs','analysis_artifacts',
+               'users','reading_progress','bookmarks','import_jobs','outbox_events','audit_logs');
+            IF n <> 17 THEN RAISE EXCEPTION 'Expected 17 core tables, got %', n; END IF;
+          END $$;
+          INSERT INTO works(slug,title) VALUES ('ci-fixture','CI fixture');
+          INSERT INTO chapters(work_id,source_order,chapter_number_label,title)
+            SELECT id,1,'1','Fixture chapter' FROM works WHERE slug='ci-fixture';
+          DO $$
+          DECLARE n integer;
+          BEGIN
+            SELECT count(*) INTO n FROM chapters c JOIN works w ON w.id=c.work_id WHERE w.slug='ci-fixture';
+            IF n <> 1 THEN RAISE EXCEPTION 'Fixture insert did not persist'; END IF;
+          END $$;
+          SQL
+          echo "PostgreSQL migration and fixture insert passed."
