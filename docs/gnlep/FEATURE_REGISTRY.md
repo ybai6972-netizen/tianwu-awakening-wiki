@@ -44,6 +44,7 @@
 | F-036 | 原文證據與關係圖 API | partial | entity detail 回傳證據章節/版本/offset/quote/hash；另有 evidence 與 graph neighbors 端點；CI 49489261221 通過 evidence/graph API；CI 49489550202 通過關係起訖章節定位 |
 | F-037 | 正典百科前端 | partial | 作品百科索引、類型/關鍵字篩選、實體條目、事實信心值、證據 offset/hash、原文章節跳轉及關係章節連結；CI 49489261221 通過 SSR 百科頁，CI 49489550202 通過證據 offset/hash 與關係章節定位顯示；尚未正式部署 |
 | F-038 | 正典事件時間線 API/前端 | verified | GET /works/:slug/timeline 以 accepted event entities/facts、valid_from_chapter_id 或 evidence chapter 排序，附 quote/hash/offset 並支援 keyset cursor；Next.js 時間線頁含百科/原文跳轉；CI 49493201914 通過 API 資料、章節順序、原文 quote 及 SSR 頁面驗證；動態 API 尚未部署為 Pages 後端 |
+| F-039 | Render Blueprint | superseded | 使用者決定只使用 GitHub；`render.yaml` 已刪除，不建立 Render 資源。 |
 | F-040 | PostgreSQL migration runner | verified | `apps/api/scripts/migrate.cjs` 具 advisory lock、SHA-256 checksum、版本登錄及重複執行保護；CI 49495942482 連續執行兩次、確認兩筆 migration 版本且通過 API/Web 整合測試與 Docker image build |
 | F-041 | GitHub-only 靜態部署轉型 | deployed | Repository + Actions + Pages 已正式發布；Pages 部署及公開 URL smoke test 成功 run 49500482401。僅靜態前台部署，動態 API/DB 不在 Pages 執行。 |
 
