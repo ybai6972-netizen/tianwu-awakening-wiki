@@ -71,7 +71,10 @@ def validate(path: Path) -> dict:
         start, end = chapter["source_start_byte"], chapter["source_end_byte"]
         require(type(start) is int and type(end) is int and 0 <= start <= end <= len(raw), f"chapter[{index}] invalid source byte offsets")
         require(start == cursor, f"chapter[{index}] source byte range has a gap or overlap at {cursor}")
-        section = raw[start:end].decode("utf-8", errors="strict")
+        try:
+            section = raw[start:end].decode("utf-8", errors="strict")
+        except UnicodeDecodeError as exc:
+            raise ValidationError(f"chapter[{index}] byte offsets split a UTF-8 sequence: {exc}") from exc
         if chapter["kind"] == "preface":
             require(index == 0 and start == 0, "preface must be the first source segment")
             body = section
