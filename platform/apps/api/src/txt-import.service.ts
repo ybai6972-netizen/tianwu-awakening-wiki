@@ -5,7 +5,7 @@ import {
 } from "@nestjs/common";
 import { createHash } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import {
   TxtImportRequestSchema,
   TxtImportResponseSchema,
@@ -59,7 +59,7 @@ export class TxtImportService {
     const sourceHash = sha256(normalizedText);
     const root = resolve(process.env.STORAGE_ROOT ?? ".data/source-files");
     const storageKey = join("source-files", data.slug, `${sourceHash}.txt`).replace(/\\/g, "/");
-    const absolutePath = join(root, data.slug, `${sourceHash}.txt`);
+    const absolutePath = join(root, "source-files", data.slug, `${sourceHash}.txt`);
     const chapters = splitChapters(normalizedText, data.sourceName);
 
     const existingWork = await this.prisma.work.findUnique({ where: { slug: data.slug } });
@@ -84,8 +84,11 @@ export class TxtImportService {
       }
     }
 
-    await mkdir(join(root, data.slug), { recursive: true });
-    await writeFile(absolutePath, normalizedText, { encoding: "utf8", flag: "wx" }).catch(async (error: NodeJS.ErrnoException) => {
+    await mkdir(dirname(absolutePath), { recursive: true });
+    let createdFile = false;
+    await writeFile(absolutePath, normalizedText, { encoding: "utf8", flag: "wx" }).then(() => {
+      createdFile = true;
+    }).catch((error: NodeJS.ErrnoException) => {
       if (error.code !== "EEXIST") throw error;
     });
 
@@ -154,7 +157,7 @@ export class TxtImportService {
         duplicate: false
       });
     } catch (error) {
-      await unlink(absolutePath).catch(() => undefined);
+      if (createdFile) await unlink(absolutePath).catch(() => undefined);
       if (String(error).includes("Unique constraint")) {
         throw new ConflictException("作品章節或來源版本已存在；請確認匯入版本與 Idempotency-Key");
       }
