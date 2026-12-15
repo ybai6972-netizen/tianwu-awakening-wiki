@@ -27,4 +27,10 @@ class ReviewPackageTests(unittest.TestCase):
         self.assertTrue(any("requires reviewer" in x for x in errors)); self.assertTrue(any("requires reviewed_at" in x for x in errors))
     def test_out_of_range_offsets_rejected(self):
         self.payload["entities"][0]["evidence"][0].update({"start":0,"end":99}); self.assertTrue(any("out of range" in x for x in self.check()))
+    def test_crlf_source_preserves_exact_hash_and_offsets(self):
+        self.text="林夜\\r\\n踏入大殿"; self.source.write_bytes(self.text.encode("utf-8"))
+        self.payload["chapter"]["source_sha256"]=hashlib.sha256(self.text.encode("utf-8")).hexdigest()
+        self.payload["chapter"]["source_characters"]=len(self.text)
+        self.payload["entities"][0]["evidence"][0].update({"quote":"踏入","start":4,"end":6})
+        self.assertEqual(self.check(),[])
 if __name__=="__main__": unittest.main(verbosity=2)
