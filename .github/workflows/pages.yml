@@ -16,6 +16,8 @@ on:
       - "review-packages/**"
       - "天物覺醒百科_GitHubPages_v2.zip"
       - ".github/workflows/pages.yml"
+  pull_request_review:
+    types: [submitted, edited, dismissed]
   workflow_dispatch:
 
 permissions:
@@ -25,7 +27,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || 'pages-main' }}
+  group: ${{ github.event.pull_request.number && format('pages-pr-{0}', github.event.pull_request.number) || 'pages-main' }}
   cancel-in-progress: true
 
 jobs:
@@ -189,7 +191,7 @@ jobs:
           echo "Total website files: $(find _site -type f | wc -l)"
 
       - name: Require independent GitHub approval for accepted review packages
-        if: github.event_name == 'pull_request'
+        if: github.event.pull_request.number != null
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
