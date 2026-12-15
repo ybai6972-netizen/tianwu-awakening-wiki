@@ -6,7 +6,13 @@ This initial registry records requirements only; no feature is marked operationa
 |---|---|---|---:|---|---|
 | CORE-001 | Core | Monorepo and workspace tooling | 1 | tested | Actions run 49483268729: install, typecheck, lint, tests and build passed (commit 499ee3d) |
 | CORE-002 | Core | Environment/config validation | 1 | planned | missing/invalid env fails safely |
-| DATA-001 | Data | PostgreSQL schema and migrations | 1 | tested | Actions run 49483268729: Prisma validate and PostgreSQL migrate deploy passed (commit 499ee3d) |
+| DATA-001 | Data | PostgreSQL schema and migrations | 1 | tested | Actions run 49483268729: initial Prisma validate and PostgreSQL migrate deploy passed; expanded migration validation pending (commit 499ee3d) |
+| DATA-002 | Data | Immutable source-version registry and file hash metadata | 1 | implemented | Prisma models + migration 202612150002; CI run 49485070600 pending |
+| DATA-003 | Data | Chapter segmentation with stable offsets and content hashes | 1 | implemented | Prisma model + migration 202612150002; CI run 49485070600 pending |
+| DATA-004 | Data | Evidence spans with chapter-version offsets and quote hashes | 1 | implemented | Prisma model + migration 202612150002; CI run 49485070600 pending |
+| WIKI-004 | Wiki | Entity aliases, temporal facts and evidence-backed relationships | 1 | implemented | Prisma models + migration 202612150002; CI run 49485070600 pending |
+| SKILL-004 | Skill | Persisted skill bundles and analysis artifacts | 1 | implemented | Prisma models + migration 202612150002; CI run 49485070600 pending |
+| ING-003 | Ingestion | Idempotent import-job persistence and retry state | 1 | implemented | Prisma model + unique work/idempotency key; CI run 49485070600 pending |
 | DATA-002 | Data | Immutable source version records | 1 | planned | source hash and version tests |
 | DATA-003 | Data | Temporal facts and evidence spans | 1 | planned | constraints and evidence tests |
 | API-001 | API | OpenAPI v1 baseline | 1 | planned | generated spec diff check |
