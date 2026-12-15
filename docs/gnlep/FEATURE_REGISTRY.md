@@ -59,4 +59,4 @@
 
 | F-046 | Accepted canon 靜態索引建置 | tested | `site/build_accepted_canon.py` 僅將通過原文雜湊/引文驗證的 accepted review packages 彙整成逐作品 `accepted-canon.json`；draft/reviewed/rejected 不發布；重複 ID、實體定義衝突、無效關係端點會阻止建置。4 個單元測試通過，Pages PR CI run 49520499840 建置成功；目前來源中 accepted packages=0，真實資料發布仍待人工審核資料。 |
 | F-047 | Accepted package 獨立 PR 審核閘門 | implemented | `site/check_accepted_package_approval.py` 讀取 GitHub PR 最新 review，要求 package reviewer 有非 PR 作者的有效 APPROVED review；latest review wins。2 個邏輯單元測試通過；Actions 的 no-accepted-package 分支通過 run 49519594341。尚未以真實 accepted package + APPROVED review 做端到端驗收。 |
-| F-048 | 正典資料庫瀏覽介面 | tested | `site/canon.html` 支援作品選擇、全文字串篩選、實體/事實/關係分類、來源證據與章節跳轉；320/390/768/1440px Playwright E2E 通過 run 49520499840。當前資料為 0 accepted，空狀態已驗證；含真實條目的頁面仍待資料提交。 |
+| F-048 | 正典資料庫瀏覽介面 | tested | `site/canon.html` 支援作品選擇、全文字串篩選、實體/事實/關係分類、來源證據與章節跳轉；320/360/375/390/414/768/1024/1280/1440px Playwright E2E（空狀態、正典資料渲染、類型/文字篩選、證據跳轉及無水平溢位）通過最新 PR CI。當前資料為 0 accepted，空狀態已驗證；含真實條目的頁面仍待資料提交。 |
