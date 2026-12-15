@@ -120,7 +120,7 @@ jobs:
           curl -fsS http://127.0.0.1:3001/api/v1/works/ci-imported-work/chapters/2/content | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['title']=='第2章：相遇' and '兩人相遇。' in d['body']"
           psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 <<'SQL'
           DO $$
-          DECLARE wid uuid; cid uuid; cvid uuid; protagonist uuid; ally uuid; fid uuid;
+          DECLARE wid uuid; cid uuid; cvid uuid; cid2 uuid; cvid2 uuid; protagonist uuid; ally uuid; fid uuid; event_id uuid; event_fact_id uuid;
           BEGIN
             SELECT id INTO wid FROM works WHERE slug='ci-imported-work';
             SELECT id,current_version_id INTO cid,cvid FROM chapters WHERE work_id=wid AND source_order=1;
@@ -135,6 +135,13 @@ jobs:
               VALUES(wid,fid,cid,cvid,0,5,'主角登場。',encode(digest('主角登場。','sha256'),'hex'),'direct');
             INSERT INTO entity_relations(work_id,source_entity_id,target_entity_id,relation_type,description,review)
               VALUES(wid,protagonist,ally,'ally_of','共同完成測試事件','accepted');
+            SELECT id,current_version_id INTO cid2,cvid2 FROM chapters WHERE work_id=wid AND source_order=2;
+            INSERT INTO entities(work_id,entity_type,canonical_name,slug,canon_status,profile)
+              VALUES(wid,'event','初次相遇','first-meeting','accepted','{}'::jsonb) RETURNING id INTO event_id;
+            INSERT INTO entity_facts(work_id,entity_id,predicate,value,epistemic,review,confidence,valid_from_chapter_id)
+              VALUES(wid,event_id,'事件摘要','{"summary":"主角與盟友初次相遇"}'::jsonb,'explicit','accepted',0.95,cid2) RETURNING id INTO event_fact_id;
+            INSERT INTO evidence_spans(work_id,fact_id,chapter_id,chapter_version_id,start_offset,end_offset,quote,quote_sha256,evidence_kind)
+              VALUES(wid,event_fact_id,cid2,cvid2,0,5,'兩人相遇。',encode(digest('兩人相遇。','sha256'),'hex'),'direct');
           END $$;
           SQL
           curl -fsS 'http://127.0.0.1:3001/api/v1/works/ci-imported-work/entities' | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==2"
@@ -150,6 +157,7 @@ jobs:
           ENTITY_ID=$(cat /tmp/gnlep-entity-id.txt)
           curl -fsS "http://127.0.0.1:3001/api/v1/entities/$ENTITY_ID/evidence" | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==1 and d['items'][0]['quote']=='主角登場。'"
           curl -fsS "http://127.0.0.1:3001/api/v1/graph/neighbors/$ENTITY_ID" | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==1 and d['items'][0]['canonical_name']=='測試盟友'"
+          curl -fsS 'http://127.0.0.1:3001/api/v1/works/ci-imported-work/timeline' | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==1 and d['items'][0]['event_name']=='初次相遇' and d['items'][0]['source_order']==2 and d['items'][0]['quote']=='兩人相遇。'"
           npm run start:web > /tmp/gnlep-web.log 2>&1 &
           echo $! > /tmp/gnlep-web.pid
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/tmp/gnlep-home.html && break || sleep 2; done
@@ -168,5 +176,8 @@ jobs:
           curl -fsS http://127.0.0.1:3000/works/ci-imported-work/encyclopedia/test-protagonist > /tmp/gnlep-entity.html
           grep -q '主角登場。' /tmp/gnlep-entity.html
           grep -q '測試盟友' /tmp/gnlep-entity.html
-          echo "API health, auth rejection, import, catalog search, work detail, reader, accepted entity, evidence and graph routes passed."
+          curl -fsS http://127.0.0.1:3000/works/ci-imported-work/timeline > /tmp/gnlep-timeline.html
+          grep -q '初次相遇' /tmp/gnlep-timeline.html
+          grep -q '兩人相遇。' /tmp/gnlep-timeline.html
+          echo "API health, auth rejection, import, catalog search, work detail, reader, accepted entity, evidence, graph and timeline routes passed."
           kill "$(cat /tmp/gnlep-web.pid)" "$(cat /tmp/gnlep-api.pid)" 2>/dev/null || true
