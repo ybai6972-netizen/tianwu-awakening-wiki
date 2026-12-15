@@ -1,0 +1,20 @@
+# GNLEP Data Dictionary (Initial)
+- `work_id`: UUID; owning novel/work.
+- `chapter_key`: stable source-defined chapter identifier; not necessarily numeric.
+- `ordinal`: display/publication order within a source version; not story-world time.
+- `source_version_id`: immutable imported source snapshot.
+- `chapter_version_id`: immutable chapter text version belonging to a source version.
+- `segment_id`: stable segment within a chapter version; segmentation algorithm/version is recorded.
+- `normalized_text_version`: exact normalization rules used for offsets and evidence.
+- `sha256`: lowercase hexadecimal SHA-256 of exact bytes or documented canonical representation; field name must state which.
+- `entity_id`: stable canonical entity identifier within the platform.
+- `entity_type`: character | race | species | profession | ability | technique | item | equipment | faction | location | event | world_rule | concept.
+- `assertion_kind`: explicit | inference | hypothesis | unknown.
+- `confidence`: numeric 0..1; not a substitute for evidence or editorial review.
+- `valid_time`: when a fact is true in the story world; may be unknown or imprecise.
+- `recorded_at`: when the platform stored/learned the assertion (transaction time).
+- `evidence_span`: source version + chapter version + segment + normalized offsets + excerpt checksum.
+- `provenance`: skill/model/prompt/schema/analysis run versions.
+- `publication_snapshot_id`: immutable set of accepted fact versions made visible together.
+- `idempotency_key`: caller-supplied stable key preventing duplicate execution.
+- `outbox_event_id`: durable event emitted in the same transaction as canonical data changes.
