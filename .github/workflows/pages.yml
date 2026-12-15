@@ -201,6 +201,7 @@ jobs:
           python3 -m unittest discover -s site -p "test_accepted_package_approval.py" -v
           python3 -m unittest discover -s site -p "test_source_imports.py" -v
           python3 site/validate_source_imports.py source-imports
+          python3 -m unittest discover -s site -p "test_novel_catalog.py" -v
           python3 site/validate_review_packages.py _site review-packages
           test -s _site/curator.html
           test -s _site/canon.html
@@ -237,6 +238,7 @@ jobs:
         run: |
           python3 site/build_accepted_canon.py _site review-packages
           test -s _site/novels/tianwu/data/accepted-canon.json
+          python3 site/validate_novel_catalog.py _site
 
       - name: Install Chromium for real interaction tests
         run: |
