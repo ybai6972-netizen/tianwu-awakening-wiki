@@ -36,6 +36,7 @@ model WorkSourceVersion {
   files          SourceFile[]
   analysisRuns   AnalysisRun[]
   importJobs     ImportJob[]
+  chapters       Chapter[]
 
   @@unique([workId, versionNumber])
   @@unique([workId, sourceSha256])
@@ -64,12 +65,15 @@ model Chapter {
   chapterKey     String           @map("chapter_key")
   ordinal        Int
   currentVersion Int              @default(1) @map("current_version")
+  sourceVersionId String?          @map("source_version_id") @db.Uuid
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   work           Work             @relation(fields: [workId], references: [id], onDelete: Restrict)
+  sourceVersion  WorkSourceVersion? @relation(fields: [sourceVersionId], references: [id], onDelete: Restrict)
   versions       ChapterVersion[]
 
   @@unique([workId, chapterKey])
   @@index([workId, ordinal])
+  @@index([sourceVersionId, ordinal])
   @@map("chapters")
 }
 
