@@ -8,7 +8,8 @@
     "build:api": "npm run build --workspace @gnlep/api",
     "build:web": "npm run build --workspace @gnlep/web",
     "start:api": "npm run start:prod --workspace @gnlep/api",
-    "start:web": "npm run start --workspace @gnlep/web"
+    "start:web": "npm run start --workspace @gnlep/web",
+    "migrate": "node apps/api/scripts/migrate.cjs"
   },
   "engines": { "node": ">=22.0.0" }
 }
