@@ -220,6 +220,18 @@ jobs:
           BASE="${SITE_URL%/}"
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/" -o /tmp/portal.html
           grep -q "小說解析百科" /tmp/portal.html
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels.json" -o /tmp/novels.json
+          python3 -c 'import json; d=json.load(open("/tmp/novels.json",encoding="utf-8")); assert any(x["id"]=="tianwu" for x in d)'
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/data/fulltext-index.json" -o /tmp/fulltext-index.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open("/tmp/fulltext-index.json",encoding="utf-8"))
+          assert d["chapter_count"] == 1811
+          assert len(d["postings"]) > 100000
+          PY
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/data/chapter-text/1.txt" | grep -q "盡飛塵"
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/portal-e2e-report.json" -o /tmp/portal-e2e-report.json
+          python3 -c 'import json; d=json.load(open("/tmp/portal-e2e-report.json",encoding="utf-8")); assert d["status"]=="passed" and 390 in d["viewports"] and 1440 in d["viewports"]'
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/" -o /tmp/novel.html
           grep -q "天物覺醒：我能刻印一切" /tmp/novel.html
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/chapters/1.html" -o /tmp/chapter-1.html
@@ -250,5 +262,6 @@ jobs:
           assert d["project_status"] == "in_progress"
           assert any(x["id"]=="wiki-canon-pages" and x["status"]=="not_implemented" for x in d["features"])
           assert any(x["id"]=="cross-device-sync" and x["status"]=="not_implemented" for x in d["features"])
+          assert any(x["id"]=="portal-e2e" and x["status"]=="pass" for x in d["features"])
           PY
           echo "Live website smoke test passed: portal, novel, chapter 1, reader runtime, PWA manifest/service worker/icon, NEU registry, fonts, link audit, feature acceptance matrix."
