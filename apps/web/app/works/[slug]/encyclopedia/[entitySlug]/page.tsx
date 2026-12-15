@@ -8,7 +8,12 @@ type PageProps = { params: Promise<{ slug: string; entitySlug: string }> };
 export default async function EntityDetailPage({ params }: PageProps) {
   const { slug, entitySlug } = await params;
   const work = encodeURIComponent(slug);
-  const entity = await apiGet<EntityDetail>(`/works/${work}/entities/${encodeURIComponent(entitySlug)}`).catch(() => null);
+  let entity: EntityDetail | null;
+  try {
+    entity = await apiGet<EntityDetail>(`/works/${work}/entities/${encodeURIComponent(entitySlug)}`);
+  } catch {
+    return <main className="site-shell"><nav className="topbar"><Link className="wordmark" href="/">GNLEP</Link><Link href={`/works/${work}/encyclopedia`}>作品百科</Link></nav><section className="notice"><h1>百科服務暫時無法使用</h1><p>目前無法連線至正典資料服務，請稍後重新整理。</p></section></main>;
+  }
   if (!entity) notFound();
 
   return <main className="site-shell">
