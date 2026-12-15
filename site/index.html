@@ -59,7 +59,7 @@ const root=document.getElementById('auto-audit'),m=report.source_body_mismatches
 root.innerHTML='<div class="stats"><div class="stat"><strong>'+report.chapter_pages+'</strong><span class="muted">逐頁檢查</span></div><div class="stat"><strong>'+report.source_body_comparisons+'</strong><span class="muted">正文來源比對</span></div><div class="stat"><strong>'+errors.length+'</strong><span class="muted">結構錯誤</span></div><div class="stat"><strong>'+m.length+'</strong><span class="muted">正文差異待核對</span></div></div><div class="notice">結構檢查：'+(errors.length?'有 '+errors.length+' 項錯誤':'全部通過')+'。正文逐字比對：'+m.length+' 筆需要人工核對；這些紀錄不會被當成已驗收。</div><h3>稽核警告</h3>'+(warnings.length?warnings.map(x=>'<div class="result">'+esc(x)+'</div>').join(''):'<p>沒有警告。</p>')+'<h3>正文差異清單（'+m.length+'）</h3>'+(m.length?m.map(x=>'<div class="result"><a href="chapters/'+encodeURIComponent(x.slug)+'.html"><b>'+esc(x.slug)+'</b></a><p class="muted small">來源正文 '+x.source_characters+' 字元；章節頁可見文字 '+x.page_characters+' 字元；相似度 '+(x.similarity??'未計算')+'。</p><details><summary>展開差異片段</summary><p><b>來源：</b>'+esc(x.source_difference||'')+'</p><p><b>章節頁：</b>'+esc(x.page_difference||'')+'</p></details></div>').join(''):'<p>沒有正文差異。</p>')+(errors.length?'<h3>結構錯誤明細</h3>'+errors.map(x=>'<div class="result">'+esc(x)+'</div>').join(''):'');
 }).catch(()=>{const root=document.getElementById('auto-audit');if(root)root.textContent='逐章稽核報告尚未部署或暫時無法載入。'});
 }
-async async function chapterAnalysisPage(slug){
+async function chapterAnalysisPage(slug){
 const num=String(slug||'1');
 app.innerHTML='<section class="panel"><h2>逐章內容解析</h2><p class="muted">本頁區分已閱讀整理與自動候選抽取；候選命中不等於正典事實。</p><div id="chapter-analysis-body">正在載入章節解析與證據…</div></section>';
 const root=document.getElementById('chapter-analysis-body');
