@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GNLEP 逐章考據工作台</title>
+<style>
+:root{color-scheme:dark;--bg:#10151c;--panel:#192330;--line:#344253;--text:#e8eef5;--muted:#9aabba;--accent:#83c5be;--warn:#f2cc8f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,"Noto Sans TC",sans-serif}
+header{padding:22px max(18px,calc((100% - 1440px)/2));border-bottom:1px solid var(--line);background:#131c26}
+header a{color:var(--accent)}h1{margin:0 0 4px;font-size:clamp(22px,3vw,32px)}p{margin:6px 0;color:var(--muted)}
+main{max-width:1440px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea,button{font:inherit;color:var(--text);background:#101923;border:1px solid #435367;border-radius:7px;padding:9px;width:100%}
+button{cursor:pointer;background:#24434a;border-color:#477c7a}button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#source{white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto;background:#111a24;border:1px solid var(--line);padding:16px;border-radius:8px;user-select:text}
+.status{font-size:13px;color:var(--warn);margin:8px 0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.toolbar button{width:auto;flex:1}
+#records{max-height:280px;overflow:auto;padding-left:20px}.small{font-size:12px}.danger{color:#ffb4a9}
+@media(max-width:800px){main{grid-template-columns:1fr;padding:10px}#source{max-height:55vh}.row{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><h1>逐章考據工作台</h1><p>單章載入 · 原文證據定位 · JSON 匯出 · 不直接寫入 Repository</p><a href="./">← 返回 GNLEP 首頁</a></header>
+<main>
+<section class="panel">
+<h2>章節來源</h2>
+<label for="work">作品</label><select id="work"></select>
+<label for="chapter">章節</label><select id="chapter"></select>
+<div class="toolbar"><button id="load">載入單章</button><button id="hash">重新計算來源雜湊</button></div>
+<div id="sourceInfo" class="status">尚未載入章節</div>
+<hr>
+<h2>建立考據紀錄</h2>
+<label for="kind">紀錄類型</label><select id="kind"><option value="entity">實體候選</option><option value="fact">事實</option><option value="relation">關係</option></select>
+<div id="fields"></div>
+<p class="small">先在右側原文反白選取一段文字，再按「加入紀錄」。每筆紀錄都必須附帶精確引文與位置。</p>
+<button id="add" disabled>＋ 加入紀錄</button>
+<h3>本章紀錄 <span id="recordCount">0</span></h3><ol id="records"></ol>
+<label for="reviewStatus">審核狀態</label><select id="reviewStatus"><option value="draft">draft（預設候選）</option><option value="reviewed">reviewed（人工已覆核）</option><option value="accepted">accepted（人工接受）</option><option value="rejected">rejected（拒絕）</option></select>
+<label for="reviewer">覆核者（accepted 必填）</label><input id="reviewer" placeholder="GitHub 使用者名稱或覆核者識別">
+<label for="reviewedAt">覆核時間（accepted 必填，ISO 8601）</label><input id="reviewedAt" type="datetime-local">
+<label for="notes">覆核備註</label><textarea id="notes" rows="3"></textarea>
+<div class="toolbar"><button id="export" disabled>匯出 JSON</button><button id="clear">清空本章草稿</button></div>
+<div id="message" class="status" role="status">請選擇作品與章節。</div>
+</section>
+<section class="panel">
+<h2 id="chapterTitle">原文章節</h2>
+<p>請直接在原文中反白精確片段。工作台只載入當前選取的一章純文字。</p>
+<div id="source">尚未載入章節。</div>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+const BASE='/tianwu-awakening-wiki/';
+const $=id=>document.getElementById(id);
+let works=[],manifest=[],currentWork=null,currentChapter=null,sourceText='',sourceHash='',records=[];
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slugSafe=s=>/^[A-Za-z0-9._-]+$/.test(s);
+function setMessage(s,bad){$('message').textContent=s;$('message').className='status'+(bad?' danger':'')}
+async function digest(text){const bytes=new TextEncoder().encode(text),hash=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')}
+function fields(){
+ const k=$('kind').value;let html='';
+ if(k==='entity')html='<label>唯一 ID</label><input id="f_id" placeholder="例如 lin-ye"><label>名稱</label><input id="f_name"><label>類型</label><select id="f_type"><option value="character">人物</option><option value="organization">組織</option><option value="place">地點</option><option value="power">力量</option><option value="item">物品</option><option value="species">種族</option><option value="concept">概念</option><option value="other">其他</option></select><label>描述（僅寫原文支持內容）</label><textarea id="f_desc" rows="2"></textarea>';
+ if(k==='fact')html='<label>紀錄 ID</label><input id="f_id" placeholder="例如 lin-ye-level-ch1"><label>主體 ID</label><input id="f_subject"><label>謂詞</label><input id="f_predicate" placeholder="擁有／達到／出生於"><label>客體</label><input id="f_object"><label>確定性</label><select id="f_certainty"><option value="explicit">原文明示</option><option value="strongly_implied">強烈暗示</option><option value="uncertain">不確定</option></select>';
+ if(k==='relation')html='<label>紀錄 ID</label><input id="f_id" placeholder="例如 lin-ye-member-lin-family"><label>來源實體 ID</label><input id="f_source"><label>關係謂詞</label><input id="f_predicate" placeholder="隸屬／師徒／敵對"><label>目標實體 ID</label><input id="f_target"><label>確定性</label><select id="f_certainty"><option value="explicit">原文明示</option><option value="strongly_implied">強烈暗示</option><option value="uncertain">不確定</option></select>';
+ $('fields').innerHTML=html;
+}
+function renderRecords(){$('recordCount').textContent=records.length;$('records').replaceChildren();records.forEach((r,i)=>{const li=document.createElement('li');li.textContent=(r.name||r.predicate||r.id)+' — '+r.evidence[0].quote;const b=document.createElement('button');b.textContent='刪除';b.style.marginLeft='8px';b.style.width='auto';b.onclick=()=>{records.splice(i,1);renderRecords()};li.append(b);$('records').append(li)});$('export').disabled=!currentChapter||!records.length}
+function selectedEvidence(){
+ const sel=window.getSelection();if(!sel||sel.rangeCount===0||sel.isCollapsed)return null;
+ const range=sel.getRangeAt(0),node=$('source').firstChild;
+ if(!node||range.startContainer!==node||range.endContainer!==node)return null;
+ const a=range.startOffset,b=range.endOffset,quote=sourceText.slice(a,b);
+ if(!quote.trim())return null;
+ const start=Array.from(sourceText.slice(0,a)).length,end=start+Array.from(quote).length;
+ return {quote,start,end};
+}
+async function init(){
+ try{
+  works=await fetch(BASE+'novels.json').then(r=>{if(!r.ok)throw Error('作品清單載入失敗');return r.json()});
+  $('work').replaceChildren();works.forEach(w=>{const o=document.createElement('option');o.value=w.id;o.textContent=w.title||w.id;$('work').append(o)});
+  $('work').onchange=loadManifest;await loadManifest();fields();
+ }catch(e){setMessage(e.message,true)}
+}
+async function loadManifest(){
+ currentWork=works.find(w=>w.id===$('work').value)||works[0];if(!currentWork)return;
+ const url=BASE+'novels/'+encodeURIComponent(currentWork.id)+'/data/chapter-manifest.json';
+ try{manifest=await fetch(url).then(r=>{if(!r.ok)throw Error('章節清單載入失敗');return r.json()});$('chapter').replaceChildren();
+ manifest.forEach((c,i)=>{const o=document.createElement('option');o.value=c.slug;o.textContent='第'+(c.n??'?')+'章 '+(c.title||'');$('chapter').append(o)});
+ setMessage('已載入 '+manifest.length+' 筆章節目錄，尚未下載正文。');
+ }catch(e){setMessage(e.message,true)}
+}
+async function loadChapter(){
+ const slug=$('chapter').value;if(!slugSafe(slug)){setMessage('章節 slug 格式錯誤',true);return}
+ currentChapter=manifest.find(c=>c.slug===slug);if(!currentChapter){setMessage('找不到章節 metadata',true);return}
+ try{
+  const url=BASE+'novels/'+encodeURIComponent(currentWork.id)+'/data/chapter-text/'+encodeURIComponent(slug)+'.txt';
+  sourceText=await fetch(url).then(r=>{if(!r.ok)throw Error('章節正文 HTTP '+r.status);return r.text()});
+  sourceHash=await digest(sourceText);$('source').textContent=sourceText;$('chapterTitle').textContent='第'+(currentChapter.n??'?')+'章 '+(currentChapter.title||'');
+  $('sourceInfo').textContent='SHA-256 '+sourceHash+' · '+Array.from(sourceText).length+' 字元 · 僅載入本章';
+  $('add').disabled=false;records=[];renderRecords();setMessage('章節已載入。請反白原文建立證據。');
+ }catch(e){currentChapter=null;setMessage(e.message,true)}
+}
+function addRecord(){
+ if(!currentChapter)return;const ev=selectedEvidence();if(!ev){setMessage('請先在原文區反白一段文字，且選取範圍不可跨節點。',true);return}
+ const k=$('kind').value,id=$('f_id')?.value.trim();if(!id){setMessage('紀錄 ID 不可空白',true);return}
+ let row={id,evidence:[ev]};
+ if(k==='entity'){row={...row,name:$('f_name').value.trim(),type:$('f_type').value,description:$('f_desc').value.trim()};if(!row.name){setMessage('實體名稱不可空白',true);return}records.push({group:'entities',row})}
+ if(k==='fact'){row={...row,subject_id:$('f_subject').value.trim(),predicate:$('f_predicate').value.trim(),object:$('f_object').value.trim(),certainty:$('f_certainty').value};if(!row.subject_id||!row.predicate||!row.object){setMessage('事實主體、謂詞、客體皆必填',true);return}records.push({group:'facts',row})}
+ if(k==='relation'){row={...row,source_id:$('f_source').value.trim(),predicate:$('f_predicate').value.trim(),target_id:$('f_target').value.trim(),certainty:$('f_certainty').value};if(!row.source_id||!row.predicate||!row.target_id){setMessage('關係來源、謂詞、目標皆必填',true);return}records.push({group:'relations',row})}
+ renderRecords();window.getSelection()?.removeAllRanges();setMessage('已加入一筆附原文證據的候選紀錄。');
+}
+async function exportPackage(){
+ if(!currentChapter||!records.length)return;
+ const status=$('reviewStatus').value,reviewer=$('reviewer').value.trim(),local=$('reviewedAt').value;
+ if(status==='accepted'&&(!reviewer||!local)){setMessage('accepted 必須填寫覆核者與覆核時間。',true);return}
+ const pkg={schema_version:'1.0.0',work_id:currentWork.id,chapter:{slug:currentChapter.slug,number:currentChapter.n??null,title:currentChapter.title||'',source_sha256:sourceHash,source_characters:Array.from(sourceText).length},
+ review:{status,reviewer,reviewed_at:local?new Date(local).toISOString():null,notes:$('notes').value},
+ entities:[],facts:[],relations:[]};
+ records.forEach(x=>pkg[x.group].push(x.row));
+ const blob=new Blob([JSON.stringify(pkg,null,2)],{type:'application/json;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=currentWork.id+'-'+currentChapter.slug+'.review.json';a.click();URL.revokeObjectURL(a.href);
+ setMessage('JSON 已匯出。請放入 review-packages/'+currentWork.id+'/ 並提交 PR；匯出不會自動發布正典。');
+}
+$('kind').onchange=fields;$('load').onclick=loadChapter;$('hash').onclick=async()=>{if(!currentChapter)return;sourceHash=await digest(sourceText);$('sourceInfo').textContent='SHA-256 '+sourceHash+' · '+Array.from(sourceText).length+' 字元'};
+$('add').onclick=addRecord;$('export').onclick=exportPackage;$('clear').onclick=()=>{records=[];renderRecords();setMessage('已清空本機工作階段草稿。')};
+init();
+})();
+</script></body></html>
