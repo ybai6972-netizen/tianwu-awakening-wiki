@@ -9,10 +9,12 @@ type PageProps = { params: Promise<{ slug: string }> };
 export default async function WorkDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const safeSlug = encodeURIComponent(slug);
-  const [work, chapterResult] = await Promise.all([
+  const data = await Promise.all([
     apiGet<WorkSummary>(`/works/${safeSlug}`),
     apiGet<{ items: ChapterSummary[] }>(`/works/${safeSlug}/chapters`),
-  ]);
+  ]).then(([work, chapterResult]) => ({ work, chapterResult })).catch(() => null);
+  if (!data) return <main className="site-shell"><nav className="topbar"><Link className="wordmark" href="/">GNLEP</Link><Link href="/works">小說書庫</Link></nav><section className="notice"><h1>作品服務暫時無法使用</h1><p>目前無法連線至作品資料服務，請稍後重新整理。</p></section></main>;
+  const { work, chapterResult } = data;
   if (!work) notFound();
 
   return <main className="site-shell">
