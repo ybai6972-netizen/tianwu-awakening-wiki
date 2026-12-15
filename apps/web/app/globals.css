@@ -41,3 +41,10 @@ h1{font-size:clamp(40px,7vw,76px);line-height:1.15;letter-spacing:.035em;margin:
 .reader-body{font-family:"Noto Serif TC","Songti TC",serif;font-size:19px;line-height:2.15;letter-spacing:.035em;white-space:pre-wrap;overflow-wrap:anywhere;padding:36px 0 56px}
 .chapter-pagination{display:flex;justify-content:space-between;gap:18px;border-top:1px solid var(--line);padding-top:24px;font-size:14px;color:var(--accent-dark)}
 @media(max-width:700px){.site-shell,.reader-shell{padding:20px 18px 40px}.hero-panel{padding:70px 0 60px}.feature-grid,.work-grid{grid-template-columns:1fr}.section-title,.site-footer{align-items:flex-start;flex-direction:column}.chapter-list a{align-items:flex-start;flex-direction:column;gap:5px}.reader-article{margin-top:42px}.reader-body{font-size:17px;line-height:2}}
+
+.search-form{display:flex;align-items:center;gap:10px;margin:0 0 24px;max-width:760px}
+.search-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:13px 18px;color:var(--ink);font:inherit}
+.search-form button{border:0;border-radius:999px;background:var(--accent-dark);color:white;padding:13px 22px;font:inherit;font-weight:700;cursor:pointer}
+.search-form button:hover{background:var(--accent)}
+.search-form>a{font-size:13px;color:var(--muted)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
