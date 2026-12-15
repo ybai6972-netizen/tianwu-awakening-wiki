@@ -7,7 +7,6 @@ on:
       - "apps/**"
       - "package.json"
       - "docker-compose.yml"
-      - "render.yaml"
       - "backend/db/migrations/**"
       - "apps/api/Dockerfile"
       - "apps/web/Dockerfile"
@@ -58,8 +57,6 @@ jobs:
         run: npm run build:web
       - name: Validate Docker Compose configuration
         run: docker compose config --quiet
-      - name: Validate Render Blueprint YAML
-        run: ruby -e 'require "yaml"; YAML.load_file("render.yaml")'
       - name: Build API and Web container images
         run: docker compose build api web
       - name: Run API and web integration smoke tests
