@@ -25,6 +25,10 @@ export default async function WorkDetailPage({ params }: PageProps) {
       <p>{work.author ? `作者：${work.author}` : '作者資料尚未提供'}</p>
       {work.description && <p className="work-description">{work.description}</p>}
     </header>
+    <section className="encyclopedia-banner">
+      <div><p className="eyebrow">CANON KNOWLEDGE</p><h2>作品百科</h2><p>探索人物、能力、物品、勢力與原文證據。</p></div>
+      <Link className="button button-primary" href={`/works/${safeSlug}/encyclopedia`}>進入百科 →</Link>
+    </section>
     <section className="chapter-section">
       <div className="section-title"><h2>章節目錄</h2><span>{chapterResult ? `${chapterResult.items.length} 章` : '暫時無法載入'}</span></div>
       {!chapterResult ? <div className="notice">章節服務暫時無法連線，請稍後重試。</div>
