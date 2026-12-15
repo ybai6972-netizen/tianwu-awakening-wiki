@@ -38,7 +38,7 @@ export class ImportsService {
     return parts;
   }
 
-  async importTxt(file: Express.Multer.File, idempotencyKey?: string) {
+  async importTxt(file: Express.Multer.File, idempotencyKey?: string, rawSlug?: string, rawTitle?: string) {
     if (!idempotencyKey || idempotencyKey.length > 200) {
       throw new BadRequestException('Idempotency-Key header is required (max 200 characters).');
     }
@@ -65,18 +65,24 @@ export class ImportsService {
       if (existing.package_sha256 !== sourceHash) throw new ConflictException('Idempotency key was already used for a different source file.');
       return { replay: true, jobId: existing.id, status: existing.status, report: existing.report };
     }
-    const slug = String((file as any).workSlug || '').trim();
-    const title = String((file as any).workTitle || '').trim();
+    const slug = String(rawSlug || '').trim();
+    const title = String(rawTitle || '').trim();
     if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(slug)) throw new BadRequestException('A valid work slug is required.');
     if (!title || title.length > 300) throw new BadRequestException('A work title is required (max 300 characters).');
 
+    const duplicateWork = await this.db.query('SELECT id FROM works WHERE slug=$1', [slug]);
+    if (duplicateWork.rowCount) throw new ConflictException('Work slug already exists. Import a new source version through the update workflow.');
     const storageRoot = path.resolve(process.env.STORAGE_ROOT || './var/gnlep-storage');
     const workRoot = path.join(storageRoot, slug);
+    const createdPaths: string[] = [];
     const sourceKey = path.join(slug, 'source', sourceHash + '.txt');
     await mkdir(path.join(workRoot, 'source'), { recursive: true });
-    await writeFile(path.join(storageRoot, sourceKey), file.buffer, { flag: 'wx' }).catch(async error => {
+    try {
+      await writeFile(path.join(storageRoot, sourceKey), file.buffer, { flag: 'wx' });
+      createdPaths.push(path.join(storageRoot, sourceKey));
+    } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-    });
+    }
 
     const client = await this.db.pool.connect();
     try {
@@ -113,7 +119,9 @@ export class ImportsService {
         const relativeKey = path.join(slug, 'chapters', String(part.sourceOrder).padStart(6, '0'), bodyHash + '.txt');
         const absolute = path.join(storageRoot, relativeKey);
         await mkdir(path.dirname(absolute), { recursive: true });
-        await writeFile(absolute, bodyBuffer);
+        await writeFile(absolute, bodyBuffer, { flag: 'wx' }).then(() => createdPaths.push(absolute)).catch(error => {
+          if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+        });
         const version = await client.query(
           `INSERT INTO chapter_versions(work_id,chapter_id,version_no,body_sha256,body_storage_key,char_count,byte_count,source_metadata)
            VALUES($1,$2,1,$3,$4,$5,$6,$7::jsonb) RETURNING id`,
@@ -125,7 +133,7 @@ export class ImportsService {
       return { replay: false, jobId: job.rows[0].id, workId, workSlug: slug, status: 'succeeded', publication: 'draft', sourceFile: { filename: file.originalname, sizeBytes: file.size, sha256: sourceHash }, chapterCount: chapters.length, warnings: report.warnings };
     } catch (error) {
       await client.query('ROLLBACK').catch(() => undefined);
-      await rm(workRoot, { recursive: true, force: true }).catch(() => undefined);
+      await Promise.all(createdPaths.map(filePath => rm(filePath, { force: true }).catch(() => undefined)));
       throw error;
     } finally {
       client.release();
