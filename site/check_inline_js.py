@@ -3,9 +3,14 @@ from pathlib import Path
 import re,subprocess,sys,tempfile
 path=Path(sys.argv[1])
 html=path.read_text(encoding="utf-8")
-scripts=re.findall(r"<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script>",html,re.I)
+scripts=re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>",html,re.I)
 if not scripts:
- print("No inline scripts found")
+ print("No inline scripts found; checking external application script separately.")
+ external=re.findall(r"<script\b[^>]*\bsrc=[\"']([^\"']+)[\"'][^>]*>",html,re.I)
+ if not external:
+  print("No script assets found.")
+  raise SystemExit(1)
+ print("External scripts:",", ".join(external))
  raise SystemExit(0)
 for i,source in enumerate(scripts,1):
  with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8",delete=False) as f:
