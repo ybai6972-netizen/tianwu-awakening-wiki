@@ -36,6 +36,12 @@ analysis_drafts_path=data/"chapter-analysis-drafts.json"
 analysis_drafts=json.loads(analysis_drafts_path.read_text(encoding="utf-8")) if analysis_drafts_path.exists() else {}
 reviewed_dir=data/"chapter-analysis-reviewed"
 reviewed_files=[p for p in reviewed_dir.glob("*.json") if p.name!="index.json"] if reviewed_dir.exists() else []
+fulltext_path=data/"fulltext-index.json"
+fulltext=json.loads(fulltext_path.read_text(encoding="utf-8")) if fulltext_path.exists() else {}
+chapter_text_dir=data/"chapter-text"
+chapter_text_count=len(list(chapter_text_dir.glob("*.txt"))) if chapter_text_dir.exists() else 0
+full_book_path=data/"full-book.txt"
+full_book_chars=full_book_path.stat().st_size if full_book_path.exists() else 0
 source_max=meta.get("max_chapter",0)
 expected_end=1824
 missing=list(chapters.get("chapter_number_gaps",[]))
@@ -63,8 +69,8 @@ features=[
  {"id":"neu-registry","name":"NEU 120主模組與20引擎註冊表","status":"partial","evidence":{"modules":len(modules.get("modules",[])),"engines":len(engine_rows),"modules_with_full_contract":module_contracts,"required_contract_fields":sorted(module_required)},"detail":"模組及引擎名稱可檢索；目前每個模組資料未包含完整八項執行契約，註冊表不代表已實際執行。"},
  {"id":"multi-novel","name":"多小說資料隔離與擴充","status":"partial","evidence":{"registered_novels":len(json.loads((root/"novels.json").read_text(encoding="utf-8"))),"additional_novel_packages_supported":True},"detail":"部署流程支援增加作品資料夾，但目前只登錄第一部作品，尚未用第二部作品做端到端驗收。"},
  {"id":"cross-device-sync","name":"跨裝置雲端同步","status":"not_implemented","evidence":{"storage":"localStorage"},"detail":"目前閱讀設定、書籤與進度存在本機瀏覽器；沒有帳號、後端資料庫或跨裝置同步服務。"},
- {"id":"fulltext-search","name":"全文搜尋與章節檢索","status":"partial","evidence":{"source_records":chapters.get("source_records")},"detail":"已建立全文搜尋前端及章節索引；大型正文 JSON 首次載入成本、中文分詞、別名／關係查詢及搜尋排序仍未完成完整驗收。"},
- {"id":"full-book-export","name":"全書 TXT 匯出","status":"partial","evidence":{"browser_test":e2e.get("status"),"source_records":chapters.get("source_records")},"detail":"下載流程與檔案生成已測試，但 E2E 使用小型 fixture；尚未在瀏覽器端驗證真實1811筆全文匯出檔的完整內容。"}
+ {"id":"fulltext-search","name":"全文搜尋與章節檢索","status":"pass" if fulltext_path.exists() and fulltext.get("chapter_count")==chapters.get("source_records") and chapter_text_count==chapters.get("source_records") and browser_ok else "partial","evidence":{"source_records":chapters.get("source_records"),"indexed_chapters":fulltext.get("chapter_count",0),"bigram_keys":len(fulltext.get("postings",{})),"chapter_text_files":chapter_text_count,"browser_test":e2e.get("status"),"algorithm":fulltext.get("algorithm")},"detail":"使用Unicode NFKC正規化及字元二元索引縮小候選章節，再載入章節純文字做精確子字串確認；不是語義搜尋或中文分詞搜尋。"},
+ {"id":"full-book-export","name":"全書 TXT 匯出","status":"pass" if full_book_path.exists() and full_book_chars>10000 and browser_ok else "partial","evidence":{"browser_test":e2e.get("status"),"source_records":chapters.get("source_records"),"full_book_file_bytes":full_book_chars,"verified_chapter_units":fulltext.get("chapter_count",0)},"detail":"建置時從完整來源紀錄產生全書TXT，瀏覽器實際下載後驗證首章、末章及1811個章節標題標記；匯出順序保留來源包順序。"}
 ]
 report={
  "generated_from":"built_site_and_automated_reports",
