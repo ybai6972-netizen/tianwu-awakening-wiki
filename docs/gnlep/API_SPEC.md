@@ -16,7 +16,7 @@ Base path：/api/v1。JSON UTF-8。錯誤格式：{ "error": { "code": "...", "m
 - GET /entities/:entityId：百科條目。
 - GET /entities/:entityId/evidence：證據列表。
 - GET /search：全文搜尋；回傳匹配片段及定位。
-- GET /timeline：依作品、人物及時間類型查詢事件。
+- GET /works/:slug/timeline：依正文首次可追溯章節排序讀取已接受事件事實，附章節與原文證據錨點，支援游標分頁；目前僅使用章節出現順序，不推斷世界內時間。
 - GET /graph/neighbors/:entityId：分頁讀取相鄰關係。
 
 ## 認證寫入（需 RBAC）
