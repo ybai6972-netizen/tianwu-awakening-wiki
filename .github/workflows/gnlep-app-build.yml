@@ -52,6 +52,8 @@ jobs:
         run: npm run build:web
       - name: Validate Docker Compose configuration
         run: docker compose config --quiet
+      - name: Build API and Web container images
+        run: docker compose build api web
       - name: Run API and web integration smoke tests
         env:
           PGPASSWORD: ci-test-password
