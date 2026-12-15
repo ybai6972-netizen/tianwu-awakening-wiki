@@ -13,7 +13,10 @@ def validate_package(package_path: Path, site_root: Path) -> list[str]:
     if not isinstance(slug,str) or not re.fullmatch(r"[A-Za-z0-9._-]+",slug): return errors+[f"{package_path}: invalid chapter.slug"]
     source=site_root/"novels"/work_id/"data"/"chapter-text"/f"{slug}.txt"
     if not source.is_file(): return errors+[f"{package_path}: source chapter not found: {source}"]
-    text=source.read_text(encoding="utf-8"); digest=hashlib.sha256(text.encode("utf-8")).hexdigest()
+    raw=source.read_bytes()
+    try: text=raw.decode("utf-8")
+    except UnicodeDecodeError as exc: return errors+[f"{package_path}: source chapter is not valid UTF-8: {exc}"]
+    digest=hashlib.sha256(raw).hexdigest()
     if chapter.get("source_sha256")!=digest: errors.append(f"{package_path}: source_sha256 mismatch; package is stale or points to altered text")
     if chapter.get("source_characters")!=len(text): errors.append(f"{package_path}: source_characters mismatch")
     ids=set()
