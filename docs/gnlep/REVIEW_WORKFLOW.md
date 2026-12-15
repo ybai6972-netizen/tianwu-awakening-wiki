@@ -58,3 +58,8 @@
 - 正典瀏覽器 Playwright：320、360、375、390、414、768、1024、1280、1440px 全通過；使用空資料與合成接受資料驗證空狀態、實體/事實/關係渲染、搜尋、類型篩選、章節證據跳轉、無水平溢位及無 browser errors。
 - GNLEP contracts/database validation run 49519594314：成功。
 - 本次 CI 看到 accepted package 數量為 0，因此獨立 GitHub APPROVED review API 的正向情境尚未被真實資料觸發；不能把這項整合標成 fully verified。
+
+
+### Approval freshness rule
+
+GitHub review API 驗證不只檢查 reviewer 的最新狀態為 APPROVED，也要求該 review 的 `commit_id` 等於目前 PR head SHA。若 PR 在核准後又有新 commit，舊核准不會被視為對新內容的核准；必須重新審核目前 head。
