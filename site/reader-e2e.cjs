@@ -181,7 +181,7 @@ const assert = require('node:assert/strict');
  await wiki.waitForFunction(()=>document.querySelector('#module-result-M07')?.innerText.includes('PASS'));
  assert.match(await wiki.locator('#module-result-M07').innerText(),/1811/,'M07 runs the live chapter completeness audit');
  await wiki.locator('.neu-domain summary').nth(1).click();
- await wiki.locator('.neu-item summary').filter({hasText:'M12'}).click();
+ await wiki.locator('.neu-item summary').filter({hasText:'M12 分段閱讀'}).click();
  await wiki.locator('button[data-run-module="M12"]').click();
  await wiki.waitForFunction(()=>document.querySelector('#module-result-M12')?.innerText.includes('PASS'));
  assert.match(await wiki.locator('#module-result-M12').innerText(),/115386/,'M12 runs the live line segmentation check');
