@@ -15,14 +15,14 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 
 ## 最新部署驗收
 
-- GitHub Actions Pages 部署與公開 URL smoke test：成功 run 49506658129。
-- Playwright Chromium：桌面 1440px、手機 390px；作品目錄、17 個百科/解析路由、全文搜尋、閱讀器及逐章考據工作台 E2E 均通過。
+- GitHub Actions Pages 部署與公開 URL smoke test：成功 run 49507674830。
+- Playwright Chromium：桌面 1440px、手機 390px；作品目錄、17 個百科/解析路由、全文搜尋、閱讀器及逐章考據工作台 E2E 均通過；瀏覽器匯出的審核包再由 Python 驗證器核對來源 hash、字數及原文 offset。
 - 1,811 個章節頁與 1,811 筆來源正文比較：0 筆正文差異、0 項結構錯誤。
 - 內部連結：27,247 個引用檢查、0 個損壞連結。
 - 功能矩陣最新結果：11 項通過、9 項部分通過、3 項未實作、0 項失敗。
 - NEU 註冊表：120 個主模組、20 個跨系統引擎；契約完整不代表每個模組都已在小說全文實際執行。
 
-**部署與測試紀錄：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49506658129
+**部署與測試紀錄：** https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49507674830
 
 ## 來源完整度限制
 
