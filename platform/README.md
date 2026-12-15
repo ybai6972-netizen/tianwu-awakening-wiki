@@ -32,7 +32,7 @@ The example database password is local-development-only. API health actively pro
 - packages/validators: shared validation exports
 - packages/database: Prisma schema and PostgreSQL migration
 
-This is the executable foundation, not the completed novel platform. The first TXT import endpoint is available at `POST /api/v1/imports/txt` with a required `Idempotency-Key` header and JSON fields `slug`, `title`, `sourceName`, and `text`. It creates a draft work, source-version hash, stored source file, chapter records and immutable chapter versions. Full Skill-bundle validation/commit, auth/RBAC, cloud object storage, search, graph APIs and AI processing remain later implementation work.
+This is the executable foundation, not the completed novel platform. The first TXT import endpoint is available at `POST /api/v1/imports/txt` with required `x-gnlep-admin-token` and `Idempotency-Key` headers and JSON fields `slug`, `title`, `sourceName`, and `text`. Set `GNLEP_ADMIN_TOKEN` in `.env` before running; the Compose fallback is only for local development. It creates a draft work, source-version hash, stored source file, chapter records and immutable chapter versions. Full Skill-bundle validation/commit, auth/RBAC, cloud object storage, search, graph APIs and AI processing remain later implementation work.
 
 ## Run the complete container stack
 ```bash
