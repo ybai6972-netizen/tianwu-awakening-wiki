@@ -1,5 +1,12 @@
 const API_BASE = (process.env.GNLEP_API_URL || 'http://localhost:3001/api/v1').replace(/\/$/, '');
 
+export class ApiUnavailableError extends Error {
+  constructor(message = 'GNLEP API is unavailable') {
+    super(message);
+    this.name = 'ApiUnavailableError';
+  }
+}
+
 export type WorkSummary = {
   id: string;
   slug: string;
@@ -32,14 +39,20 @@ export type ChapterContent = {
 };
 
 export async function apiGet<T>(path: string): Promise<T | null> {
+  let response: Response;
   try {
-    const response = await fetch(`${API_BASE}${path}`, {
+    response = await fetch(`${API_BASE}${path}`, {
       cache: 'no-store',
       signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) return null;
+  } catch {
+    throw new ApiUnavailableError();
+  }
+  if (response.status === 404) return null;
+  if (!response.ok) throw new ApiUnavailableError(`GNLEP API returned HTTP ${response.status}`);
+  try {
     return await response.json() as T;
   } catch {
-    return null;
+    throw new ApiUnavailableError('GNLEP API returned invalid JSON');
   }
 }
