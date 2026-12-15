@@ -32,6 +32,7 @@ services:
       DATABASE_URL: postgresql://gnlep:gnlep_dev_only@postgres:5432/gnlep?schema=public
       REDIS_URL: redis://redis:6379
       STORAGE_ROOT: /data
+      GNLEP_ADMIN_TOKEN: ${GNLEP_ADMIN_TOKEN:-local-dev-only-change-me}
     ports: ["4000:4000"]
     volumes: ["gnlep_source_files:/data"]
     depends_on:
