@@ -75,6 +75,11 @@ jobs:
           curl -fsS http://127.0.0.1:3001/api/v1/health/ready | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['ready'] and d['checks']['postgres']=='ok' and d['checks']['redis']=='ok'"
           curl -fsS 'http://127.0.0.1:3001/api/v1/works?limit=10' | python3 -c "import json,sys; d=json.load(sys.stdin); assert any(x['slug']=='integration-fixture' for x in d['items'])"
           printf '小說前言\n前言內容。\n第1章：開端\n主角登場。\n第2章：相遇\n兩人相遇。\n' > /tmp/gnlep-import-fixture.txt
+          UNAUTHORIZED_STATUS=$(curl -sS -o /tmp/gnlep-unauthorized.json -w '%{http_code}' -X POST http://127.0.0.1:3001/api/v1/admin/imports \
+            -H 'x-gnlep-admin-token: wrong-token' -H 'idempotency-key: ci-unauthorized-v1' \
+            -F 'slug=unauthorized-work' -F 'title=Unauthorized' -F 'file=@/tmp/gnlep-import-fixture.txt;type=text/plain')
+          test "$UNAUTHORIZED_STATUS" = "401"
+
           IMPORT_STATUS=$(curl -sS -o /tmp/gnlep-import-report.json -w '%{http_code}' -X POST http://127.0.0.1:3001/api/v1/admin/imports \
             -H 'x-gnlep-admin-token: ci-test-admin-token' \
             -H 'idempotency-key: ci-import-fixture-v1' \
@@ -116,5 +121,12 @@ jobs:
           echo $! > /tmp/gnlep-web.pid
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/tmp/gnlep-home.html && break || sleep 2; done
           grep -q 'API 已連線' /tmp/gnlep-home.html
-          echo "API health, PostgreSQL read, Redis readiness, and Next.js live API integration passed."
+          curl -fsS http://127.0.0.1:3000/works > /tmp/gnlep-works.html
+          grep -q 'CI 匯入測試作品' /tmp/gnlep-works.html
+          curl -fsS http://127.0.0.1:3000/works/ci-imported-work > /tmp/gnlep-work-detail.html
+          grep -q '第1章：開端' /tmp/gnlep-work-detail.html
+          curl -fsS http://127.0.0.1:3000/works/ci-imported-work/read/1 > /tmp/gnlep-reader.html
+          grep -q '主角登場。' /tmp/gnlep-reader.html
+          grep -q '正文 SHA-256' /tmp/gnlep-reader.html
+          echo "API health, auth rejection, PostgreSQL/Redis readiness, import, catalog, work detail and reader routes passed."
           kill "$(cat /tmp/gnlep-web.pid)" "$(cat /tmp/gnlep-api.pid)" 2>/dev/null || true
