@@ -68,7 +68,7 @@ jobs:
         run: |
           npm run migrate
           npm run migrate
-          psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "DO \\$\\$ BEGIN IF (SELECT count(*) FROM schema_migrations) <> 2 THEN RAISE EXCEPTION 'migration runner did not record both versions'; END IF; END \\$\\$;"
+          psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c 'DO $$ BEGIN IF (SELECT count(*) FROM schema_migrations) <> 2 THEN RAISE EXCEPTION ''migration runner did not record both versions''; END IF; END $$;'
           psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "INSERT INTO works(slug,title,status,license_status) VALUES ('integration-fixture','GNLEP integration fixture','published','authorized')"
           npm run start:api > /tmp/gnlep-api.log 2>&1 &
           echo $! > /tmp/gnlep-api.pid
