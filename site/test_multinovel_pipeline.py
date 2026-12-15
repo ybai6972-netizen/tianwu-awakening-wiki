@@ -45,10 +45,10 @@ class MultiNovelPipelineTests(unittest.TestCase):
             write_json(root / "novels.json", [{
                 "id": work_id, "title": "第二部作品",
                 "href": f"/tianwu-awakening-wiki/novels/{work_id}/",
+            }])
             assets = root / "assets"
             assets.mkdir(parents=True, exist_ok=True)
             shutil.copy2(SITE / "immersive-reader.js", assets / "immersive-reader.js")
-            }])
 
             def run(script, *args):
                 result = subprocess.run([sys.executable, str(SITE / script), str(root), *args], capture_output=True, text=True)
