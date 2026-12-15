@@ -13,7 +13,7 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 - 搜尋：NFKC 正規化 + 字元二元索引定位候選，再延遲載入單章純文字做精確子字串驗證；入口不會一次下載整本 chapters.json。
 - 逐章考據工作台：https://ybai6972-netizen.github.io/tianwu-awakening-wiki/curator.html；一次載入一章、選取原文證據、建立實體/事實/關係候選，匯出帶有 SHA-256 與字元 offset 的審核 JSON；不會直接寫入 GitHub 或自動發布正典。
 - TXT 匯入工作台：https://ybai6972-netizen.github.io/tianwu-awakening-wiki/import.html；在瀏覽器本機解析 UTF-8 TXT、切分章節、計算原檔與逐章 SHA-256，匯出版本化 JSON；檔案不會自動上傳，必須經 GitHub PR 驗證與審核後才可納入正式資料。
-- 原始 TXT 匯入包驗證：匯出包包含原始位元組 Base64、來源 SHA-256、逐章 SHA-256 與來源 byte offsets；GitHub Actions 使用 `site/validate_source_imports.py` 驗證來源完整性及章節正文對應，不會因為雜湊通過就自動公開。
+- 原始 TXT 匯入包驗證：匯出包包含原始位元組 Base64、來源 SHA-256、逐章 SHA-256 與來源 byte offsets；GitHub Actions 使用 `site/validate_source_imports.py` 驗證來源完整性及章節正文對應，不會因為雜湊通過就自動公開。 章節正文不在 JSON 內重複保存，而由驗證器根據來源 byte offsets 還原核對；單檔上限 60 MiB，避免匯出超過 GitHub 單檔限制。公開 Repository 僅能提交已取得公開授權的全文。
 
 ## 最新部署驗收
 
