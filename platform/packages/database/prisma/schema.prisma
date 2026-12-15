@@ -8,17 +8,54 @@ datasource db {
 }
 
 model Work {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  slug        String    @unique
-  title       String
-  description String?
-  status      String    @default("draft")
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
-  chapters    Chapter[]
-  entities    Entity[]
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug           String              @unique
+  title          String
+  description    String?
+  status         String              @default("draft")
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  chapters       Chapter[]
+  entities       Entity[]
+  sourceVersions WorkSourceVersion[]
+  importJobs     ImportJob[]
+  skillBundles   SkillBundle[]
 
   @@map("works")
+}
+
+model WorkSourceVersion {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workId         String        @map("work_id") @db.Uuid
+  versionNumber  Int           @map("version_number")
+  sourceName     String        @map("source_name")
+  sourceSha256   String        @map("source_sha256") @db.Char(64)
+  status         String        @default("received")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  work           Work          @relation(fields: [workId], references: [id], onDelete: Restrict)
+  files          SourceFile[]
+  analysisRuns   AnalysisRun[]
+  importJobs     ImportJob[]
+
+  @@unique([workId, versionNumber])
+  @@unique([workId, sourceSha256])
+  @@map("work_source_versions")
+}
+
+model SourceFile {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceVersionId String           @map("source_version_id") @db.Uuid
+  path            String
+  mediaType       String           @map("media_type")
+  byteSize        BigInt           @map("byte_size")
+  sha256          String           @db.Char(64)
+  storageKey      String           @map("storage_key")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  sourceVersion   WorkSourceVersion @relation(fields: [sourceVersionId], references: [id], onDelete: Restrict)
+
+  @@unique([sourceVersionId, path])
+  @@index([sha256])
+  @@map("source_files")
 }
 
 model Chapter {
@@ -37,43 +74,186 @@ model Chapter {
 }
 
 model ChapterVersion {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  chapterId     String   @map("chapter_id") @db.Uuid
-  versionNumber Int      @map("version_number")
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  chapterId     String           @map("chapter_id") @db.Uuid
+  versionNumber Int              @map("version_number")
   title         String
-  sourceSha256  String   @map("source_sha256") @db.Char(64)
+  sourceSha256  String           @map("source_sha256") @db.Char(64)
   body          String
-  charCount     Int      @map("char_count")
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  chapter       Chapter  @relation(fields: [chapterId], references: [id], onDelete: Restrict)
+  charCount     Int              @map("char_count")
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  chapter       Chapter          @relation(fields: [chapterId], references: [id], onDelete: Restrict)
+  segments      ChapterSegment[]
+  evidenceSpans EvidenceSpan[]
 
   @@unique([chapterId, versionNumber])
+  @@index([sourceSha256])
   @@map("chapter_versions")
 }
 
+model ChapterSegment {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  chapterVersionId String        @map("chapter_version_id") @db.Uuid
+  ordinal          Int
+  startOffset      Int           @map("start_offset")
+  endOffset        Int           @map("end_offset")
+  content          String
+  contentSha256    String        @map("content_sha256") @db.Char(64)
+  chapterVersion  ChapterVersion @relation(fields: [chapterVersionId], references: [id], onDelete: Restrict)
+
+  @@unique([chapterVersionId, ordinal])
+  @@index([chapterVersionId, startOffset, endOffset])
+  @@map("chapter_segments")
+}
+
 model Entity {
-  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  workId         String   @map("work_id") @db.Uuid
-  entityType     String   @map("entity_type")
-  normalizedSlug String   @map("normalized_slug")
-  canonicalName  String   @map("canonical_name")
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  work           Work     @relation(fields: [workId], references: [id], onDelete: Restrict)
+  id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workId           String               @map("work_id") @db.Uuid
+  entityType       String               @map("entity_type")
+  normalizedSlug   String               @map("normalized_slug")
+  canonicalName    String               @map("canonical_name")
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  work             Work                 @relation(fields: [workId], references: [id], onDelete: Restrict)
+  aliases          EntityAlias[]
+  facts            EntityFact[]
+  relationshipsOut EntityRelationship[] @relation("RelationshipFrom")
+  relationshipsIn  EntityRelationship[] @relation("RelationshipTo")
+  evidenceSpans    EvidenceSpan[]
 
   @@unique([workId, normalizedSlug])
   @@index([workId, entityType])
   @@map("entities")
 }
 
+model EntityAlias {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entityId  String   @map("entity_id") @db.Uuid
+  alias     String
+  normalized String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  entity    Entity   @relation(fields: [entityId], references: [id], onDelete: Restrict)
+
+  @@unique([entityId, normalized])
+  @@index([normalized])
+  @@map("entity_aliases")
+}
+
+model EvidenceSpan {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  chapterVersionId String         @map("chapter_version_id") @db.Uuid
+  entityId         String?        @map("entity_id") @db.Uuid
+  startOffset      Int            @map("start_offset")
+  endOffset        Int            @map("end_offset")
+  quoteText        String          @map("quote_text")
+  quoteSha256      String          @map("quote_sha256") @db.Char(64)
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  chapterVersion   ChapterVersion  @relation(fields: [chapterVersionId], references: [id], onDelete: Restrict)
+  entity           Entity?         @relation(fields: [entityId], references: [id], onDelete: Restrict)
+  facts            EntityFact[]
+  relationships    EntityRelationship[]
+
+  @@index([chapterVersionId, startOffset, endOffset])
+  @@index([entityId])
+  @@map("evidence_spans")
+}
+
+model EntityFact {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectEntityId String       @map("subject_entity_id") @db.Uuid
+  evidenceSpanId  String       @map("evidence_span_id") @db.Uuid
+  factType        String       @map("fact_type")
+  value           Json
+  validFrom       Int?         @map("valid_from")
+  validTo         Int?         @map("valid_to")
+  confidence      Decimal      @default(1.0) @db.Decimal(5,4)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  subject         Entity       @relation(fields: [subjectEntityId], references: [id], onDelete: Restrict)
+  evidence        EvidenceSpan @relation(fields: [evidenceSpanId], references: [id], onDelete: Restrict)
+
+  @@index([subjectEntityId, factType])
+  @@index([evidenceSpanId])
+  @@map("entity_facts")
+}
+
+model EntityRelationship {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fromEntityId    String       @map("from_entity_id") @db.Uuid
+  toEntityId      String       @map("to_entity_id") @db.Uuid
+  evidenceSpanId  String       @map("evidence_span_id") @db.Uuid
+  relationType    String       @map("relation_type")
+  properties      Json         @default("{}")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  fromEntity      Entity       @relation("RelationshipFrom", fields: [fromEntityId], references: [id], onDelete: Restrict)
+  toEntity        Entity       @relation("RelationshipTo", fields: [toEntityId], references: [id], onDelete: Restrict)
+  evidence        EvidenceSpan @relation(fields: [evidenceSpanId], references: [id], onDelete: Restrict)
+
+  @@unique([fromEntityId, toEntityId, relationType, evidenceSpanId])
+  @@index([fromEntityId, relationType])
+  @@index([toEntityId, relationType])
+  @@map("entity_relationships")
+}
+
 model AnalysisRun {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  workId          String   @map("work_id") @db.Uuid
-  sourceVersionId String   @map("source_version_id") @db.Uuid
-  skillVersion    String   @map("skill_version")
-  schemaVersion   String   @map("schema_version")
-  status          String   @default("queued")
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workId          String           @map("work_id") @db.Uuid
+  sourceVersionId String           @map("source_version_id") @db.Uuid
+  skillVersion    String           @map("skill_version")
+  schemaVersion   String           @map("schema_version")
+  status          String           @default("queued")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  sourceVersion   WorkSourceVersion @relation(fields: [sourceVersionId], references: [id], onDelete: Restrict)
+  artifacts       AnalysisArtifact[]
 
   @@index([workId, createdAt])
+  @@index([sourceVersionId, status])
   @@map("analysis_runs")
+}
+
+model AnalysisArtifact {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  analysisRunId String      @map("analysis_run_id") @db.Uuid
+  artifactType  String      @map("artifact_type")
+  schemaVersion String      @map("schema_version")
+  storageKey    String      @map("storage_key")
+  sha256        String      @db.Char(64)
+  recordCount   Int         @default(0) @map("record_count")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  analysisRun   AnalysisRun @relation(fields: [analysisRunId], references: [id], onDelete: Restrict)
+
+  @@index([analysisRunId, artifactType])
+  @@map("analysis_artifacts")
+}
+
+model SkillBundle {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workId        String   @map("work_id") @db.Uuid
+  skillId       String   @map("skill_id")
+  skillVersion  String   @map("skill_version")
+  schemaVersion String   @map("schema_version")
+  manifestSha256 String  @map("manifest_sha256") @db.Char(64)
+  status        String   @default("validated")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  work          Work     @relation(fields: [workId], references: [id], onDelete: Restrict)
+
+  @@unique([workId, skillId, skillVersion, manifestSha256])
+  @@map("skill_bundles")
+}
+
+model ImportJob {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workId          String            @map("work_id") @db.Uuid
+  sourceVersionId String?           @map("source_version_id") @db.Uuid
+  idempotencyKey  String            @map("idempotency_key")
+  status          String            @default("queued")
+  stage           String            @default("received")
+  errorCode       String?           @map("error_code")
+  errorMessage    String?           @map("error_message")
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  work            Work              @relation(fields: [workId], references: [id], onDelete: Restrict)
+  sourceVersion   WorkSourceVersion? @relation(fields: [sourceVersionId], references: [id], onDelete: Restrict)
+
+  @@unique([workId, idempotencyKey])
+  @@index([status, createdAt])
+  @@map("import_jobs")
 }
