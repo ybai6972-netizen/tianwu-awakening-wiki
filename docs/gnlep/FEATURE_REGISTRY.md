@@ -54,4 +54,4 @@
 
 | F-044 | Pull Request 預發布驗收 | implemented | .github/workflows/pages.yml 已加入 pull_request 觸發；build、章節稽核、連結檢查與 Playwright E2E 執行於 PR，deploy job 限制 main push/手動主分支；尚未建立實際測試 PR，也未設定 branch protection 強制審核 |
 
-| F-045 | 逐章考據工作台與證據審核包 | deployed | `/curator.html` 已發布；單章載入、證據選取、候選建立、accepted 欄位防呆及 JSON 匯出通過 Playwright；5 個 Python 單元測試通過；正式站 curator HTML/schema/curator-E2E-report 與 feature-audit smoke test 通過 run 49506658129。匯出仍需 PR 提交，不會自動發布正典。 |
+| F-045 | 逐章考據工作台與證據審核包 | deployed | `/curator.html` 已發布；單章載入、證據選取、候選建立、accepted 欄位防呆及 JSON 匯出通過 Playwright；5 個 Python 單元測試通過；正式站 curator HTML/schema/curator-E2E-report 與 feature-audit smoke test 通過 run 49507674830。瀏覽器實際匯出的 1 份審核包另由 Python 驗證器完成來源 SHA-256、字元數及 quote/offset 交叉驗證；6 個 Python 單元測試通過。匯出仍需 PR 提交，不會自動發布正典。 |
