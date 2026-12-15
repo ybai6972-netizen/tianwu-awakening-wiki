@@ -34,5 +34,11 @@ This initial registry records requirements only; no feature is marked operationa
 | ADMIN-001 | Admin | Review and publish console | 8 | planned | reviewer workflow E2E |
 | OPS-001 | Ops | Metrics/logs/traces and alerting | 9 | planned | synthetic alert and trace |
 | OPS-002 | Ops | Backup/restore and disaster recovery | 10 | planned | restore drill and checksum verification |
-
-Update this table only with implementation links, test run IDs, deployment IDs and dated evidence. Do not change status based on code presence alone.
+| UX-001 | UX | Desktop/mobile capability parity standard | 1 | implemented | `docs/gnlep/DEVICE_PARITY.md`; responsive foundation CSS committed; full parity E2E is a release gate and remains pending |
+ 
+## Registry rules
+- Every user-facing feature has `device_parity: required`.
+- Every feature links desktop and mobile E2E test IDs.
+- A desktop-only pass is insufficient for tested/accepted status.
+- Update status only with implementation links, test run IDs, deployment IDs and dated evidence.
+- Do not change status based on code presence alone.
