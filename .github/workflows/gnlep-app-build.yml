@@ -93,6 +93,10 @@ jobs:
           assert len(d['sourceFile']['sha256'])==64
           PY
           psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF (SELECT count(*) FROM chapters c JOIN works w ON w.id=c.work_id WHERE w.slug='ci-imported-work') <> 2 THEN RAISE EXCEPTION 'TXT chapter import count mismatch'; END IF; IF (SELECT count(*) FROM source_files sf JOIN works w ON w.id=sf.work_id WHERE w.slug='ci-imported-work') <> 1 THEN RAISE EXCEPTION 'Source file registry missing'; END IF; END \$\$;"
+          psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "UPDATE works SET status='published',license_status='authorized' WHERE slug='ci-imported-work'"
+          curl -fsS http://127.0.0.1:3001/api/v1/works/ci-imported-work/chapters | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==2 and d['items'][0]['source_order']==1 and d['items'][1]['source_order']==2"
+          curl -fsS http://127.0.0.1:3001/api/v1/works/ci-imported-work/chapters/1/content | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['title']=='第1章：開端' and '主角登場。' in d['body'] and len(d['bodySha256'])==64"
+          curl -fsS http://127.0.0.1:3001/api/v1/works/ci-imported-work/chapters/2/content | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['title']=='第2章：相遇' and '兩人相遇。' in d['body']"
           npm run start:web > /tmp/gnlep-web.log 2>&1 &
           echo $! > /tmp/gnlep-web.pid
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/tmp/gnlep-home.html && break || sleep 2; done
