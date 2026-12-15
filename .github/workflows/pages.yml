@@ -281,7 +281,7 @@ jobs:
           assert d["counts"]["entities"] == len(d["entities"])
           PY
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/canon-e2e-report.json" -o /tmp/canon-e2e-report.json
-          python3 -c 'import json; d=json.load(open("/tmp/canon-e2e-report.json",encoding="utf-8")); assert d["status"]=="passed" and d["viewports"]==[320,390,768,1440]'
+          python3 -c 'import json; d=json.load(open("/tmp/canon-e2e-report.json",encoding="utf-8")); assert d["status"]=="passed" and d["viewports"]==[320,360,375,390,414,768,1024,1280,1440]'
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/review-package.schema.json" -o /tmp/review-package.schema.json
           grep -q \"schema_version\" /tmp/review-package.schema.json
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/curator-e2e-report.json" -o /tmp/curator-e2e-report.json
