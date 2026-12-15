@@ -23,9 +23,14 @@ def build(site_root: Path, package_dir: Path) -> dict:
     facts: dict[tuple[str,str],dict]={}
     relations: dict[tuple[str,str],dict]={}
     for path in sorted(package_dir.rglob("*.json")) if package_dir.exists() else []:
-        errors.extend(validate_package(path,site_root))
+        package_errors=validate_package(path,site_root)
+        if package_errors:
+            errors.extend(package_errors)
+            continue
         try: pkg=json.loads(path.read_text(encoding="utf-8"))
-        except Exception: continue
+        except Exception as exc:
+            errors.append(f"{path}: unable to read validated package: {exc}")
+            continue
         if (pkg.get("review") or {}).get("status")!="accepted":
             continue
         work_id=pkg["work_id"]
