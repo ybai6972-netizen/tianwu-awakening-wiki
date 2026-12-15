@@ -1,5 +1,6 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 (async()=>{
  const browser=await chromium.launch({headless:true});
  const errors=[];
@@ -30,6 +31,7 @@ const assert = require('node:assert/strict');
    await page.close();
   }
   assert.deepEqual(errors,[],'portal must not throw browser errors');
+  fs.writeFileSync('_site/portal-e2e-report.json',JSON.stringify({status:'passed',viewports:[1440,390],suites:['catalog','16 wiki routes','responsive layout','lazy exact full-text search','no full-book chapters.json request']},null,2));
   console.log('Portal E2E passed: desktop/mobile layout, catalog, 16 wiki routes, lazy exact full-text search.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
