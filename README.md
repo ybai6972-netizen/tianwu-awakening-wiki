@@ -11,6 +11,7 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 - 作品百科：人物/組織/地點/力量候選索引、世界觀/物品/事件/時間線/伏筆/謎團/圖譜、逐章解析、完整度稽核、NEU 模組註冊表。
 - 章節閱讀：目前保留 1,811 個章節頁、原文、閱讀器、字體、書籤、閱讀歷史、閱讀進度與 TXT 匯出。
 - 搜尋：NFKC 正規化 + 字元二元索引定位候選，再延遲載入單章純文字做精確子字串驗證；入口不會一次下載整本 chapters.json。
+- 逐章考據工作台：一次載入一章、選取原文證據、建立實體/事實/關係候選，匯出帶有 SHA-256 與字元 offset 的審核 JSON；不會直接寫入 GitHub 或自動發布正典。
 
 ## 最新部署驗收
 
@@ -52,6 +53,7 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 - [開發階段狀態與 CI 證據](docs/gnlep/PHASE_STATUS.md)
 - [GitHub-only 部署策略](docs/gnlep/DEPLOYMENT.md)
 - [貢獻與資料發布流程](docs/gnlep/CONTRIBUTING.md)
+- [逐章考據與正典審核流程](docs/gnlep/REVIEW_WORKFLOW.md)
 
 ## 本機動態 API/Web 開發環境（不是 Pages 生產環境）
 
