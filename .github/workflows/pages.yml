@@ -207,6 +207,8 @@ jobs:
           node site/reader-e2e.cjs
           node site/portal-e2e.cjs
           node site/curator-e2e.cjs
+          python3 site/validate_review_packages.py _site _site/curator-review-e2e
+          rm -rf _site/curator-review-e2e
           python3 site/audit_feature_matrix.py _site
           kill "$(cat /tmp/nxb-http.pid)" || true
 
