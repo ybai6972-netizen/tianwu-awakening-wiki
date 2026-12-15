@@ -1,4 +1,6 @@
 import "reflect-metadata";
+import { config } from "dotenv";
+config({ path: process.env.ENV_FILE ?? "../../.env" });
 import { NestFactory } from "@nestjs/core";
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
 import { AppModule } from "./app.module";
