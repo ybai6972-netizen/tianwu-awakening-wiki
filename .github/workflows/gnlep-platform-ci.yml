@@ -89,6 +89,26 @@ jobs:
         run: |
           set -euo pipefail
           PGPASSWORD=gnlep_ci_only psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "UPDATE works SET status='published' WHERE slug='ci-txt-import';"
+          PGPASSWORD=gnlep_ci_only psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO entities (work_id, entity_type, normalized_slug, canonical_name)
+          SELECT id, 'character', 'ci-hero', 'CI 主角' FROM works WHERE slug='ci-txt-import';
+          INSERT INTO entity_aliases (entity_id, alias, normalized)
+          SELECT id, '主角', '主角' FROM entities
+          WHERE normalized_slug='ci-hero' AND work_id=(SELECT id FROM works WHERE slug='ci-txt-import');
+          INSERT INTO evidence_spans (chapter_version_id, entity_id, start_offset, end_offset, quote_text, quote_sha256)
+          SELECT cv.id, e.id, 0, char_length('更新後第一章正文。'), '更新後第一章正文。', repeat('a',64)
+          FROM chapter_versions cv
+          JOIN chapters c ON c.id=cv.chapter_id
+          JOIN works w ON w.id=c.work_id
+          JOIN entities e ON e.work_id=w.id
+          WHERE w.slug='ci-txt-import' AND e.normalized_slug='ci-hero'
+            AND c.ordinal=1 AND cv.version_number=c.current_version;
+          INSERT INTO entity_facts (subject_entity_id, evidence_span_id, fact_type, value)
+          SELECT e.id, es.id, 'identity', jsonb_build_object('role','主角')
+          FROM entities e JOIN evidence_spans es ON es.entity_id=e.id
+          WHERE e.normalized_slug='ci-hero' AND e.work_id=(SELECT id FROM works WHERE slug='ci-txt-import');
+          INSERT INTO works (slug, title, status) VALUES ('ci-draft-work', 'CI Draft Work', 'draft');
+          SQL
           node apps/api/dist/main.js > /tmp/gnlep-reader-api.log 2>&1 &
           API_PID=$!
           trap 'status=$?; if [ "$status" -ne 0 ]; then cat /tmp/gnlep-reader-api.log; fi; kill "$API_PID" 2>/dev/null || true; exit "$status"' EXIT
