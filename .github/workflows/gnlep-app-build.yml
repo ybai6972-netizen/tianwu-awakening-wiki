@@ -144,7 +144,7 @@ jobs:
               VALUES(wid,event_fact_id,cid2,cvid2,0,5,'兩人相遇。',encode(digest('兩人相遇。','sha256'),'hex'),'direct');
           END $$;
           SQL
-          curl -fsS 'http://127.0.0.1:3001/api/v1/works/ci-imported-work/entities' | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==2"
+          curl -fsS 'http://127.0.0.1:3001/api/v1/works/ci-imported-work/entities' | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==3 and any(x['entity_type']=='event' and x['slug']=='first-meeting' for x in d['items'])"
           curl -fsS 'http://127.0.0.1:3001/api/v1/works/ci-imported-work/entities/test-protagonist' > /tmp/gnlep-entity.json
           python3 - <<'PY'
           import json
