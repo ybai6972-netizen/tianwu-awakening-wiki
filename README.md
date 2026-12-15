@@ -12,6 +12,7 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 - 章節閱讀：目前保留 1,811 個章節頁、原文、閱讀器、字體、書籤、閱讀歷史、閱讀進度與 TXT 匯出。
 - 搜尋：NFKC 正規化 + 字元二元索引定位候選，再延遲載入單章純文字做精確子字串驗證；入口不會一次下載整本 chapters.json。
 - 逐章考據工作台：https://ybai6972-netizen.github.io/tianwu-awakening-wiki/curator.html；一次載入一章、選取原文證據、建立實體/事實/關係候選，匯出帶有 SHA-256 與字元 offset 的審核 JSON；不會直接寫入 GitHub 或自動發布正典。
+- TXT 匯入工作台：https://ybai6972-netizen.github.io/tianwu-awakening-wiki/import.html；在瀏覽器本機解析 UTF-8 TXT、切分章節、計算原檔與逐章 SHA-256，匯出版本化 JSON；檔案不會自動上傳，必須經 GitHub PR 驗證與審核後才可納入正式資料。
 
 ## 最新部署驗收
 
