@@ -55,3 +55,8 @@
 | F-044 | Pull Request 預發布驗收 | implemented | .github/workflows/pages.yml 已加入 pull_request 觸發；build、章節稽核、連結檢查與 Playwright E2E 執行於 PR，deploy job 限制 main push/手動主分支；尚未建立實際測試 PR，也未設定 branch protection 強制審核 |
 
 | F-045 | 逐章考據工作台與證據審核包 | deployed | `/curator.html` 已發布；單章載入、證據選取、候選建立、accepted 欄位防呆及 JSON 匯出通過 Playwright；6 個 Python 單元測試通過；正式站 curator HTML/schema/curator-E2E-report 與 feature-audit smoke test 通過 run 49507674830。瀏覽器實際匯出的 1 份審核包另由 Python 驗證器完成來源 SHA-256、字元數及 quote/offset 交叉驗證；6 個 Python 單元測試通過。匯出仍需 PR 提交，不會自動發布正典。 |
+
+
+| F-046 | Accepted canon 靜態索引建置 | implemented | `site/build_accepted_canon.py` 僅將通過原文雜湊/引文驗證的 accepted review packages 彙整成逐作品 `accepted-canon.json`；draft/reviewed/rejected 不發布；重複 ID、實體定義衝突、無效關係端點會阻止建置。待 CI 全流程通過。 |
+| F-047 | Accepted package 獨立 PR 審核閘門 | implemented | `site/check_accepted_package_approval.py` 讀取 GitHub PR 最新 review，要求 package reviewer 有非 PR 作者的有效 APPROVED review；latest review wins。待 Actions 權限與 PR 測試驗收。 |
+| F-048 | 正典資料庫瀏覽介面 | implemented | `site/canon.html` 支援作品選擇、全文字串篩選、實體/事實/關係分類、來源證據與章節跳轉；新增 320/390/768/1440px Playwright E2E，待 CI 通過。 |
