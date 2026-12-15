@@ -32,7 +32,7 @@ export class ImportsService {
         sourceOrder: i + 1,
         numberLabel: number,
         title,
-        body: source.slice(bodyStart, end),
+        body: (i === 0 ? source.slice(0, match.index ?? 0) : '') + source.slice(bodyStart, end),
       });
     }
     return parts;
