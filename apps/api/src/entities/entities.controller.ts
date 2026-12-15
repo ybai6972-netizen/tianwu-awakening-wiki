@@ -1,4 +1,4 @@
-import { Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -152,4 +152,59 @@ export class EntitiesController {
     }
     return { items: result.rows };
   }
+  @Get('works/:slug/timeline')
+  async timeline(
+    @Param('slug') slug: string,
+    @Query('limit') rawLimit?: string,
+    @Query('cursor') rawCursor?: string,
+  ) {
+    const limit = Math.min(Math.max(Number(rawLimit || 50), 1), 100);
+    let cursorOrder: number | null = null;
+    let cursorSlug: string | null = null;
+    let cursorFactId: string | null = null;
+    if (rawCursor) {
+      try {
+        const decoded = Buffer.from(rawCursor, 'base64url').toString('utf8').split('|');
+        const order = Number(decoded[0]);
+        if (decoded.length !== 3 || !Number.isSafeInteger(order) || order < 0 || !/^[a-z0-9][a-z0-9-]{1,62}$/.test(decoded[1]) || !UUID_RE.test(decoded[2])) {
+          throw new Error('invalid cursor');
+        }
+        cursorOrder = order;
+        cursorSlug = decoded[1];
+        cursorFactId = decoded[2];
+      } catch {
+        throw new BadRequestException('Invalid timeline cursor.');
+      }
+    }
+    const result = await this.db.query(
+      `SELECT e.id AS entity_id, e.slug AS entity_slug, e.canonical_name AS event_name,
+              f.id AS fact_id, f.predicate, f.value, f.epistemic, f.confidence,
+              c.source_order, c.chapter_number_label, c.title AS chapter_title,
+              ev.quote, ev.quote_sha256, ev.start_offset, ev.end_offset
+       FROM works w
+       JOIN entities e ON e.work_id=w.id AND e.entity_type='event' AND e.canon_status='accepted'
+       JOIN entity_facts f ON f.entity_id=e.id AND f.review='accepted'
+       LEFT JOIN LATERAL (
+         SELECT span.chapter_id, span.quote, span.quote_sha256, span.start_offset, span.end_offset
+         FROM evidence_spans span
+         WHERE span.fact_id=f.id AND span.work_id=f.work_id
+         ORDER BY span.start_offset
+         LIMIT 1
+       ) ev ON TRUE
+       JOIN chapters c ON c.id=COALESCE(f.valid_from_chapter_id,ev.chapter_id)
+       WHERE w.slug=$1 AND w.status='published' AND w.license_status='authorized'
+         AND ($2::int IS NULL OR (c.source_order,e.slug,f.id) > ($2::int,$3::text,$4::uuid))
+       ORDER BY c.source_order,e.slug,f.id
+       LIMIT $5`,
+      [slug, cursorOrder, cursorSlug, cursorFactId, limit + 1],
+    );
+    const hasMore = result.rows.length > limit;
+    const items = result.rows.slice(0, limit);
+    const last = items[items.length - 1];
+    const nextCursor = hasMore && last
+      ? Buffer.from(`${last.source_order}|${last.entity_slug}|${last.fact_id}`, 'utf8').toString('base64url')
+      : null;
+    return { items, nextCursor };
+  }
+
 }
