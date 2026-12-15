@@ -39,8 +39,8 @@ GNLEP 已採用 **GitHub-only** 方式發布公開靜態平台：GitHub Reposito
 ## 最新正典發布流程 CI（2026-12-15）
 
 - Draft PR #2： https://github.com/ybai6972-netizen/tianwu-awakening-wiki/pull/2
-- Pages PR build：成功 run 49520499840。
-- GNLEP contracts/database validation：成功 run 49519594314。
+- Pages PR build：成功 run 49522216455。
+- GNLEP contracts/database validation：成功 run 49522216424。
 - Review package validator：9 tests passed；accepted canon builder：4 tests passed；PR approval logic：4 tests passed，且審核必須針對目前 PR head SHA。
 - 正典頁 Playwright：320 / 360 / 375 / 390 / 414 / 768 / 1024 / 1280 / 1440px 全部通過；同時使用合成測試資料驗證實體/事實/關係渲染、搜尋、類型篩選與證據章節連結。
 - 目前 accepted packages / entities / facts / relations 均為 0；空狀態正確，不代表全書正典解析已完成。
