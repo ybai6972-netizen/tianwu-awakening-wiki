@@ -69,11 +69,17 @@ export class EntitiesController {
         `SELECT r.relation_type, r.description, r.source_entity_id, r.target_entity_id,
                 CASE WHEN r.source_entity_id=$1 THEN target.canonical_name ELSE source.canonical_name END AS related_name,
                 CASE WHEN r.source_entity_id=$1 THEN target.slug ELSE source.slug END AS related_slug,
-                CASE WHEN r.source_entity_id=$1 THEN target.entity_type ELSE source.entity_type END AS related_type
+                CASE WHEN r.source_entity_id=$1 THEN target.entity_type ELSE source.entity_type END AS related_type,
+                start_chapter.source_order AS relation_start_source_order,
+                start_chapter.title AS relation_start_chapter_title,
+                end_chapter.source_order AS relation_end_source_order,
+                end_chapter.title AS relation_end_chapter_title
          FROM entity_relations r
          JOIN entities source ON source.id=r.source_entity_id AND source.canon_status='accepted'
          JOIN entities target ON target.id=r.target_entity_id AND target.canon_status='accepted'
          JOIN works w ON w.id=r.work_id
+         LEFT JOIN chapters start_chapter ON start_chapter.id=r.valid_from_chapter_id
+         LEFT JOIN chapters end_chapter ON end_chapter.id=r.valid_to_chapter_id
          WHERE (r.source_entity_id=$1 OR r.target_entity_id=$1)
            AND r.review='accepted' AND w.status='published' AND w.license_status='authorized'
          ORDER BY r.relation_type, related_name`,
