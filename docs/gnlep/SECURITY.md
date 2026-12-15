@@ -1,0 +1,12 @@
+# GNLEP Security Baseline
+- Authentication: use a maintained OIDC-compatible identity solution; store only required profile data.
+- Authorization: server-side RBAC and resource/work-level policy checks on every protected operation.
+- Secrets: managed secret storage; no secrets in source, logs, browser bundles or generated artifacts.
+- Transport/storage: TLS in transit; encryption at rest; private object buckets; short-lived scoped signed URLs.
+- Input: DTO/schema validation, output encoding, parameterized SQL, upload MIME/size/extension checks and malware scanning/quarantine.
+- Web: secure cookies, CSRF protection where cookie auth is used, CSP, HSTS, X-Content-Type-Options, frame policy and dependency scanning.
+- API: rate limits, request size limits, pagination caps, abuse controls for AI endpoints and idempotency on writes.
+- Audit: append-only records for admin actions, imports, approvals, publishing, rollback and permission changes.
+- Privacy: collect minimum personal data; provide retention/deletion policy for user data without deleting immutable licensed source records unless legally required.
+- Copyright: record source provenance, ownership/permission basis, permitted display scope and takedown workflow. Private ingestion and public redistribution are separate permissions.
+- Incident response: documented credential rotation, access revocation, backup restore, notification and evidence-preservation procedures.
