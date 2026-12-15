@@ -64,10 +64,11 @@ const num=String(slug||'1');
 app.innerHTML='<section class="panel"><h2>逐章內容解析</h2><p class="muted">本頁區分已閱讀整理與自動候選抽取；候選命中不等於正典事實。</p><div id="chapter-analysis-body">正在載入章節解析與證據…</div></section>';
 const root=document.getElementById('chapter-analysis-body');
 try{
-const [drafts,review]=await Promise.all([
+const [drafts,reviewIndex]=await Promise.all([
 fetch('data/chapter-analysis-drafts.json').then(r=>{if(!r.ok)throw Error('draft index unavailable');return r.json()}),
-fetch('data/chapter-analysis-reviewed/'+encodeURIComponent(num)+'.json').then(r=>r.ok?r.json():null).catch(()=>null)
+fetch('data/chapter-analysis-reviewed/index.json').then(r=>{if(!r.ok)throw Error('review index unavailable');return r.json()})
 ]);
+const review=(reviewIndex.reviewed_chapter_numbers||[]).includes(num)?await fetch('data/chapter-analysis-reviewed/'+encodeURIComponent(num)+'.json').then(r=>{if(!r.ok)throw Error('reviewed analysis unavailable');return r.json()}):null;
 const d=(drafts.chapters||[]).find(x=>String(x.slug)===num||String(x.chapter_number)===num);
 if(!d){root.textContent='找不到此章的解析紀錄。';return}
 const evidence=items=>(items||[]).map(x=>'<div class="result"><small>原文第'+x.line+'行</small><p>'+esc(x.quote||x.text||'')+'</p></div>').join('');
