@@ -7,9 +7,8 @@ Base path：/api/v1。JSON UTF-8。錯誤格式：{ "error": { "code": "...", "m
 - GET /health/ready：資料庫、Redis 等必要依賴就緒。
 - GET /works：作品列表，游標分頁。
 - GET /works/:workId：作品資訊。
-- GET /works/:workId/chapters：章節清單，支援來源順序與章號排序。
-- GET /works/:workId/chapters/:chapterId：章節 metadata。
-- GET /works/:workId/chapters/:chapterId/content：完整正文；回傳 ETag、版本與 SHA-256。
+- GET /works/:slug/chapters：已授權公開作品的章節清單，依來源順序排序。
+- GET /works/:slug/chapters/:sourceOrder/content：完整正文 JSON；伺服器讀取後重新計算 SHA-256，雜湊不符則拒絕回傳。
 - GET /works/:workId/entities：百科實體列表，支援 type/query/cursor。
 - GET /entities/:entityId：百科條目。
 - GET /entities/:entityId/evidence：證據列表。
@@ -19,7 +18,7 @@ Base path：/api/v1。JSON UTF-8。錯誤格式：{ "error": { "code": "...", "m
 
 ## 認證寫入（需 RBAC）
 - POST /auth/session、DELETE /auth/session
-- POST /works、POST /works/:workId/imports
+- POST /admin/imports：第一版僅接受 UTF-8 TXT multipart（file、slug、title），需 x-gnlep-admin-token 與 Idempotency-Key；匯入作品預設 draft。
 - POST /analysis/packages/validate、POST /analysis/packages/import
 - POST /analysis/runs、GET /analysis/runs/:runId、POST /analysis/runs/:runId/retry
 - POST /entities/:entityId/review、POST /publishing/:releaseId/rollback
@@ -32,3 +31,10 @@ Base path：/api/v1。JSON UTF-8。錯誤格式：{ "error": { "code": "...", "m
 - 所有列表需分頁；不可默默截斷。
 - 公開回應不得洩漏內部物件儲存位置、秘密或私有來源資訊。
 - API 實作與 OpenAPI 契約必須由 contract tests 驗證；本文件本身不是已上線 API。
+## 已實作 API 範圍（CI 已實際啟動驗證）
+- GET /health/live、GET /health/ready
+- GET /works、GET /works/:slug
+- GET /works/:slug/chapters、GET /works/:slug/chapters/:sourceOrder/content
+- POST /admin/imports（UTF-8 TXT v1；單一管理 token 暫時保護，不是正式會員/RBAC）
+
+公開作品與章節查詢同時要求 status=published 及 license_status=authorized。其他規格中的寫入、Skill 匯入、搜尋、審核、圖譜、使用者等端點尚未實作。
