@@ -86,6 +86,14 @@ class SourceImportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "cover"):
             validate(self.write(pkg))
 
+    def test_byte_offsets_cannot_split_utf8_codepoints(self):
+        pkg = make_package("前言🌙\n第1章 起點\n正文".encode())
+        split_at = pkg["chapters"][0]["source_end_byte"] - 2
+        pkg["chapters"][0]["source_end_byte"] = split_at
+        pkg["chapters"][1]["source_start_byte"] = split_at
+        with self.assertRaisesRegex(ValidationError, "split a UTF-8 sequence"):
+            validate(self.write(pkg))
+
     def test_chapter_count_mismatch_rejected(self):
         pkg = make_package("第1章 起點\n正文".encode())
         pkg["chapter_count"] = 99
