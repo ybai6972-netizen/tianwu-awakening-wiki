@@ -10,6 +10,12 @@ const fs = require('node:fs');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/import.html',{waitUntil:'networkidle'});
    assert.match(await page.locator('h1').innerText(),/TXT 匯入工作台/);
+   const schemaResponse=await page.request.get('http://127.0.0.1:8765/source-import.schema.json');
+   assert.equal(schemaResponse.status(),200);
+   const schema=await schemaResponse.json();
+   assert.equal(schema.properties.schema_version.const,'gnlep-source-import/v1');
+   const baseSchemaResponse=await page.request.get('http://127.0.0.1:8765/tianwu-awakening-wiki/source-import.schema.json');
+   assert.equal(baseSchemaResponse.status(),200,'schema must also resolve under the GitHub Pages repository base path');
    assert.ok(await page.locator('#export').isDisabled());
    await page.locator('#file').setInputFiles({
     name:'測試小說.txt',mimeType:'text/plain',
