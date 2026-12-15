@@ -30,7 +30,7 @@ class AcceptedCanonTests(unittest.TestCase):
   data=json.loads((self.work/"data"/"accepted-canon.json").read_text())
   self.assertEqual(data["entities"][0]["id"],"lin-ye")
   self.assertEqual(data["entities"][0]["evidence"][0]["chapter_slug"],"1")
-  self.assertEqual(data["entities"][0]["provenance"]["reviewer"],"reviewer1")
+  self.assertEqual(data["entities"][0]["provenance"]["reviewer"],"reviewer1")\n  self.assertEqual(data["entities"][0]["evidence"][0]["provenance"]["reviewer"],"reviewer1")
  def test_stale_source_blocks_publication(self):
   self.pkg["review"]={"status":"accepted","reviewer":"reviewer1","reviewed_at":"2026-12-15T10:00:00Z","notes":""}
   self.write();self.source.write_text("正文已更動",encoding="utf-8")
