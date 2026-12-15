@@ -56,6 +56,7 @@ jobs:
           PGPASSWORD: ci-test-password
         run: |
           psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -f backend/db/migrations/0001_core.sql
+          psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -f backend/db/migrations/0002_source_files.sql
       - name: Verify schema objects and constraints
         env:
           PGPASSWORD: ci-test-password
@@ -66,10 +67,10 @@ jobs:
           BEGIN
             SELECT count(*) INTO n FROM information_schema.tables
             WHERE table_schema='public' AND table_name IN
-              ('works','chapters','chapter_versions','chapter_segments','entities','entity_aliases',
+              ('works','chapters','chapter_versions','chapter_segments','entities','entity_aliases','source_files',
                'entity_facts','evidence_spans','entity_relations','analysis_runs','analysis_artifacts',
                'users','reading_progress','bookmarks','import_jobs','outbox_events','audit_logs');
-            IF n <> 17 THEN RAISE EXCEPTION 'Expected 17 core tables, got %', n; END IF;
+            IF n <> 18 THEN RAISE EXCEPTION 'Expected 18 core tables, got %', n; END IF;
           END $$;
           INSERT INTO works(slug,title) VALUES ('ci-fixture','CI fixture');
           INSERT INTO chapters(work_id,source_order,chapter_number_label,title)
