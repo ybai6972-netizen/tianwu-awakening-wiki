@@ -21,6 +21,7 @@ const fs = require('node:fs');
    const start=Math.max(0,node.textContent.search(/\S/));
    const range=document.createRange();range.setStart(node,start);range.setEnd(node,Math.min(start+2,node.textContent.length));
    const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+   document.querySelector('#source').dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));
   });
   await page.locator('#f_id').fill('e2e-sample-entity');
   await page.locator('#f_name').fill('E2E證據測試');
