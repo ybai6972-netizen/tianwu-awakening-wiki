@@ -65,7 +65,7 @@ function fields(){
  if(k==='relation')html='<label>紀錄 ID</label><input id="f_id" placeholder="例如 lin-ye-member-lin-family"><label>來源實體 ID</label><input id="f_source"><label>關係謂詞</label><input id="f_predicate" placeholder="隸屬／師徒／敵對"><label>目標實體 ID</label><input id="f_target"><label>確定性</label><select id="f_certainty"><option value="explicit">原文明示</option><option value="strongly_implied">強烈暗示</option><option value="uncertain">不確定</option></select>';
  $('fields').innerHTML=html;
 }
-function renderRecords(){$('recordCount').textContent=records.length;$('records').replaceChildren();records.forEach((r,i)=>{const li=document.createElement('li');li.textContent=(r.name||r.predicate||r.id)+' — '+r.evidence[0].quote;const b=document.createElement('button');b.textContent='刪除';b.style.marginLeft='8px';b.style.width='auto';b.onclick=()=>{records.splice(i,1);renderRecords()};li.append(b);$('records').append(li)});$('export').disabled=!currentChapter||!records.length}
+function renderRecords(){$('recordCount').textContent=records.length;$('records').replaceChildren();records.forEach((entry,i)=>{const r=entry.row;const li=document.createElement('li');li.textContent=(r.name||r.predicate||r.id)+' — '+r.evidence[0].quote;const b=document.createElement('button');b.textContent='刪除';b.style.marginLeft='8px';b.style.width='auto';b.onclick=()=>{records.splice(i,1);renderRecords()};li.append(b);$('records').append(li)});$('export').disabled=records.length===0}
 function selectedEvidence(){
  const sel=window.getSelection();if(!sel||sel.rangeCount===0||sel.isCollapsed)return null;
  const range=sel.getRangeAt(0),node=$('source').firstChild;
