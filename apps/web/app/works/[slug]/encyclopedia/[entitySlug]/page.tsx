@@ -46,6 +46,8 @@ export default async function EntityDetailPage({ params }: PageProps) {
           <span className="relation-type">{relation.relation_type}</span>
           <Link href={`/works/${work}/encyclopedia/${encodeURIComponent(relation.related_slug)}`}>{relation.related_name}</Link>
           {relation.description && <span className="muted">{relation.description}</span>}
+          {relation.relation_start_source_order && <Link className="relation-evidence" href={`/works/${work}/read/${relation.relation_start_source_order}`}>關係起始：{relation.relation_start_chapter_title || `第 ${relation.relation_start_source_order} 章`}</Link>}
+          {relation.relation_end_source_order && <Link className="relation-evidence" href={`/works/${work}/read/${relation.relation_end_source_order}`}>關係終止：{relation.relation_end_chapter_title || `第 ${relation.relation_end_source_order} 章`}</Link>}
         </li>)}</ul>}
     </section>
     <footer className="site-footer"><Link href={`/works/${work}/encyclopedia`}>返回百科列表</Link><span>原文證據與 AI 推論分開呈現</span></footer>
