@@ -3,7 +3,7 @@ import {
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import * as path from 'node:path';
 import { DatabaseService } from '../database/database.service';
 
 type ChapterPart = { sourceOrder: number; numberLabel: string | null; title: string; body: string };
