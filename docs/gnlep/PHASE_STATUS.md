@@ -130,3 +130,16 @@ GitHub Pages 只提供靜態網站。Next.js/NestJS/PostgreSQL/Redis 的動態�
 
 ## 下一個工程目標：P7
 先處理來源範圍與資料治理，再擴充逐章語義解析：確認第1811–1824章來源、逐項核實缺章/重章與第1875章異常；建立可重複執行的章節解析批次、證據覆核工作流與 Skill 資料包版本管理。未有原文證據的資料不得升級為正典。
+
+## P7 — 逐章考據與人工覆核工作台（實作完成，待本次 CI 驗收）
+
+- [x] 新增靜態逐章考據工作台；每次只載入一章原文，不載入整本正文 JSON。
+- [x] 以使用者反白選取原文建立 entity/fact/relation 候選，保存 quote、零起算 Unicode 字元 offset 與來源 SHA-256。
+- [x] 匯出 draft/reviewed/accepted/rejected JSON package；accepted 必須填覆核者與時間戳。
+- [x] 新增 review package JSON Schema、Python 原文 hash/字數/quote-offset/重複 ID 驗證器與單元測試。
+- [x] GitHub Actions 將 review-packages 納入 PR 觸發，執行單元測試、來源驗證及 Playwright 工作台 E2E；PR 不部署。
+- [x] 明確禁止瀏覽器保存 GitHub Token、直接寫入 main 或自動把候選轉為正典。
+
+限制：本工作台是維護者考據工具，不是完整會員/RBAC 管理後台；匯出後仍需由維護者透過 PR 提交，人工審查後另行轉入正典資料集。JSON Schema 檔供工具參照，當前 Python 驗證器執行來源與證據規則，尚未導入通用 JSON Schema runtime。
+
+**操作說明：** docs/gnlep/REVIEW_WORKFLOW.md。正式上線狀態以本次 Pages Actions 成功與 live smoke test 為準。
