@@ -81,7 +81,7 @@ class SourceImportTests(unittest.TestCase):
             validate(self.write(pkg))
 
     def test_offset_gap_rejected(self):
-        pkg = make_package("第1章 起點\n正文".encode())
+        pkg = make_package("第1章 起點\n正文\n".encode())
         pkg["chapters"][0]["source_end_byte"] -= 1
         with self.assertRaisesRegex(ValidationError, "cover"):
             validate(self.write(pkg))
