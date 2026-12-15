@@ -7,6 +7,7 @@ on:
       - "apps/**"
       - "package.json"
       - "docker-compose.yml"
+      - ".dockerignore"
       - ".github/workflows/gnlep-app-build.yml"
   pull_request:
     paths:
@@ -106,6 +107,7 @@ jobs:
             -F 'file=@/tmp/gnlep-import-different.txt;type=text/plain')
           test "$CONFLICT_STATUS" = "409"
           psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF (SELECT count(*) FROM chapters c JOIN works w ON w.id=c.work_id WHERE w.slug='ci-imported-work') <> 2 THEN RAISE EXCEPTION 'TXT chapter import count mismatch'; END IF; IF (SELECT count(*) FROM source_files sf JOIN works w ON w.id=sf.work_id WHERE w.slug='ci-imported-work') <> 1 THEN RAISE EXCEPTION 'Source file registry missing'; END IF; END \$\$;"
+          curl -fsS 'http://127.0.0.1:3001/api/v1/works?limit=100' | python3 -c "import json,sys; d=json.load(sys.stdin); assert not any(x['slug']=='ci-imported-work' for x in d['items']), 'draft import leaked into public list'"
           psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "UPDATE works SET status='published',license_status='authorized' WHERE slug='ci-imported-work'"
           curl -fsS http://127.0.0.1:3001/api/v1/works/ci-imported-work/chapters | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['items'])==2 and d['items'][0]['source_order']==1 and d['items'][1]['source_order']==2"
           curl -fsS http://127.0.0.1:3001/api/v1/works/ci-imported-work/chapters/1/content | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['title']=='第1章：開端' and '前言內容。' in d['body'] and '主角登場。' in d['body'] and len(d['bodySha256'])==64"
