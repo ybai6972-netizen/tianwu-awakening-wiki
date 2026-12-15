@@ -55,6 +55,6 @@
 - 原 review package validator：9/9 tests passed（包含額外欄位、錯誤 enum 型別及 boolean offset 防呆）。
 - Accepted canon builder：4/4 tests passed（draft 不發布、accepted 發布與保留 provenance、stale source 阻擋、關係端點必須是同作品已接受實體）。
 - PR approval state logic：2/2 tests passed。
-- 正典瀏覽器 Playwright：320、390、768、1440px 全通過，搜尋/類型篩選/空狀態/無水平溢位/無 browser errors。
+- 正典瀏覽器 Playwright：320、360、375、390、414、768、1024、1280、1440px 全通過；使用空資料與合成接受資料驗證空狀態、實體/事實/關係渲染、搜尋、類型篩選、章節證據跳轉、無水平溢位及無 browser errors。
 - GNLEP contracts/database validation run 49519594314：成功。
 - 本次 CI 看到 accepted package 數量為 0，因此獨立 GitHub APPROVED review API 的正向情境尚未被真實資料觸發；不能把這項整合標成 fully verified。
