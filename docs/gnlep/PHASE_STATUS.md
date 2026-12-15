@@ -70,6 +70,16 @@
 - 完整整合 run：49489261221（成功）。  
   https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49489261221
 
+## P5 — 正典事件時間線（本輪實作，CI 驗收中）
+
+- [x] 事件來源限於 entity_type=event、canon_status=accepted 的正典事件。
+- [x] 事實來源限於 review=accepted；時間順序以 valid_from_chapter_id 或首個證據章節為錨點。
+- [x] API 附帶原文 quote、SHA-256、字元偏移及章節連結，採 keyset cursor 分頁。
+- [x] Next.js 事件時間線頁，事件可跳轉至百科條目與原文章節。
+- [ ] CI 建立事件、已接受事實及證據，驗證 API/SSR 時間線（本輪新增測試，執行中）。
+
+限制：目前顯示的是「正文首次出現/可定位章節順序」，不是故事世界內的絕對時間或角色主觀時間；未有原文證據的推測事件不會自動出現。
+
 ## 尚未完成（不可標示為已上線）
 - NestJS 其餘 API、會員登入、Session、RBAC、管理後台。
 - EPUB/HTML/DOCX 等其他格式解析、S3/R2 正式物件儲存、既有作品更新版本匯入及正式審核發布流程。
