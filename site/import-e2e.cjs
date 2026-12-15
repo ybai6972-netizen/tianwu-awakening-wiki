@@ -1,0 +1,45 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ const errors=[];
+ try{
+  for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:720}]){
+   const page=await browser.newPage({viewport});
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.goto('http://127.0.0.1:8765/import.html',{waitUntil:'networkidle'});
+   assert.match(await page.locator('h1').innerText(),/TXT 匯入工作台/);
+   assert.ok(await page.locator('#export').isDisabled());
+   await page.locator('#file').setInputFiles({
+    name:'測試小說.txt',mimeType:'text/plain',
+    buffer:Buffer.from('作品前言\n第1章 初始\n第一章正文：天地初開。\n\n第2章：啟程\n第二章正文：踏上旅程。','utf8')
+   });
+   await page.waitForFunction(()=>document.querySelector('#export')&&!document.querySelector('#export').disabled);
+   assert.equal(await page.locator('#chapters').innerText(),'2','two chapter headings are split');
+   assert.match(await page.locator('#preview').innerText(),/第1章 初始/);
+   assert.match(await page.locator('#preview').innerText(),/第2章：啟程/);
+   assert.match(await page.locator('#status').innerText(),/SHA-256/);
+   const width=await page.evaluate(()=>document.documentElement.scrollWidth);
+   assert.ok(width<=viewport.width+1,'no horizontal overflow at '+viewport.width+'px');
+   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);
+   const filePath=await download.path();
+   const pkg=JSON.parse(fs.readFileSync(filePath,'utf8'));
+   assert.equal(pkg.schema_version,'gnlep-source-import/v1');
+   assert.equal(pkg.source.file_name,'測試小說.txt');
+   assert.equal(pkg.chapter_count,2);
+   assert.equal(pkg.chapters[0].chapterKey,'1');
+   assert.equal(pkg.chapters[1].chapterKey,'2');
+   assert.match(pkg.source.sha256,/^[a-f0-9]{64}$/);
+   assert.match(pkg.chapters[0].sha256,/^[a-f0-9]{64}$/);
+   assert.match(pkg.chapters[1].body,/第二章正文/);
+   await page.locator('#reset').click();
+   assert.equal(await page.locator('#chapters').innerText(),'0');
+   assert.ok(await page.locator('#export').isDisabled());
+   await page.close();
+  }
+  assert.deepEqual(errors,[],'import page must not throw browser errors');
+  fs.writeFileSync('_site/import-e2e-report.json',JSON.stringify({status:'passed',viewports:[1440,390,320],checks:['UTF-8 TXT input','chapter splitting','source SHA-256','per-chapter SHA-256','versioned JSON export','reset','responsive no-overflow'],chapters:2},null,2));
+  console.log('TXT import E2E passed at 1440, 390 and 320px: parsing, hashes, JSON export and reset.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});
