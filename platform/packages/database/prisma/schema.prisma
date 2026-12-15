@@ -8,7 +8,7 @@ datasource db {
 }
 
 model Work {
-  id          String    @id @default(uuid()) @db.Uuid
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   slug        String    @unique
   title       String
   description String?
@@ -22,7 +22,7 @@ model Work {
 }
 
 model Chapter {
-  id             String           @id @default(uuid()) @db.Uuid
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   workId         String           @map("work_id") @db.Uuid
   chapterKey     String           @map("chapter_key")
   ordinal        Int
@@ -37,7 +37,7 @@ model Chapter {
 }
 
 model ChapterVersion {
-  id            String   @id @default(uuid()) @db.Uuid
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   chapterId     String   @map("chapter_id") @db.Uuid
   versionNumber Int      @map("version_number")
   title         String
@@ -52,7 +52,7 @@ model ChapterVersion {
 }
 
 model Entity {
-  id             String   @id @default(uuid()) @db.Uuid
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   workId         String   @map("work_id") @db.Uuid
   entityType     String   @map("entity_type")
   normalizedSlug String   @map("normalized_slug")
@@ -66,7 +66,7 @@ model Entity {
 }
 
 model AnalysisRun {
-  id              String   @id @default(uuid()) @db.Uuid
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   workId          String   @map("work_id") @db.Uuid
   sourceVersionId String   @map("source_version_id") @db.Uuid
   skillVersion    String   @map("skill_version")
