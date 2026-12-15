@@ -21,6 +21,24 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: gnlep
+          POSTGRES_USER: gnlep
+          POSTGRES_PASSWORD: ci-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gnlep -d gnlep"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,3 +50,27 @@ jobs:
         run: npm run build:api
       - name: Build Next.js web
         run: npm run build:web
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+      - name: Run API and web integration smoke tests
+        env:
+          PGPASSWORD: ci-test-password
+          DATABASE_URL: postgresql://gnlep:ci-test-password@127.0.0.1:5432/gnlep
+          REDIS_URL: redis://127.0.0.1:6379
+          GNLEP_API_URL: http://127.0.0.1:3001/api/v1
+          API_PORT: 3001
+          CORS_ORIGINS: http://127.0.0.1:3000
+        run: |
+          psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -f backend/db/migrations/0001_core.sql
+          psql -h 127.0.0.1 -U gnlep -d gnlep -v ON_ERROR_STOP=1 -c "INSERT INTO works(slug,title,status,license_status) VALUES ('integration-fixture','GNLEP integration fixture','published','authorized')"
+          npm run start:api > /tmp/gnlep-api.log 2>&1 &
+          echo $! > /tmp/gnlep-api.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3001/api/v1/health/live >/dev/null && break || sleep 2; done
+          curl -fsS http://127.0.0.1:3001/api/v1/health/ready | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['ready'] and d['checks']['postgres']=='ok' and d['checks']['redis']=='ok'"
+          curl -fsS 'http://127.0.0.1:3001/api/v1/works?limit=10' | python3 -c "import json,sys; d=json.load(sys.stdin); assert any(x['slug']=='integration-fixture' for x in d['items'])"
+          npm run start:web > /tmp/gnlep-web.log 2>&1 &
+          echo $! > /tmp/gnlep-web.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/tmp/gnlep-home.html && break || sleep 2; done
+          grep -q 'API 已連線' /tmp/gnlep-home.html
+          echo "API health, PostgreSQL read, Redis readiness, and Next.js live API integration passed."
+          kill "$(cat /tmp/gnlep-web.pid)" "$(cat /tmp/gnlep-api.pid)" 2>/dev/null || true
