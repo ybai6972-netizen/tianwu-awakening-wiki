@@ -67,8 +67,10 @@
 - Next.js 首頁、書庫、搜尋、作品詳情、章節閱讀器、百科列表及百科條目：由 CI 真正啟動 API/Web 後進行 HTTP SSR smoke test。
 - PostgreSQL 測試資料包含兩個 accepted entities、alias、accepted fact、evidence span 及 accepted relationship；CI 驗證 API 回應與頁面渲染。
 - API/Web Production Build、Docker Compose config、API/Web Docker image build 均通過。
-- 完整整合 run：49489261221（成功）。  
+- 完整整合 run：49489261221（成功）；後續百科證據 offset/hash、信心值、關係章節定位及 UI 更新：49489550202（成功）。  
   https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49489261221
+- 百科證據/關係章節錨點更新：
+  https://github.com/ybai6972-netizen/tianwu-awakening-wiki/actions/runs/49489550202
 
 ## P5 — 正典事件時間線（本輪實作，CI 驗收中）
 
