@@ -62,4 +62,4 @@
 | F-048 | 正典資料庫瀏覽介面 | tested | `site/canon.html` 支援作品選擇、全文字串篩選、實體/事實/關係分類、來源證據與章節跳轉；320/360/375/390/414/768/1024/1280/1440px Playwright E2E（空狀態、正典資料渲染、類型/文字篩選、證據跳轉及無水平溢位）通過最新 PR CI run 49522216455。當前資料為 0 accepted，空狀態已驗證；含真實條目的頁面仍待資料提交。 |
 
 
-| F-049 | 原始 TXT 匯入包完整性驗證 | implemented | `site/import.html` 匯出包含原始位元組 Base64、原始 SHA-256、章節 SHA-256、UTF-8 字元數及來源 byte offsets；`site/validate_source_imports.py` 驗證原始位元組雜湊、章節正文/標題與來源區段完整覆蓋。7 個單元測試涵蓋 CRLF、BOM、雜湊竄改、正文竄改、offset 缺口、章節數錯誤及非法 UTF-8；CI 同時驗證瀏覽器實際匯出的 E2E fixture。資料仍需人工審核及授權確認，不自動公開。 |
+| F-049 | 原始 TXT 匯入包完整性驗證 | implemented | `site/import.html` 匯出包含原始位元組 Base64、原始 SHA-256、章節 SHA-256、UTF-8 字元數及來源 byte offsets；`site/validate_source_imports.py` 驗證原始位元組雜湊、章節正文/標題與來源區段完整覆蓋。8 個單元測試涵蓋 CRLF、BOM、雜湊竄改、正文竄改、offset 缺口、UTF-8 字元邊界、章節數錯誤及非法 UTF-8；CI 同時驗證瀏覽器實際匯出的 E2E fixture。資料仍需人工審核及授權確認，不自動公開。 |
