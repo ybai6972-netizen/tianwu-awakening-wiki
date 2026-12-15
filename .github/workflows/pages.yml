@@ -246,6 +246,8 @@ jobs:
           grep -q "逐章考據工作台" /tmp/curator.html
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/review-package.schema.json" -o /tmp/review-package.schema.json
           grep -q \"schema_version\" /tmp/review-package.schema.json
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/curator-e2e-report.json" -o /tmp/curator-e2e-report.json
+          grep -q '"status": "passed"' /tmp/curator-e2e-report.json
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels.json" -o /tmp/novels.json
           python3 -c 'import json; d=json.load(open("/tmp/novels.json",encoding="utf-8")); assert any(x["id"]=="tianwu" for x in d)'
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/data/fulltext-index.json" -o /tmp/fulltext-index.json
@@ -290,5 +292,6 @@ jobs:
           assert any(x["id"]=="wiki-canon-pages" and x["status"]=="not_implemented" for x in d["features"])
           assert any(x["id"]=="cross-device-sync" and x["status"]=="not_implemented" for x in d["features"])
           assert any(x["id"]=="portal-e2e" and x["status"]=="pass" for x in d["features"])
+          assert any(x["id"]=="chapter-curator" and x["status"]=="pass" for x in d["features"])
           PY
           echo "Live website smoke test passed: portal, novel, chapter 1, reader runtime, PWA manifest/service worker/icon, NEU registry, fonts, link audit, feature acceptance matrix."
