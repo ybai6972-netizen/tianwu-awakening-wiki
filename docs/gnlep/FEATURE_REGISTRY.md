@@ -43,8 +43,10 @@
 | F-035 | 正典實體百科 API | partial | GET /works/:slug/entities 與 entity detail；僅公開 canon_status=accepted 的實體，facts 只取 review=accepted；CI 49489261221 通過列表、別名、事實、關係 API |
 | F-036 | 原文證據與關係圖 API | partial | entity detail 回傳證據章節/版本/offset/quote/hash；另有 evidence 與 graph neighbors 端點；CI 49489261221 通過 evidence/graph API；CI 49489550202 通過關係起訖章節定位 |
 | F-037 | 正典百科前端 | partial | 作品百科索引、類型/關鍵字篩選、實體條目、事實信心值、證據 offset/hash、原文章節跳轉及關係章節連結；CI 49489261221 通過 SSR 百科頁，CI 49489550202 通過證據 offset/hash 與關係章節定位顯示；尚未正式部署 |
-| F-038 | 正典事件時間線 API/前端 | verified | GET /works/:slug/timeline 以 accepted event entities/facts、valid_from_chapter_id 或 eviden| F-039 | Render Blueprint | superseded | 使用者決定只使用 GitHub；Render Blueprint 將移除，不建立 Render 資源。\n| F-039 | Render 正式環境 Blueprint | partial | `render.yaml` 定義 API/Web、PostgreSQL、Redis 相容 Key Value、API 持久化磁碟、migration pre-deploy 及 health check；尚未連線 Render 帳戶或 provision 資源，不能視為 deployed |\n| F-040 | PostgreSQL migration runner | verified | `apps/api/scripts/migrate.cjs` 具 advisory lock、SHA-256 checksum、版本登錄及重複執行保護；CI 49495942482 連續執行兩次、確認兩筆 migration 版本且通過 API/Web 整合測試與 Docker image build |
-| F-041 | GitHub-only 靜態部署轉型 | partial | 已確立 Repository + Actions + Pages 架構與能力邊界；新版 GNLEP 尚未轉成 Pages 可發布靜態輸出，未部署前不得標示 deployed |
+| F-038 | 正典事件時間線 API/前端 | verified | GET /works/:slug/timeline 以 accepted event entities/facts、valid_from_chapter_id 或 eviden| F-040 | PostgreSQL migration runner | verified | `apps/api/scripts/migrate.cjs` 具 advisory lock、SHA-256 checksum、版本登錄及重複執行保護；CI 49495942482 連續執行兩次、確認兩筆 migration 版本且通過 API/Web 整合測試與 Docker image build |
+| F-041 | GitHub-only 靜態部署轉型 | deployed | Repository + Actions + Pages 已正式發布；Pages 部署及公開 URL smoke test 成功 run 49500482401。僅靜態前台部署，動態 API/DB 不在 Pages 執行。 |
 
-| F-042 | GNLEP 靜態入口與功能導覽 | implemented | `site/portal.html` 已連接作品目錄、分類路由、章節/時間線/伏筆/圖譜/NEU/稽核頁；Pages workflow 新增 `audit_portal.py` 靜態檢查，待公開站部署 smoke test 後才能升為 verified/deployed |
-| F-043 | 入口全文搜尋效能 | implemented | 使用 `fulltext-index.json` 二元索引定位候選章節，最多掃描每部作品 250 章，並以最多 8 個併發請求延遲讀取 `chapter-text/<slug>.txt` 做 NFKC 精確子字串驗證；不下載整本 `chapters.json`；待 Playwright portal 搜尋 E2E |
+| F-042 | GNLEP 靜態入口與功能導覽 | deployed | `site/portal.html` 已正式部署；作品目錄、16 個百科/解析/稽核路由及桌面/手機導覽通過 Playwright；live smoke test run 49500482401。部分路由是待資料解析的工作台/規格頁，不代表全書內容已完成。 |
+| F-043 | 入口全文搜尋效能 | deployed | `fulltext-index.json` 二元索引定位候選章節，最多掃描每部作品 250 章，最多 8 個併發延遲讀取 `chapter-text/<slug>.txt` 並做 NFKC 精確比對；不下載整本 `chapters.json`。桌面/手機搜尋 E2E 及 live Pages smoke test 通過 run 49500482401；250 候選上限代表極高頻詞需縮小關鍵字。 |
+
+| F-039 | Render Blueprint | superseded | 使用者決定只使用 GitHub；`render.yaml` 已刪除，不建立 Render 資源。 |
