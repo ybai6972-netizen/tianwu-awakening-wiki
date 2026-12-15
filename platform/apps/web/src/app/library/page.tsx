@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { apiGet } from "../lib/api";
+import { apiGet } from "../../lib/api";
 
 export const dynamic = "force-dynamic";
 
