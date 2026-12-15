@@ -45,7 +45,7 @@ function splitChapters(text,fileName){
  const re=/^(第\s*[0-9０-９零〇一二三四五六七八九十百千萬万两兩]+章[^\r\n]*|Chapter\s+\d+[^\r\n]*)\s*$/gim;
  const matches=[...text.matchAll(re)];
  if(!matches.length)return [{ordinal:1,chapterKey:'1',title:fileName.replace(/\.txt$/i,'')||'全文',body:text}];
- return matches.map((m,i)=>{
+ const chapters=matches.map((m,i)=>{
   const start=m.index+m[0].length;
   const end=i+1<matches.length?matches[i+1].index:text.length;
   let body=text.slice(start,end).replace(/^\r?\n/,'');
@@ -53,6 +53,9 @@ function splitChapters(text,fileName){
   const num=(title.match(/第\s*([0-9０-９零〇一二三四五六七八九十百千萬万两兩]+)章/i)||title.match(/Chapter\s+(\d+)/i)||[])[1]||String(i+1);
   return {ordinal:i+1,chapterKey:String(num),title,body};
  });
+ const preface=text.slice(0,matches[0].index);
+ if(preface.trim())chapters.unshift({ordinal:0,chapterKey:'preface',title:'前言／序文',body:preface});
+ return chapters;
 }
 async function handle(file){
  $('status').textContent='正在讀取、切分並計算來源雜湊…';$('export').disabled=true;$('preview').textContent='處理中…';packageData=null;
