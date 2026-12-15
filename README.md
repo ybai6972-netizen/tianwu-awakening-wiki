@@ -32,6 +32,7 @@ https://ybai6972-netizen.github.io/tianwu-awakening-wiki/
 - `/works/:slug/read/:sourceOrder`：正文閱讀、雜湊顯示與前後章導覽。
 - `/works/:slug/encyclopedia`：已審核正典實體列表，支援類型/關鍵字篩選。
 - `/works/:slug/encyclopedia/:entitySlug`：人物/能力等條目、已接受事實、原文證據及關聯實體。
+- `/works/:slug/timeline`：依正文首次可追溯章節排序的正典事件時間線。
 
 公開百科只顯示 `canon_status=accepted` 的實體與 `review=accepted` 的事實/關係；公開作品與章節仍須同時符合 `status=published`、`license_status=authorized`。TXT 匯入預設為 draft，不會自動公開。
 
@@ -41,6 +42,7 @@ https://ybai6972-netizen.github.io/tianwu-awakening-wiki/
 - `GET /api/v1/works/:slug/chapters`、`GET /api/v1/works/:slug/chapters/:sourceOrder/content`：章節目錄及 SHA-256 驗證正文。
 - `GET /api/v1/works/:slug/entities`、`GET /api/v1/works/:slug/entities/:entitySlug`：正典百科。
 - `GET /api/v1/entities/:entityId/evidence`、`GET /api/v1/graph/neighbors/:entityId`：原文證據與關係鄰接資料。
+- `GET /api/v1/works/:slug/timeline`：帶章節錨點、證據 quote/hash/offset 的事件時間線。
 - `POST /api/v1/admin/imports`：UTF-8 TXT multipart 匯入，需 `x-gnlep-admin-token` 與 `Idempotency-Key`。
 
 ## 重要狀態說明
