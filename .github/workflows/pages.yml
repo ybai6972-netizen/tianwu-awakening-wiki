@@ -63,6 +63,7 @@ jobs:
           cp site/portal.html _site/index.html
           cp site/curator.html _site/curator.html
           cp site/canon.html _site/canon.html
+          cp site/import.html _site/import.html
           cp site/review-package.schema.json _site/review-package.schema.json
           cp site/novels.json _site/novels.json
           cp site/reader.webmanifest _site/reader.webmanifest
@@ -223,6 +224,7 @@ jobs:
           ln -s ../index.html _site/tianwu-awakening-wiki/index.html
           ln -s ../curator.html _site/tianwu-awakening-wiki/curator.html
           ln -s ../canon.html _site/tianwu-awakening-wiki/canon.html
+          ln -s ../import.html _site/tianwu-awakening-wiki/import.html
           ln -s ../review-package.schema.json _site/tianwu-awakening-wiki/review-package.schema.json
           python3 -m http.server 8765 --directory _site >/tmp/nxb-http.log 2>&1 &
           echo $! >/tmp/nxb-http.pid
@@ -232,6 +234,7 @@ jobs:
           node site/portal-e2e.cjs
           node site/curator-e2e.cjs
           node site/canon-e2e.cjs
+          node site/import-e2e.cjs
           python3 site/validate_review_packages.py _site _site/curator-review-e2e
           rm -rf _site/curator-review-e2e
           python3 site/audit_feature_matrix.py _site
@@ -272,6 +275,8 @@ jobs:
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/curator.html" -o /tmp/curator.html
           grep -q "逐章考據工作台" /tmp/curator.html
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/canon.html" -o /tmp/canon.html
+          curl --retry 5 --retry-delay 3 -fsSL "$BASE/import.html" -o /tmp/import.html
+          grep -q "TXT 匯入工作台" /tmp/import.html
           grep -q "正典資料庫" /tmp/canon.html
           curl --retry 5 --retry-delay 3 -fsSL "$BASE/novels/tianwu/data/accepted-canon.json" -o /tmp/accepted-canon.json
           python3 - <<'PY'
