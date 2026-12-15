@@ -41,6 +41,6 @@
 | F-033 | Next.js 書庫、作品頁、章節閱讀器 | partial | /works、/works/:slug、/works/:slug/read/:sourceOrder；CI 49489261221 通過 SSR 書庫、作品、正文路由；含游標分頁；尚未正式部署 |
 | F-034 | 公開作品基本搜尋 | partial | GET /works?q 使用參數化 PostgreSQL ILIKE 搜尋標題、作者、簡介、slug；前端書庫提供搜尋表單及游標分頁；CI 49489261221 通過 API 與 SSR 搜尋；尚非 Meilisearch/語意搜尋 |
 | F-035 | 正典實體百科 API | partial | GET /works/:slug/entities 與 entity detail；僅公開 canon_status=accepted 的實體，facts 只取 review=accepted；CI 49489261221 通過列表、別名、事實、關係 API |
-| F-036 | 原文證據與關係圖 API | partial | entity detail 回傳證據章節/版本/offset/quote/hash；另有 evidence 與 graph neighbors 端點；CI 49489261221 通過 evidence/graph API；關係可帶起訖章節定位 |
-| F-037 | 正典百科前端 | partial | 作品百科索引、類型/關鍵字篩選、實體條目、事實信心值、證據 offset/hash、原文章節跳轉及關係章節連結；CI 49489261221 通過 SSR 百科頁；尚未正式部署 |
+| F-036 | 原文證據與關係圖 API | partial | entity detail 回傳證據章節/版本/offset/quote/hash；另有 evidence 與 graph neighbors 端點；CI 49489261221 通過 evidence/graph API；CI 49489550202 通過關係起訖章節定位 |
+| F-037 | 正典百科前端 | partial | 作品百科索引、類型/關鍵字篩選、實體條目、事實信心值、證據 offset/hash、原文章節跳轉及關係章節連結；CI 49489261221 通過 SSR 百科頁，CI 49489550202 通過證據 offset/hash 與關係章節定位顯示；尚未正式部署 |
 | F-038 | 正典事件時間線 API/前端 | partial | GET /works/:slug/timeline 以 accepted event entities/facts、valid_from_chapter_id 或 evidence chapter 排序，附 quote/hash/offset；Next.js 時間線頁已建立；端到端 CI 待本輪完成 |
