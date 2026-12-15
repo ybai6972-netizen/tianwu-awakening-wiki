@@ -58,7 +58,7 @@ export class EntitiesController {
                 ev.id AS evidence_id, ev.start_offset, ev.end_offset, ev.quote, ev.quote_sha256,
                 cv.version_no AS chapter_version
          FROM entity_facts f
-         LEFT JOIN evidence_spans ev ON ev.fact_id=f.id AND ev.work_id=f.work_id AND ev.work_id=f.work_id
+         LEFT JOIN evidence_spans ev ON ev.fact_id=f.id AND ev.work_id=f.work_id
          LEFT JOIN chapters c ON c.id=ev.chapter_id
          LEFT JOIN chapter_versions cv ON cv.id=ev.chapter_version_id
          WHERE f.entity_id=$1 AND f.review='accepted'
@@ -105,7 +105,7 @@ export class EntitiesController {
        FROM entities e
        JOIN works w ON w.id=e.work_id
        JOIN entity_facts f ON f.entity_id=e.id AND f.review='accepted'
-       JOIN evidence_spans ev ON ev.fact_id=f.id
+       JOIN evidence_spans ev ON ev.fact_id=f.id AND ev.work_id=f.work_id
        JOIN chapters c ON c.id=ev.chapter_id
        JOIN chapter_versions cv ON cv.id=ev.chapter_version_id
        WHERE e.id=$1 AND e.canon_status='accepted'
