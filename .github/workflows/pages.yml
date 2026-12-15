@@ -67,6 +67,7 @@ jobs:
           cp site/canon.html _site/canon.html
           cp site/import.html _site/import.html
           cp site/review-package.schema.json _site/review-package.schema.json
+          cp site/source-import.schema.json _site/source-import.schema.json
           cp site/novels.json _site/novels.json
           cp site/reader.webmanifest _site/reader.webmanifest
           cp site/reader-sw.js _site/reader-sw.js
@@ -179,6 +180,7 @@ jobs:
           test -s _site/curator.html
           test -s _site/canon.html
           test -s _site/review-package.schema.json
+          test -s _site/source-import.schema.json
           test -s _site/novels/tianwu/data/neu-modules.json
           test -s _site/novels/tianwu/data/fulltext-index.json
           test -s _site/novels/tianwu/data/full-book.txt
