@@ -20,7 +20,7 @@ input,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding
 <main>
 <section class="panel">
 <h2>選擇小說 TXT</h2>
-<p class="muted">檔案只在目前瀏覽器記憶體中處理，不會上傳到第三方服務。匯出 JSON 後，請透過 GitHub Pull Request 提交，經 CI 驗證及人工審核後才會進入正式資料。</p>
+<p class="muted">檔案只在目前瀏覽器記憶體中處理，不會上傳到第三方服務。匯出包只保存一次原始位元組（Base64）及章節雜湊/來源位置，不重複保存整章正文；單檔上限 60 MiB。匯出 JSON 後，請透過 GitHub Pull Request 提交，經 CI 驗證及人工審核後才會進入正式資料。請勿將未取得公開授權的小說全文提交至公開 Repository。</p>
 <label for="file">TXT 原始檔（UTF-8）</label><input id="file" type="file" accept=".txt,text/plain">
 <div id="status" class="status" role="status">尚未選擇檔案。</div>
 <div class="stats">
