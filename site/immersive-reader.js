@@ -2,6 +2,7 @@
 (()=>{'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const path=location.pathname,m=path.match(/\/novels\/([^/]+)\//),novelId=m?m[1]:'tianwu',chapter=path.match(/\/chapters\/([^/]+)\.html$/),slug=chapter?chapter[1]:'',base=path.replace(/chapters\/[^/]+\.html$/,'');
+if(!chapter)return;
 const key='nxb-reader-v3:'+novelId,defaults={font:'system',size:18,line:1.7,theme:'paper',brightness:100,followSystem:false,turn:'scroll',leftHanded:false,rate:1,voice:'',lastChapter:path,lastScroll:0,lastAnchor:0,bookmarks:[],positions:{},history:[]};
 let state;try{state=Object.assign({},defaults,JSON.parse(localStorage.getItem(key)||localStorage.getItem('nxb-reader-v2:'+novelId)||'{}'))}catch(_){state=Object.assign({},defaults)}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch(_){}},clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
