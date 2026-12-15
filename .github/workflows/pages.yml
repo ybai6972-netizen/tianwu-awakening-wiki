@@ -238,6 +238,8 @@ jobs:
           node site/curator-e2e.cjs
           node site/canon-e2e.cjs
           node site/import-e2e.cjs
+          python3 site/validate_source_imports.py _site/import-e2e-package.json
+          rm -f _site/import-e2e-package.json
           python3 site/validate_review_packages.py _site _site/curator-review-e2e
           rm -rf _site/curator-review-e2e
           python3 site/audit_feature_matrix.py _site
