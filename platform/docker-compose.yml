@@ -31,7 +31,9 @@ services:
       PORT: 4000
       DATABASE_URL: postgresql://gnlep:gnlep_dev_only@postgres:5432/gnlep?schema=public
       REDIS_URL: redis://redis:6379
+      STORAGE_ROOT: /data
     ports: ["4000:4000"]
+    volumes: ["gnlep_source_files:/data"]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -59,3 +61,4 @@ services:
 volumes:
   gnlep_pgdata:
   gnlep_redisdata:
+  gnlep_source_files:
