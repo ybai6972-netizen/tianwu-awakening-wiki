@@ -3,18 +3,18 @@
 import json,os,sys,urllib.error,urllib.request
 from pathlib import Path
 
-def latest_approvals(reviews):
+def latest_approvals(reviews,head_sha=None):
  latest={}
  for review in reviews:
   user=(review.get("user") or {}).get("login")
   if not user or not review.get("submitted_at"): continue
   old=latest.get(user)
   if old is None or review["submitted_at"]>old["submitted_at"]: latest[user]=review
- return {user for user,review in latest.items() if review.get("state")=="APPROVED"}
+ return {user for user,review in latest.items() if review.get("state")=="APPROVED" and (head_sha is None or review.get("commit_id")==head_sha)}
 
 def main():
  repo=os.environ["GITHUB_REPOSITORY"];number=os.environ["PR_NUMBER"];author=os.environ["PR_AUTHOR"]
- token=os.environ["GITHUB_TOKEN"];directory=Path(os.environ.get("REVIEW_PACKAGE_DIR","review-packages"))
+ token=os.environ["GITHUB_TOKEN"];head_sha=os.environ["PR_HEAD_SHA"];directory=Path(os.environ.get("REVIEW_PACKAGE_DIR","review-packages"))
  accepted=[]
  for path in sorted(directory.rglob("*.json")) if directory.exists() else []:
   pkg=json.loads(path.read_text(encoding="utf-8"))
@@ -27,7 +27,7 @@ def main():
  try:
   with urllib.request.urlopen(request,timeout=20) as response: reviews=json.loads(response.read().decode("utf-8"))
  except (urllib.error.URLError,urllib.error.HTTPError) as exc: raise SystemExit(f"Unable to verify GitHub PR reviews: {exc}")
- approvals=latest_approvals(reviews)-{author}
+ approvals=latest_approvals(reviews,head_sha)-{author}
  failures=[]
  for path,reviewer in accepted:
   if not reviewer: failures.append(f"{path}: accepted reviewer is empty")
