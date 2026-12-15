@@ -36,3 +36,15 @@
 - site/validate_review_packages.py：來源/證據驗證器。
 - site/test_review_packages.py：單元測試。
 - review-packages/：經 PR 提交的審核資料夾。
+
+
+## 正典資料發布（新增）
+
+1. 工作台匯出的 review package 先進入 `review-packages/<work-id>/<chapter-slug>.json`，預設為 `draft`。
+2. 經人工逐項檢查後，覆核者才可將 package 狀態設為 `accepted`，並填寫自己的 GitHub login 與 ISO 8601 時間。
+3. 含 accepted package 的 PR，CI 會透過 GitHub API 讀取該 PR 的最新 review 狀態；每份 accepted package 的 reviewer 必須有一筆目前有效的 APPROVED review，且不得是 PR 作者。最新 review 若改為 CHANGES_REQUESTED 或 DISMISSED，不算通過。
+4. CI 再次核對原文 SHA-256、Unicode 字元數、quote/offset，並以 `build_accepted_canon.py` 產生靜態 `accepted-canon.json`。
+5. 只有 accepted package 會進入正典索引；draft/reviewed/rejected 不會公開成正典。重複 ID、衝突實體定義、未接受端點的關係及無效來源證據會使建置失敗。
+6. 合併至 main 並通過 Pages 部署後，`/canon.html` 提供正典瀏覽、搜尋與類型篩選；每筆資料保留覆核者、時間、章節、引文及字元位置。
+
+此流程仍需 Repository 維護者在 GitHub PR 中執行獨立人工審核。CI 的 review API gate 是資料發布檢查，不等於已啟用 GitHub branch protection。
