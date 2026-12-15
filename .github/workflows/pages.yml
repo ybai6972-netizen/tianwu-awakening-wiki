@@ -164,6 +164,14 @@ jobs:
           PY
           python3 site/repair_chapter_entities.py _site tianwu
           python3 site/audit_chapters.py _site tianwu
+          for NOVEL_DIR in _site/novels/*; do
+            [ -d "$NOVEL_DIR" ] || continue
+            ID="$(basename "$NOVEL_DIR")"
+            [ "$ID" = "tianwu" ] && continue
+            [ -f "$NOVEL_DIR/index.html" ] || continue
+            python3 site/repair_chapter_entities.py _site "$ID"
+            python3 site/audit_chapters.py _site "$ID"
+          done
           python3 site/audit_site_links.py _site
           python3 site/check_inline_js.py _site/novels/tianwu/index.html
           python3 site/build_novel_ledgers.py _site tianwu
@@ -171,6 +179,23 @@ jobs:
           python3 site/build_search_index.py _site tianwu
           python3 site/audit_portal.py _site
           python3 site/build_neu_contracts.py _site tianwu
+          for NOVEL_DIR in _site/novels/*; do
+            [ -d "$NOVEL_DIR" ] || continue
+            ID="$(basename "$NOVEL_DIR")"
+            [ "$ID" = "tianwu" ] && continue
+            [ -f "$NOVEL_DIR/index.html" ] || continue
+            DATA_DIR="$NOVEL_DIR/data"
+            test -s "$DATA_DIR/chapters.json"
+            test -s "$DATA_DIR/entities.json"
+            test -s "$DATA_DIR/meta.json"
+            if [ ! -s "$DATA_DIR/neu-modules.json" ]; then
+              cp site/neu-modules.json "$DATA_DIR/neu-modules.json"
+            fi
+            python3 site/build_novel_ledgers.py _site "$ID"
+            python3 site/build_chapter_analysis.py _site "$ID"
+            python3 site/build_search_index.py _site "$ID"
+            python3 site/build_neu_contracts.py _site "$ID"
+          done
           python3 -m unittest discover -s site -p "test_review_packages.py" -v
           python3 -m unittest discover -s site -p "test_accepted_canon.py" -v
           python3 -m unittest discover -s site -p "test_accepted_package_approval.py" -v
