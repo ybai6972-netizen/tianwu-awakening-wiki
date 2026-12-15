@@ -7,6 +7,7 @@ on:
       - "site/**"
       - "novels/**"
       - "review-packages/**"
+      - "source-imports/**"
       - "天物覺醒百科_GitHubPages_v2.zip"
       - ".github/workflows/pages.yml"
   pull_request:
@@ -171,6 +172,8 @@ jobs:
           python3 -m unittest discover -s site -p "test_review_packages.py" -v
           python3 -m unittest discover -s site -p "test_accepted_canon.py" -v
           python3 -m unittest discover -s site -p "test_accepted_package_approval.py" -v
+          python3 -m unittest discover -s site -p "test_source_imports.py" -v
+          python3 site/validate_source_imports.py source-imports
           python3 site/validate_review_packages.py _site review-packages
           test -s _site/curator.html
           test -s _site/canon.html
