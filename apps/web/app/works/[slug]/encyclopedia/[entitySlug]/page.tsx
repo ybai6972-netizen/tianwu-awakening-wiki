@@ -23,17 +23,18 @@ export default async function EntityDetailPage({ params }: PageProps) {
       <h1>{entity.canonical_name}</h1>
       {entity.aliases.length > 0 && <p>別名：{entity.aliases.join('、')}</p>}
     </header>
+    {Object.keys(entity.profile || {}).length > 0 && <section className="encyclopedia-section"><div className="section-title"><h2>基本資料</h2></div><pre className="fact-value profile-value">{JSON.stringify(entity.profile, null, 2)}</pre></section>}
     <section className="encyclopedia-section">
       <div className="section-title"><h2>正典資料</h2><span>{entity.facts.length} 項已接受事實</span></div>
       {entity.facts.length === 0 ? <div className="notice">目前沒有附帶已接受事實的條目資料。</div>
         : <div className="fact-list">{entity.facts.map((fact, index) => <article className="fact-card" key={fact.id}>
-          <p className="eyebrow">FACT {String(index + 1).padStart(2, '0')} · {fact.epistemic}</p>
+          <p className="eyebrow">FACT {String(index + 1).padStart(2, '0')} · {fact.epistemic}{fact.confidence !== null ? ` · 信心值 ${Math.round(Number(fact.confidence) * 100)}%` : ''}</p>
           <h3>{fact.predicate}</h3>
           <pre className="fact-value">{typeof fact.value === 'string' ? fact.value : JSON.stringify(fact.value, null, 2)}</pre>
           {fact.quote && <blockquote>{fact.quote}<footer>
             原文證據：{fact.chapter_title || `第 ${fact.source_order} 章`}
             {fact.source_order && <Link href={`/works/${work}/read/${fact.source_order}`}>前往章節 →</Link>}
-            {fact.chapter_version ? ` · 章節版本 ${fact.chapter_version}` : ''}
+            {fact.chapter_version ? ` · 章節版本 ${fact.chapter_version}` : ''}{fact.start_offset !== null && fact.end_offset !== null ? ` · 原文偏移 [${fact.start_offset}, ${fact.end_offset})` : ''}{fact.quote_sha256 ? ` · 證據 SHA-256 ${fact.quote_sha256}` : ''}
           </footer></blockquote>}
           {!fact.quote && <p className="muted">此事實尚無可顯示的原文證據區段。</p>}
         </article>)}</div>}
