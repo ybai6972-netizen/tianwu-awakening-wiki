@@ -10,16 +10,16 @@ text_dir=data/"chapter-text";text_dir.mkdir(parents=True,exist_ok=True)
 postings={}
 manifest=[]
 book=[]
-for order,ch in enumerate(rows,1):
+for order,ch in enumerate(rows):
  slug=str(ch.get("slug",ch.get("n",order)))
  title=str(ch.get("title",""))
  body=str(ch.get("body",""))
  normalized=re.sub(r"\s+","",unicodedata.normalize("NFKC",title+"\n"+body))
  grams=set(normalized[i:i+2] for i in range(max(0,len(normalized)-1)))
- for gram in grams: postings.setdefault(gram,[]).append(slug)
+ for gram in grams: postings.setdefault(gram,[]).append(order)
  path=text_dir/(slug+".txt")
  path.write_text(body,encoding="utf-8")
- manifest.append({"slug":slug,"n":ch.get("n"),"title":title,"publication_order":order,"characters":len(body),"sha256":hashlib.sha256(body.encode("utf-8")).hexdigest()})
+ manifest.append({"slug":slug,"n":ch.get("n"),"title":title,"publication_order":order+1,"characters":len(body),"sha256":hashlib.sha256(body.encode("utf-8")).hexdigest()})
  book.append(f"第{ch.get('n','?')}章：{title}\n\n{body.strip()}")
 (data/"fulltext-index.json").write_text(json.dumps({"version":"1.0","algorithm":"NFKC whitespace-insensitive exact character-bigram candidate index","normalization":"Unicode NFKC; all whitespace removed; final results verified by exact substring match","chapter_count":len(manifest),"postings":postings,"chapters":manifest},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
 full_book="\n\n"+"\n\n".join(book)+"\n"
