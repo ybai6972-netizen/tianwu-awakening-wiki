@@ -180,7 +180,7 @@ const assert = require('node:assert/strict');
  await wiki.locator('button[data-run-module="M07"]').click();
  await wiki.waitForFunction(()=>document.querySelector('#module-result-M07')?.innerText.includes('PASS'));
  assert.match(await wiki.locator('#module-result-M07').innerText(),/1811/,'M07 runs the live chapter completeness audit');
- await wiki.locator('.neu-domain summary').nth(1).click();
+ await wiki.locator('.neu-domain').nth(1).evaluate(e=>{e.open=true});
  await wiki.locator('.neu-item summary').filter({hasText:'M12 分段閱讀'}).click();
  await wiki.locator('button[data-run-module="M12"]').click();
  await wiki.waitForFunction(()=>document.querySelector('#module-result-M12')?.innerText.includes('PASS'));
