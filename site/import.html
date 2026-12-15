@@ -44,8 +44,21 @@ async function sha256(data){const digest=await crypto.subtle.digest('SHA-256',da
 function splitChapters(text,fileName){
  const re=/^(第\s*[0-9０-９零〇一二三四五六七八九十百千萬万两兩]+章[^\r\n]*|Chapter\s+\d+[^\r\n]*)[ \t]*\r?$/gim;
  const matches=[...text.matchAll(re)];
- const byteOffset=index=>new TextEncoder().encode(text.slice(0,index)).length;
- if(!matches.length)return [{ordinal:1,kind:'fulltext',chapterKey:'1',title:fileName.replace(/\.txt$/i,'')||'全文',body:text,source_start_byte:0,source_end_byte:new TextEncoder().encode(text).length}];
+ const encoder=new TextEncoder();
+ const byteOffsetMap=new Map();
+ const positions=[...new Set([0,text.length,...matches.map(m=>m.index),...matches.map((m,i)=>i+1<matches.length?matches[i+1].index:text.length)])].sort((a,b)=>a-b);
+ let utf16Index=0,byteCount=0;
+ for(const target of positions){
+  while(utf16Index<target){
+   const cp=text.codePointAt(utf16Index);
+   const character=String.fromCodePoint(cp);
+   byteCount+=encoder.encode(character).length;
+   utf16Index+=character.length;
+  }
+  byteOffsetMap.set(target,byteCount);
+ }
+ const byteOffset=index=>byteOffsetMap.get(index);
+ if(!matches.length)return [{ordinal:1,kind:'fulltext',chapterKey:'1',title:fileName.replace(/\.txt$/i,'')||'全文',body:text,source_start_byte:0,source_end_byte:encoder.encode(text).length}];
  const chapters=matches.map((m,i)=>{
   const end=i+1<matches.length?matches[i+1].index:text.length;
   const start=m.index+m[0].length;
